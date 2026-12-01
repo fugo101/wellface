@@ -1,9 +1,15 @@
 # Capture face: the real FaceModel, Renderer, fonts and resources, fed a fixed
 # snapshot instead of the watch's sensors, so screenshots of the simulator can
 # be compared pixel by pixel before and after a change. Debug-only, with its
-# own app id and manifest; nothing here is part of the main jungle. Run it
-# with scripts/capture.sh.
-project.manifest = manifest.xml
+# own app id; nothing here is part of the main jungle. Run it with
+# scripts/capture.sh.
+#
+# Its manifest is generated: scripts/capture.sh writes it from the main
+# manifest.xml into the gitignored scenario/ folder before building, with the
+# same devices, permissions and API level but its own app id and entry
+# (CaptureApp), so it never replaces Wellface and the device list is kept in
+# one place only.
+project.manifest = scenario/manifest.xml
 project.typecheck = strict
 
 # The face's own sources (its app class is unused here), this folder's

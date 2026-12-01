@@ -49,9 +49,9 @@ To add a community device:
 
 1. **Open an issue first** with the "Device port" form. Say which device, its screen and API level, and that you own one. Until the multi-device refactor lands (the first planned issue, "make adding a device purely additive", which ends with an experimental 360×360 Forerunner 265S sample port that runs in the simulator only), a port needs more changes than it should, so agree the approach before you write code.
 2. **The porter owns the device.** A port that cannot be confirmed on a real watch is not accepted. The only exception is a sample port the maintainer marks "experimental / simulator-only" on purpose.
-3. **The PR shows evidence:** simulator screenshots of the main states and of Always On with the heat map (File → View Screen Heat Map; menu names may differ slightly), and your confirmation that you ran it on the watch. Run the build, test and capture scripts with `CIQ_DEVICE=<id>` for your device as well as with the default `fr265`.
+3. **The PR shows evidence:** simulator screenshots of the main states and of Always On with the heat map (File → View Screen Heat Map; menu names may differ slightly), and your confirmation that you ran it on the watch. Run the build scripts with `CIQ_DEVICE=<id>` for your device as well as with the default `fr265`; `scripts/run-tests.sh` and `scripts/capture.sh` run every device in `manifest.xml`, yours included. Everyone who builds then needs your device's files installed in the SDK Manager, or every build script fails, for every device ([`docs/build.md` › Device files](docs/build.md#device-files)).
 4. **The porter becomes the device's maintainer** and is listed in [`.github/CODEOWNERS`](.github/CODEOWNERS) for that device's files. GitHub then asks you to review changes to those files.
-5. **A port must not change a single Forerunner 265 pixel.** The Forerunner 265 golden tests (`tests/GoldenValues.mc`) stay unchanged, and `scripts/capture.sh <dir> --compare <baseline dir>` reports no difference for it.
+5. **A port must not change a single Forerunner 265 pixel.** The Forerunner 265 golden tests (`tests/GoldenValues.mc`) stay unchanged, and the capture gate (`CIQ_DEVICE=fr265 scripts/capture.sh <dir> --gate --compare <baseline dir>`) reports no difference for it. The whole procedure is in [`docs/build.md` › FR265 gate (M3)](docs/build.md#fr265-gate-m3).
 6. **An unmaintained device is removed.** If a community device breaks across a release and nobody fixes it, the maintainer removes it from `manifest.xml`. It can be added again with a new port.
 
 ## Development setup
@@ -62,10 +62,11 @@ Before you open a PR, run what applies:
 
 ```sh
 scripts/build-release.sh   # must build with zero warnings; type checking is strict
-scripts/run-tests.sh       # unit tests in the simulator
+scripts/run-tests.sh       # unit tests in the simulator, for every device in manifest.xml
 ```
 
 - **A visual change:** capture before and after with `scripts/capture.sh <dir>` and `--compare`, and put the screenshots in the PR. Check Always On with the heat map when the change touches it.
+- **A change that must leave the Forerunner 265 as it is** (a refactor, a port, the multi-device work): run the [FR265 gate](docs/build.md#fr265-gate-m3) on the PR's base and on its branch and post the results.
 - **A change to a generator** (`tools/fontgen/`, `tools/contourgen/`): run `scripts/gen-fonts.sh` or `scripts/gen-contours.sh` and commit the output. Never edit the generated files by hand.
 - **A change to `scripts/` or `tools/`:** run `shellcheck` on shell scripts and `ruff check` on Python.
 - **A change to a workflow:** run `actionlint`.
