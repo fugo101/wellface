@@ -11,6 +11,10 @@
 #   Optional argument: one test to run (for example FaceModelTest.someTest),
 #   on every device.
 #
+# Runs with the display asleep or the screen locked too (macOS: the simulator
+# is started hidden and talked to over monkeydo only), but not with the lid
+# closed.
+#
 # Exit codes, per device and for the run (the worst device's): 0 all tests
 # passed, 1 a test failed, 2 the tests could not run (build failed, simulator
 # not reachable, crash or timeout).
@@ -19,6 +23,13 @@
 # shellcheck disable=SC2329
 source "$(dirname "$0")/common.sh"
 trap 'exit 2' ERR
+
+# The Mac does not sleep while the tests run (on battery it may sleep after a
+# minute idle). The display may sleep and the screen may lock: the tests need
+# no window. Closing the lid still sleeps the Mac.
+if command -v caffeinate >/dev/null; then
+    caffeinate -i -w $$ &
+fi
 
 # Run with a hard time limit (macOS has no `timeout`).
 with_timeout() { perl -e 'alarm shift; exec @ARGV' "$@"; }

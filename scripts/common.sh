@@ -145,3 +145,158 @@ run_in_sim() {
     done
     die "could not reach the simulator"
 }
+
+# The rest drives the simulator by script on macOS (scripts/capture.sh,
+# scripts/timing-sim.sh, scripts/profile-sim.sh). None of it takes the screen,
+# the keyboard focus or the mouse: the simulator runs hidden, its window is
+# found and captured by its id, and its menus are clicked through
+# accessibility, which works on an app in the background.
+
+# start_sim: starts the simulator hidden and in the background, or leaves a
+# running one as it is. run_in_sim keeps `connectiq`, which shows it.
+start_sim() {
+    open -g -j -a "$CIQ_SDK/bin/ConnectIQ.app"
+}
+
+# sim_not_ready: prints why the simulator's window cannot be drawn or driven
+# right now, or nothing when it can. The window server draws no window while
+# a display sleeps or the screen is locked, and System Events cannot click a
+# locked session's menus. Takes about 0.2 s and needs no permission.
+sim_not_ready() {
+    osascript -l JavaScript -e '
+        ObjC.import("CoreGraphics");
+        function run() {
+            const ids = Ref(), count = Ref();
+            $.CGGetOnlineDisplayList(16, ids, count);
+            const displays = [$.CGMainDisplayID()];
+            for (let i = 0; i < count[0]; i++) displays.push(ids[i]);
+            for (const id of displays) {
+                if ($.CGDisplayIsAsleep(id)) {
+                    return "a display is asleep: wake it and keep it awake while the script runs";
+                }
+            }
+            const session = ObjC.deepUnwrap(ObjC.castRefToObject($.CGSessionCopyCurrentDictionary())) || {};
+            if (session.CGSSessionScreenIsLocked) {
+                return "the screen is locked: unlock it and keep it unlocked while the script runs";
+            }
+            if (session.kCGSSessionOnConsoleKey !== 1 && session.kCGSSessionOnConsoleKey !== true) {
+                return "this user is not at the screen (another user session is active): switch back to it";
+            }
+            return "";
+        }' 2>/dev/null || echo "could not read the display state (osascript failed)"
+}
+
+# sim_preflight: stops the script (exit 2) with the reason when the simulator
+# cannot be drawn or driven (see sim_not_ready).
+sim_preflight() {
+    local why
+    why="$(sim_not_ready)"
+    [[ -z "$why" ]] || die "$why"
+}
+
+# sim_window: the simulator's device window as "<CGWindowID> <width> <height>
+# <scale> <on main>", or nothing when there is none: its size in points, the
+# main display's scale (pixels per point), and 1 when the window's centre is
+# on the main display, else 0. Reads the window list, so it needs no
+# Accessibility and finds a hidden window or one on another Space.
+sim_window() {
+    osascript -l JavaScript -e '
+        ObjC.import("CoreGraphics");
+        ObjC.import("AppKit");
+        function run() {
+            const list = ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(0, 0))) || [];
+            const main = $.CGDisplayBounds($.CGMainDisplayID());
+            const scale = $.NSScreen.screens.objectAtIndex(0).backingScaleFactor;
+            let found = "";
+            for (const w of list) {
+                if (typeof w.kCGWindowName !== "string" || !w.kCGWindowName.startsWith("CIQ Simulator")) continue;
+                const b = w.kCGWindowBounds;
+                const x = b.X + b.Width / 2, y = b.Y + b.Height / 2;
+                const onMain = x >= main.origin.x && x < main.origin.x + main.size.width
+                    && y >= main.origin.y && y < main.origin.y + main.size.height;
+                found = [w.kCGWindowNumber, b.Width, b.Height, scale, onMain ? 1 : 0].join(" ");
+            }
+            return found;
+        }'
+}
+
+# window_id: the CGWindowID of the simulator's device window, or nothing.
+window_id() {
+    local w
+    w="$(sim_window)" || return 1
+    echo "${w%% *}"
+}
+
+# quit_sim: quits a running simulator and waits up to 10 s for it to exit.
+quit_sim() {
+    pkill -x simulator 2>/dev/null || true
+    for _ in $(seq 1 20); do
+        pgrep -x simulator >/dev/null || return 0
+        sleep 0.5
+    done
+    die "the simulator did not quit"
+}
+
+# wait_for_sim: waits up to 30 s for the simulator to listen for monkeydo.
+# Reads its open sockets (lsof) rather than its window: window names are only
+# visible to an app with the Screen Recording permission, and connecting to
+# the simulator to probe it could disturb the next load.
+wait_for_sim() {
+    local pid
+    for _ in $(seq 1 30); do
+        pid="$(pgrep -x simulator | head -1)" || pid=""
+        if [[ -n "$pid" ]] && lsof -nP -a -p "$pid" -iTCP -sTCP:LISTEN >/dev/null 2>&1; then
+            return 0
+        fi
+        sleep 1
+    done
+    die "the simulator did not start"
+}
+
+# seed_sim_window: when no simulator runs, sets the window position the next
+# one starts at (WindowX and WindowY in simulator.ini) to a point near the
+# top left corner of the main display, so captures always come out at the
+# main display's scale. Never moves a running simulator's window: it writes
+# simulator.ini when it quits.
+SIM_INI="$HOME/Library/Application Support/Garmin/ConnectIQ/simulator.ini"
+seed_sim_window() {
+    local x y
+    ! pgrep -x simulator >/dev/null || return 0
+    read -r x y < <(osascript -l JavaScript -e '
+        ObjC.import("CoreGraphics");
+        const b = $.CGDisplayBounds($.CGMainDisplayID());
+        (b.origin.x + 40) + " " + (b.origin.y + 40);')
+    [[ "$x" =~ ^-?[0-9]+$ && "$y" =~ ^-?[0-9]+$ ]] || die "could not read the main display's position"
+    mkdir -p "$(dirname "$SIM_INI")"
+    touch "$SIM_INI"
+    X="$x" Y="$y" perl -i -pe 's/^WindowX=.*/WindowX=$ENV{X}/; s/^WindowY=.*/WindowY=$ENV{Y}/' "$SIM_INI"
+    grep -q '^WindowX=' "$SIM_INI" || echo "WindowX=$x" >>"$SIM_INI"
+    grep -q '^WindowY=' "$SIM_INI" || echo "WindowY=$y" >>"$SIM_INI"
+}
+
+# The monkeydo that start_monkeydo started, for stop_monkeydo.
+MONKEYDO_PID=""
+
+# start_monkeydo <log file> <monkeydo args...>: runs monkeydo in the
+# background, in its own process group, writing its output to <log file>.
+start_monkeydo() {
+    local log="$1"
+    shift
+    # setpgrp, then exec keeps the pid.
+    perl -e 'setpgrp; exec @ARGV or die "exec: $!\n"' \
+        "$CIQ_SDK/bin/monkeydo" "$@" >"$log" 2>&1 </dev/null &
+    MONKEYDO_PID=$!
+}
+
+# stop_monkeydo: stops the monkeydo that start_monkeydo started, if it still
+# runs, with everything it started: java, and the native shell that java
+# talks to the simulator through, which could otherwise outlive it attached
+# to the simulator and wedge the next load (as `pkill -f monkeydo` did). Its
+# own process group lets them all go at once.
+stop_monkeydo() {
+    if [[ -n "$MONKEYDO_PID" ]]; then
+        kill -TERM -- "-$MONKEYDO_PID" 2>/dev/null || kill -TERM "$MONKEYDO_PID" 2>/dev/null || true
+        wait "$MONKEYDO_PID" 2>/dev/null || true
+        MONKEYDO_PID=""
+    fi
+}

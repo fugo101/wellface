@@ -6,7 +6,13 @@
 # device in manifest.xml (CIQ_DEVICE=<id> captures one device only). A device
 # that fails does not stop the next one; a summary line per device comes at
 # the end. macOS only: it uses osascript and screencapture, so the terminal
-# needs the Screen Recording permission.
+# needs the Screen Recording permission (not Accessibility).
+# It never takes the screen, the keyboard focus or the mouse: the simulator
+# runs hidden in the background and its window is captured by its id. The
+# window is placed on the main display (a simulator found elsewhere is quit
+# and started again), so captures come out at the main display's scale. The
+# display must stay awake and the screen unlocked: the window server draws no
+# window otherwise, and the script stops (exit 2) with the reason.
 #
 # Usage: scripts/capture.sh <out dir> [--gate] [--compare <dir>]
 #   Writes <out dir>/<device>/<theme>/<scenario>.png.
@@ -33,9 +39,11 @@
 #   Before each device's first capture, its build is loaded and captured once
 #   and that capture thrown away: the first capture after the simulator starts
 #   or changes device can differ around the face while its window is not yet
-#   focused. Every capture must have the warm-up capture's size: when the
-#   simulator window moves to a display with another scale, that device's
-#   captures start over at the new size, up to twice, then stop (exit 2).
+#   focused. The warm-up capture must have the window's size at the main
+#   display's scale (exit 2 otherwise), and every capture the warm-up
+#   capture's size: when the simulator window moves to a display with another
+#   scale, that device's captures start over at the new size, up to twice,
+#   then stop (exit 2).
 #
 # Exit codes, per device and for the run (the worst device's): 0 captured
 # (and, with --compare, every capture identical), 1 a capture differs or is
@@ -80,6 +88,9 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 [[ "$(uname)" == "Darwin" ]] || die "capturing needs macOS (osascript, screencapture)"
+sim_preflight
+# The Mac neither sleeps nor turns the display off while this runs.
+caffeinate -di -w $$ &
 if [[ -n "$BEFORE" ]]; then
     [[ -d "$BEFORE" ]] || die "$BEFORE is not a folder"
     if [[ ! -x "$PYTHON" ]] || ! "$PYTHON" -I -c "import PIL" 2>/dev/null; then
@@ -133,23 +144,6 @@ if ! grep -q "<iq:application id=\"$CAPTURE_APP_ID\"" "$SCENARIO_DIR/manifest.xm
     die "could not write the capture face's manifest from manifest.xml"
 fi
 
-# The CGWindowID of the simulator's device window, so it is captured even
-# when another window covers it.
-window_id() {
-    osascript -l JavaScript -e '
-        ObjC.import("CoreGraphics");
-        const list = ObjC.castRefToObject($.CGWindowListCopyWindowInfo(0, 0));
-        let id = "";
-        for (let i = 0; i < list.count; i++) {
-            const w = list.objectAtIndex(i);
-            const name = ObjC.unwrap(w.objectForKey("kCGWindowName"));
-            if (typeof name === "string" && name.startsWith("CIQ Simulator")) {
-                id = String(ObjC.unwrap(w.objectForKey("kCGWindowNumber")));
-            }
-        }
-        id;'
-}
-
 # build_capture <theme> <scenario> <file.prg>: the capture face for $DEVICE.
 build_capture() {
     printf 'module CaptureScenario {\n    const NAME = "%s";\n    const THEME = "%s";\n    const FULL_REPAINT = %s;\n}\n' \
@@ -157,26 +151,14 @@ build_capture() {
     compile "$3" >/dev/null
 }
 
-# The monkeydo that shoot runs and its log, for stop_monkeydo and the traps.
-SHOOT_PID=""
+# The log of the monkeydo that shoot runs, for the traps.
 SHOOT_LOG=""
-
-# stop_monkeydo: stops the monkeydo that shoot started, if it still runs, with
-# everything it started: java, and the native shell that java talks to the
-# simulator through, which could otherwise outlive it attached to the
-# simulator. monkeydo runs in its own process group, so they all go at once.
-stop_monkeydo() {
-    if [[ -n "$SHOOT_PID" ]]; then
-        kill -TERM -- "-$SHOOT_PID" 2>/dev/null || kill -TERM "$SHOOT_PID" 2>/dev/null || true
-        wait "$SHOOT_PID" 2>/dev/null || true
-        SHOOT_PID=""
-    fi
-}
 
 # shoot <file.prg> <file.png> <theme> <scenario>: loads the PRG into the
 # simulator, waits for the capture face's ready marker in this monkeydo's own
 # log (so an app still running from the previous load cannot satisfy it),
-# lets the window show the painted frame, and captures the window.
+# lets the window show the painted frame, and captures the window (by its
+# id, so it may be hidden or covered).
 shoot() {
     local prg="$1" png="$2" marker="capture: ready $3 $4" log pid id err="" state start alive show_log=""
     log="$(mktemp)"
@@ -186,11 +168,8 @@ shoot() {
     trap 'stop_monkeydo; rm -f "$SHOOT_LOG"; exit 130' INT
     trap 'stop_monkeydo; rm -f "$SHOOT_LOG"; exit 143' TERM
     for _ in $(seq 1 30); do
-        # In its own process group (setpgrp, then exec keeps the pid).
-        perl -e 'setpgrp; exec @ARGV or die "exec: $!\n"' \
-            "$CIQ_SDK/bin/monkeydo" "$prg" "$DEVICE" >"$log" 2>&1 </dev/null &
-        pid=$!
-        SHOOT_PID=$pid
+        start_monkeydo "$log" "$prg" "$DEVICE"
+        pid=$MONKEYDO_PID
         # state: "" while waiting, then ready, stopped (monkeydo exited) or
         # timeout. Whether monkeydo still runs is read before the log, so a
         # marker printed just before it exits is not missed.
@@ -232,6 +211,9 @@ shoot() {
     # monkeydo is stopped before any error, so it never stays attached to the
     # simulator while the next device runs.
     if [[ -z "$err" ]]; then
+        err="$(sim_not_ready)"
+    fi
+    if [[ -z "$err" ]]; then
         id="$(window_id)" || id=""
         if [[ -z "$id" ]]; then
             err="no simulator window found (Screen Recording permission? screen locked or display asleep?)"
@@ -259,6 +241,38 @@ png_size() {
         | awk '/pixelWidth/ { w = $2 } /pixelHeight/ { h = $2 } END { if (w && h) print w "x" h }'
 }
 
+# start_capture_sim: starts the simulator hidden with its window on the main
+# display. A running simulator whose window is elsewhere is quit first: its
+# window is never moved by script.
+start_capture_sim() {
+    local window
+    window="$(sim_window)" || window=""
+    if [[ -n "$window" && "${window##* }" != 1 ]]; then
+        echo "the simulator window is not on the main display: restarting the simulator"
+        quit_sim
+    fi
+    seed_sim_window
+    start_sim
+}
+
+# check_scale <file.png>: fails (status 1, with the reason) unless the
+# capture is the simulator window's size at the main display's scale, so base
+# and branch captures always match.
+check_scale() {
+    local window width height scale expected got
+    window="$(sim_window)" || window=""
+    if [[ -z "$window" ]]; then
+        echo "error: no simulator window found" >&2
+        return 1
+    fi
+    read -r _ width height scale _ <<<"$window"
+    expected="$(awk -v w="$width" -v h="$height" -v s="$scale" 'BEGIN { printf "%dx%d", w * s, h * s }')"
+    got="$(png_size "$1")"
+    [[ "$got" != "$expected" ]] || return 0
+    echo "error: the capture is ${got:-of unknown size}, the window ${width}x${height} points at the main display's scale $scale gives $expected: keep the simulator window on the main display" >&2
+    return 1
+}
+
 # capture_device: every capture of the run for $DEVICE, then the comparison.
 # Every capture must have the size of the device's warm-up capture: the
 # simulator window moved to a display with another scale (a Retina display
@@ -270,7 +284,7 @@ capture_device() {
     local size="" got restarts=0
     local names=()
     mkdir -p "$BIN/$DEVICE"
-    "$CIQ_SDK/bin/connectiq"   # starts the simulator, or focuses it if running
+    start_capture_sim
     i=0
     while [[ $i -lt ${#CAP_THEMES[@]} ]]; do
         theme="${CAP_THEMES[$i]}"
@@ -283,7 +297,9 @@ capture_device() {
             warmup="$(mktemp -d)"
             shoot "$prg" "$warmup/warmup.png" "$theme" "$scenario"
             size="$(png_size "$warmup/warmup.png")"
-            rm -rf "$warmup"
+            check_scale "$warmup/warmup.png" || { rm -f "$warmup/warmup.png"; rmdir "$warmup"; exit 2; }
+            rm -f "$warmup/warmup.png"
+            rmdir "$warmup"
             [[ -n "$size" ]] || die "could not read the size of the warm-up capture"
         fi
         shoot "$prg" "$png" "$theme" "$scenario"
