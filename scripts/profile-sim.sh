@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Runs the fixed profiling scenario of the settings-ready spec in the
-# simulator and reads the result: the default face, heart rate changing every
-# second (Simulation > Activity Data > Data Simulation), 30 s in high power,
-# then 3 minutes in Always On. Drives the simulator's menus by UI scripting,
-# so it needs macOS and the Accessibility permission for the terminal; do not
-# use the mouse or keyboard while it runs (about 4 minutes).
+# simulator and reads the result: the default face, heart rate changing about
+# every second (the simulator's default complication data), 30 s in high
+# power, then 3 minutes in Always On. Drives the simulator's menus by UI
+# scripting: the simulator runs hidden in the background and only its menu
+# items are clicked and its memory viewer read, so the screen, the keyboard
+# focus and the mouse stay free and the Mac stays usable (about 4 minutes).
+# It needs macOS, the Accessibility permission for the app that runs it
+# (Terminal; it can be started with `open -g -a Terminal <file.command>`),
+# and the display awake and the screen unlocked: menus cannot be clicked in a
+# locked session, and the script stops (exit 2) with the reason.
 #
 # Usage: scripts/profile-sim.sh <file.prg> <out dir> [run name]
 #   The PRG must be a build with profiling support (scripts/build-profile.sh)
@@ -24,107 +29,92 @@ DEBUG_XML="$PRG.debug.xml"
 [[ -f "$PRG" ]] || die "$PRG not found"
 [[ -f "$DEBUG_XML" ]] || die "$DEBUG_XML not found"
 [[ "$(uname)" == "Darwin" ]] || die "profiling by script needs macOS (osascript)"
+sim_preflight
 mkdir -p "$OUT"
 LOGS="${TMPDIR%/}/com.garmin.connectiq/GARMIN/APPS/LOGS"
 AWAKE=30
 ALWAYS_ON=180
 
-sim() {
-    osascript -e 'tell application "System Events" to tell process "simulator"' \
-        -e 'set frontmost to true' "$@" -e 'end tell' >/dev/null
-}
-
-device_window() {
-    echo '(first window whose name starts with "CIQ Simulator")'
-}
-
+# Clicks a menu item of the simulator, which stays hidden in the background:
+# System Events clicks menu items of an app that is not in front.
 menu() {   # menu <menu> <item> [<sub item>]
     local item="menu item \"$2\" of menu 1 of menu bar item \"$1\" of menu bar 1"
     [[ $# -eq 3 ]] && item="menu item \"$3\" of menu 1 of $item"
-    sim -e "perform action \"AXRaise\" of $(device_window)" -e 'delay 0.5' -e "click $item"
+    osascript -e "tell application \"System Events\" to tell process \"simulator\" to click $item" >/dev/null \
+        || die "could not click $1 > $2${3:+ > $3} (Accessibility permission for this terminal? $(sim_not_ready))"
 }
 
-# A real mouse click on a button: the profiler ignores accessibility clicks.
-click_button() {   # click_button <window> <button>
-    local point
-    point="$(osascript -e 'tell application "System Events" to tell process "simulator"' \
-        -e 'set frontmost to true' -e "perform action \"AXRaise\" of window \"$1\"" \
-        -e "set {px, py} to position of button \"$2\" of window \"$1\"" \
-        -e "set {sx, sy} to size of button \"$2\" of window \"$1\"" \
-        -e 'return ((px + sx / 2) as integer as text) & "," & ((py + sy / 2) as integer as text)' \
-        -e 'end tell')" || die "no button $2 in window $1"
-    sleep 0.5
-    osascript -l JavaScript -e "
-        ObjC.import('CoreGraphics');
-        const p = \$.CGPointMake($point);
-        for (const t of [\$.kCGEventMouseMoved, \$.kCGEventLeftMouseDown, \$.kCGEventLeftMouseUp]) {
-            \$.CGEventPost(\$.kCGHIDEventTap, \$.CGEventCreateMouseEvent(null, t, p, \$.kCGMouseButtonLeft));
-            delay(0.1);
-        }" >/dev/null
+# prf_size <file>: its size in bytes, or 0.
+prf_size() {
+    stat -f %z "$1" 2>/dev/null || echo 0
 }
 
-static_texts() {   # static_texts <window>
-    osascript -e "tell application \"System Events\" to tell process \"simulator\" to get value of every static text of window \"$1\"" 2>/dev/null
-}
-
-# Keep the display awake: with the screen locked or asleep the simulator
-# opens no windows and the menus cannot be driven.
-caffeinate -d -w $$ &
+# The Mac neither sleeps nor turns the display off while this runs: the menus
+# cannot be clicked once the screen locks.
+caffeinate -di -w $$ &
 
 echo "restarting the simulator"
-pkill -f "monkeydo" 2>/dev/null || true
-pkill -x simulator 2>/dev/null || true
-sleep 2
-"$CIQ_SDK/bin/connectiq"
-for _ in $(seq 1 30); do
-    sim -e "get name of $(device_window)" 2>/dev/null && break
-    sleep 1
-done
+quit_sim
+start_sim
+wait_for_sim
 sleep 2
 
 started="$(mktemp)"
+log="$(mktemp)"
+trap 'stop_monkeydo; rm -f "$started" "$log" "${COMPILE_LOG:-}"' EXIT
 echo "loading $PRG; the profiler starts with it"
-"$CIQ_SDK/bin/monkeydo" "$PRG" "$DEVICE" >/dev/null 2>&1 &
-pid=$!
-disown "$pid" 2>/dev/null || true
-trap 'kill "$pid" 2>/dev/null || true; rm -f "$started" "${COMPILE_LOG:-}"' EXIT
-for _ in $(seq 1 30); do
-    sim -e 'get name of window "Profiler"' 2>/dev/null && break
-    sleep 1
-done
-sim -e 'get name of window "Profiler"' 2>/dev/null || die "the profiler did not open (is $PRG built with -k?)"
-
-# Activity Data is only enabled once an app runs.
-echo "high power, heart rate from Data Simulation"
 menu Settings "Display Mode" "High Power"
-menu Simulation "Activity Data"
-sleep 1
-sim -e 'set dialog to (first window whose name is "")' \
-    -e 'click pop up button 1 of dialog' -e 'delay 1' \
-    -e 'click menu item "Data Simulation" of menu 1 of pop up button 1 of dialog' -e 'delay 1' \
-    -e 'click (first button of dialog whose subrole is "AXCloseButton")' \
-    || die "could not set Activity Data to Data Simulation"
+start_monkeydo "$log" "$PRG" "$DEVICE"
+
+# The profiler starts with the app and writes its log as it runs: wait for a
+# log newer than the load that grows.
+prf=""
+size=0
+for _ in $(seq 1 30); do
+    sleep 1
+    [[ -n "$prf" ]] || prf="$(find "$LOGS" -name '*.PRF' -newer "$started" 2>/dev/null | head -1)"
+    [[ -n "$prf" ]] || continue
+    [[ $size -gt 0 && "$(prf_size "$prf")" -gt $size ]] && break
+    size="$(prf_size "$prf")"
+done
+[[ -n "$prf" && "$(prf_size "$prf")" -gt $size && $size -gt 0 ]] \
+    || die "the profiler wrote no growing .PRF log (is $PRG built with -k?)"
 
 echo "awake for $AWAKE s"
 sleep "$AWAKE"
 echo "Always On for $ALWAYS_ON s"
+sim_preflight
 menu Settings "Display Mode" "Always-On"
 sleep "$ALWAYS_ON"
 
+# The memory viewer is a window: System Events reads it while the simulator
+# stays in the background, then closes it.
+sim_preflight
 menu File "View Memory"
-sleep 2
-static_texts "Active Memory" | tr ',' '\n' | sed 's/^ //' | grep -E "Memory|Objects" >"$OUT/$RUN-memory.txt" || true
+osascript -e 'tell application "System Events" to tell process "simulator"' \
+    -e 'repeat 20 times' \
+    -e 'if exists window "Active Memory" then exit repeat' \
+    -e 'delay 0.5' \
+    -e 'end repeat' \
+    -e 'set texts to value of every static text of window "Active Memory"' \
+    -e 'click (first button of window "Active Memory" whose subrole is "AXCloseButton")' \
+    -e 'return texts' \
+    -e 'end tell' 2>/dev/null \
+    | tr ',' '\n' | sed 's/^ //' | grep -E "Memory|Objects" >"$OUT/$RUN-memory.txt" \
+    || echo "warning: could not read File > View Memory; $OUT/$RUN-memory.txt is empty" >&2
 
-echo "stopping the profiler"
-click_button Profiler Stop
-sleep 3
-# A stale debug-file name can make the profiler window complain; the log is
-# read below with this build's own debug file, so dismiss it.
-sim -e 'set extra to (every window whose name is not "Profiler" and name is not "Active Memory" and name does not start with "CIQ Simulator")' \
-    -e 'if (count of extra) > 0 then key code 53' 2>/dev/null || true
+# Killing the app ends the profiler's run and its log: unlike the profiler's
+# Stop button, this menu item can be clicked in the background.
+echo "stopping the app and the profiler"
+menu File "Kill App"
+size=-1
+for _ in $(seq 1 30); do
+    sleep 2
+    [[ "$(prf_size "$prf")" -ne $size ]] || break
+    size="$(prf_size "$prf")"
+done
+stop_monkeydo
 
-prf="$(find "$LOGS" -name '*.PRF' -newer "$started" 2>/dev/null | head -1)"
-[[ -n "$prf" ]] || die "the profiler wrote no .PRF log"
 cp "$prf" "$OUT/$RUN.PRF"
 python3 -I "$ROOT/tools/profile/prf.py" "$OUT/$RUN.PRF" "$DEBUG_XML" >"$OUT/$RUN.txt"
 echo "wrote $OUT/$RUN.PRF, $OUT/$RUN.txt and $OUT/$RUN-memory.txt"

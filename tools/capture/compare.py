@@ -5,9 +5,11 @@ A capture is a path relative to both folders, without ".png" (for example
 fr265/mint/frame1, as scripts/capture.sh lays them out, or just frame1 for two
 flat folders). Without any, every PNG under <after dir> is compared.
 Prints the number of differing pixels per capture, ignoring the window's
-title bar and status bar (the status bar shows the app's memory use), or
-that the two sizes differ, then a total line. Exits 1 if any capture differs or is missing (or none is found),
-2 on a usage error, else 0.
+title bar and status bar (the status bar shows the app's memory use) and its
+one-point frame at the left and right edges (drawn differently while the
+window is active or not), or that the two sizes differ, then a total line.
+Exits 1 if any capture differs or is missing (or none is found), 2 on a usage
+error, else 0.
 """
 
 from __future__ import annotations
@@ -21,11 +23,20 @@ from PIL import Image, ImageChops
 # of the capture's height, so they hold at any display scale.
 TOP = 0.035
 BOTTOM = 0.035
+# Columns ignored at the left and right edges, in points: the window frame,
+# which only shows whether the window is active.
+SIDE = 1
 
 
-def differing_pixels(a: Image.Image, b: Image.Image) -> int:
+def scale(image: Image.Image) -> int:
+    """Pixels per point: screencapture writes 72 dpi per point of scale."""
+    dpi = image.info.get("dpi", (72, 72))[0]
+    return max(1, round(float(dpi) / 72))
+
+
+def differing_pixels(a: Image.Image, b: Image.Image, side: int) -> int:
     top, bottom = int(a.height * TOP), int(a.height * (1 - BOTTOM))
-    box = (0, top, a.width, bottom)
+    box = (side, top, a.width - side, bottom)
     # The largest difference of the three channels: a grayscale conversion
     # would hide a small difference in blue (weighted 0.114) or red.
     red, green, blue = ImageChops.difference(a.crop(box), b.crop(box)).split()
@@ -51,16 +62,20 @@ def main() -> int:
             print(f"{capture}: missing capture")
             failed += 1
             continue
-        image_a = Image.open(a).convert("RGB")
-        image_b = Image.open(b).convert("RGB")
+        with Image.open(a) as file_a, Image.open(b) as file_b:
+            side = SIDE * scale(file_a)
+            image_a, image_b = file_a.convert("RGB"), file_b.convert("RGB")
         if image_a.size != image_b.size:
-            # Usually the simulator window at another display scale, not a
+            # The simulator window on displays of different scales, not a
             # rendering change.
             (wa, ha), (wb, hb) = image_a.size, image_b.size
-            print(f"{capture}: size differs ({wa}x{ha} before, {wb}x{hb} after)")
+            print(
+                f"{capture}: size differs ({wa}x{ha} before, {wb}x{hb} after): "
+                "captured at different display scales: rerun the base"
+            )
             failed += 1
             continue
-        count = differing_pixels(image_a, image_b)
+        count = differing_pixels(image_a, image_b, side)
         print(f"{capture}: {'identical' if count == 0 else f'{count} pixels differ'}")
         if count:
             failed += 1
