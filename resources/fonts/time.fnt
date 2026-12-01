@@ -1,6 +1,6 @@
 info face="BigShouldersDisplay-ExtraBold" size=86 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding=0,0,0,0 spacing=1,1 outline=0
 common lineHeight=103 base=85 scaleW=240 scaleH=143 pages=1 packed=0
-page id=0 file="time86.png"
+page id=0 file="time.png"
 chars count=11
 char id=48 x=0 y=0 width=36 height=71 xoffset=3 yoffset=15 xadvance=42 page=0 chnl=15
 char id=49 x=37 y=0 width=16 height=69 xoffset=12 yoffset=16 xadvance=42 page=0 chnl=15

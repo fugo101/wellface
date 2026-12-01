@@ -14,7 +14,7 @@ Bitmap fonts (resources/fonts/)
   resources/fonts/OFL-BigShoulders.txt and resources/fonts/OFL-Manrope.txt.
   The generated fonts remain under that license, not under Apache-2.0.
 
-Icons (resources/fonts/icons24.*)
+Icons (resources/fonts/icons.*)
   The icons are drawn from the SVG paths in tools/fontgen/generate.py. The
   outline of the heart icon matches the Material Design "favorite" icon
   (Copyright Google, Apache-2.0).

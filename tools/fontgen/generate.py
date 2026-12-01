@@ -227,21 +227,22 @@ FONTS = [
     # The time, filled, in both normal mode and Always On (Q12), at 86 px
     # (Q8/Q16). The source digits are proportional; the design gives every
     # digit a 42 px cell and the colon 21 px, so "08:42" is 189 px wide.
-    FontSpec("Time", "time86", "TIME", "big-shoulders-display-800", 86,
+    FontSpec("Time", "time", "TIME", "big-shoulders-display-800", 86,
              DIGITS + ":", tabular_advance=42, digit_height=69,
              advances={"0": 42, ":": 21}),
     # The date, for example "THU 12/11" (Q38): letter spacing 2 px.
-    FontSpec("Date", "date17", "DATE", "manrope-800", 17,
+    FontSpec("Date", "date", "DATE", "manrope-800", 17,
              LETTERS + DIGITS + "/ ", tracking=2),
-    # The center field's number.
-    FontSpec("Number48", "number48", "NUMBER_48", "manrope-800", 48, DIGITS + "-"),
-    # The left and right numbers by character count (<= 3, 4, >= 5); 22 and
-    # 18 also draw the step number, with its thousands dot.
-    FontSpec("Number26", "number26", "NUMBER_26", "manrope-800", 26, DIGITS + "-"),
-    FontSpec("Number22", "number22", "NUMBER_22", "manrope-800", 22, DIGITS + ".-"),
-    FontSpec("Number18", "number18", "NUMBER_18", "manrope-800", 18, DIGITS + ".-"),
-    # The bottom field's "/ goal", for example "/ 3.110".
-    FontSpec("Goal15", "goal15", "GOAL_15", "manrope-700", 15, DIGITS + "./ "),
+    # The center field's number, 48 px.
+    FontSpec("NumberLarge", "number_large", "NUMBER_LARGE", "manrope-800", 48, DIGITS + "-"),
+    # The left and right numbers by character count (<= 3, 4, >= 5) at 26, 22
+    # and 18 px; the small and extra-small fonts also draw the step number,
+    # with its thousands dot.
+    FontSpec("NumberMedium", "number_medium", "NUMBER_MEDIUM", "manrope-800", 26, DIGITS + "-"),
+    FontSpec("NumberSmall", "number_small", "NUMBER_SMALL", "manrope-800", 22, DIGITS + ".-"),
+    FontSpec("NumberXSmall", "number_xsmall", "NUMBER_XSMALL", "manrope-800", 18, DIGITS + ".-"),
+    # The bottom field's "/ goal", for example "/ 3.110", at 15 px.
+    FontSpec("Goal", "goal", "GOAL", "manrope-700", 15, DIGITS + "./ "),
 ]
 
 
@@ -261,7 +262,7 @@ class Icon:
 # box's top-left corner (the glyph keeps its place inside the box).
 ICON_FONT_ID = "Icons"  # Rez.Fonts.Icons
 ICON_FONT_CATALOG_ID = "ICONS"  # FONT_ICONS
-ICON_FONT_FILE = "icons24"
+ICON_FONT_FILE = "icons"
 ICON_SIZE = 24
 ICONS = [
     Icon("BOLT", 0xE000, "M13.5 2 L5 13.5 H11 L10 22 L19 10 H13 Z"),

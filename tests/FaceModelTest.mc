@@ -1072,13 +1072,13 @@ module FaceModelTest {
     (:test)
     function centerNumberIs48PxCenteredOnX208(logger as Test.Logger) as Boolean {
         var field = positionWith(FIELD_CENTER, 56);
-        Test.assertEqual(FONT_NUMBER_48, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_LARGE, field.numberFont);
         Test.assertEqual(58, field.numberWidth);
         assertCenteredOn208(field.numberX, field.numberWidth);
         var dashes = positionWith(FIELD_CENTER, null);
-        Test.assertEqual(FONT_NUMBER_48, dashes.numberFont);
+        Test.assertEqual(FONT_NUMBER_LARGE, dashes.numberFont);
         assertCenteredOn208(dashes.numberX, dashes.numberWidth);
-        Test.assertEqual(FONT_NUMBER_48, positionWith(FIELD_CENTER, 100).numberFont);
+        Test.assertEqual(FONT_NUMBER_LARGE, positionWith(FIELD_CENTER, 100).numberFont);
         return true;
     }
 
@@ -1087,8 +1087,8 @@ module FaceModelTest {
     // draws from the line top, `base` above the baseline.
     (:test)
     function centerBaselineSitsOnY291(logger as Test.Logger) as Boolean {
-        Test.assertEqual(291, positionWith(FIELD_CENTER, 56).numberY + baseOf(FONT_NUMBER_48));
-        Test.assertEqual(291, positionWith(FIELD_CENTER, null).numberY + baseOf(FONT_NUMBER_48));
+        Test.assertEqual(291, positionWith(FIELD_CENTER, 56).numberY + baseOf(FONT_NUMBER_LARGE));
+        Test.assertEqual(291, positionWith(FIELD_CENTER, null).numberY + baseOf(FONT_NUMBER_LARGE));
         return true;
     }
 
@@ -1235,9 +1235,9 @@ module FaceModelTest {
     // included), whatever metric it shows.
     (:test)
     function leftNumberUpTo3CharactersIs26(logger as Test.Logger) as Boolean {
-        Test.assertEqual(FONT_NUMBER_26, positionWith(FIELD_LEFT, 7).numberFont);
-        Test.assertEqual(FONT_NUMBER_26, positionWith(FIELD_LEFT, 100).numberFont);
-        Test.assertEqual(FONT_NUMBER_26, positionWith(FIELD_LEFT, null).numberFont);
+        Test.assertEqual(FONT_NUMBER_MEDIUM, positionWith(FIELD_LEFT, 7).numberFont);
+        Test.assertEqual(FONT_NUMBER_MEDIUM, positionWith(FIELD_LEFT, 100).numberFont);
+        Test.assertEqual(FONT_NUMBER_MEDIUM, positionWith(FIELD_LEFT, null).numberFont);
         return true;
     }
 
@@ -1245,15 +1245,15 @@ module FaceModelTest {
     // for the metrics it may show later (Q15).
     (:test)
     function leftNumberOf4CharactersIs22(logger as Test.Logger) as Boolean {
-        Test.assertEqual(FONT_NUMBER_22, positionWith(FIELD_LEFT, 1000).numberFont);
+        Test.assertEqual(FONT_NUMBER_SMALL, positionWith(FIELD_LEFT, 1000).numberFont);
         return true;
     }
 
     // Story 17: 5 characters or more use 18 px.
     (:test)
     function leftNumberOf5CharactersIs18(logger as Test.Logger) as Boolean {
-        Test.assertEqual(FONT_NUMBER_18, positionWith(FIELD_LEFT, 10000).numberFont);
-        Test.assertEqual(FONT_NUMBER_18, positionWith(FIELD_LEFT, 100000).numberFont);
+        Test.assertEqual(FONT_NUMBER_XSMALL, positionWith(FIELD_LEFT, 10000).numberFont);
+        Test.assertEqual(FONT_NUMBER_XSMALL, positionWith(FIELD_LEFT, 100000).numberFont);
         return true;
     }
 
@@ -1271,8 +1271,8 @@ module FaceModelTest {
     // the baseline sits on 266 + 9 = 275; at 22 px (cap 16) on 274.
     (:test)
     function leftNumberBaselineFollowsItsFont(logger as Test.Logger) as Boolean {
-        Test.assertEqual(275, positionWith(FIELD_LEFT, 27).numberY + baseOf(FONT_NUMBER_26));
-        Test.assertEqual(274, positionWith(FIELD_LEFT, 1000).numberY + baseOf(FONT_NUMBER_22));
+        Test.assertEqual(275, positionWith(FIELD_LEFT, 27).numberY + baseOf(FONT_NUMBER_MEDIUM));
+        Test.assertEqual(274, positionWith(FIELD_LEFT, 1000).numberY + baseOf(FONT_NUMBER_SMALL));
         return true;
     }
 
@@ -1407,11 +1407,11 @@ module FaceModelTest {
     (:test)
     function rightNumberSizeFollowsItsLength(logger as Test.Logger) as Boolean {
         var field = positionWith(FIELD_RIGHT, 62);
-        Test.assertEqual(FONT_NUMBER_26, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_MEDIUM, field.numberFont);
         Test.assertEqual(32, field.numberWidth);
         Test.assertEqual(312, field.numberX);
-        Test.assertEqual(275, field.numberY + baseOf(FONT_NUMBER_26));
-        Test.assertEqual(FONT_NUMBER_22, positionWith(FIELD_RIGHT, 1000).numberFont);
+        Test.assertEqual(275, field.numberY + baseOf(FONT_NUMBER_MEDIUM));
+        Test.assertEqual(FONT_NUMBER_SMALL, positionWith(FIELD_RIGHT, 1000).numberFont);
         return true;
     }
 
@@ -1450,7 +1450,7 @@ module FaceModelTest {
     function stepsAndGoalSitAtTheirAnchors(logger as Test.Logger) as Boolean {
         var field = bottomAt(1147, 3110);
         Test.assertEqual("1.147", field.number);
-        Test.assertEqual(FONT_NUMBER_22, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_SMALL, field.numberFont);
         Test.assertEqual(175, field.numberX);
         Test.assertEqual("/ 3.110", field.goal);
         Test.assertEqual(233, field.goalX);
@@ -1466,7 +1466,7 @@ module FaceModelTest {
     (:test)
     function fiveDigitStepsShrinkTo18(logger as Test.Logger) as Boolean {
         var field = bottomAt(10000, 11111);
-        Test.assertEqual(FONT_NUMBER_18, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_XSMALL, field.numberFont);
         Test.assertEqual(166, field.numberX);
         Test.assertEqual("/ 11.111", field.goal);
         Test.assertEqual(233, field.goalX);
@@ -1480,10 +1480,10 @@ module FaceModelTest {
     (:test)
     function numberStartingAt164StaysAt22(logger as Test.Logger) as Boolean {
         var fits = bottomAt(2004, null);
-        Test.assertEqual(FONT_NUMBER_22, fits.numberFont);
+        Test.assertEqual(FONT_NUMBER_SMALL, fits.numberFont);
         Test.assertEqual(164, fits.numberX);
         var shrunk = bottomAt(2000, null);
-        Test.assertEqual(FONT_NUMBER_18, shrunk.numberFont);
+        Test.assertEqual(FONT_NUMBER_XSMALL, shrunk.numberFont);
         Test.assertEqual(175, shrunk.numberX);
         return true;
     }
@@ -1521,7 +1521,7 @@ module FaceModelTest {
     function aFiveDigitGoalHidesTheFootAndCentersTheText(logger as Test.Logger) as Boolean {
         var field = bottomAt(1147, 10000);
         Test.assertEqual("", field.icon);
-        Test.assertEqual(FONT_NUMBER_18, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_XSMALL, field.numberFont);
         Test.assertEqual("/ 10.000", field.goal);
         Test.assertEqual(154, field.numberX);
         Test.assertEqual(202, field.goalX);
@@ -1547,7 +1547,7 @@ module FaceModelTest {
         Test.assertEqual("100.000", field.number);
         Test.assertEqual("", field.goal);
         Test.assertEqual("", field.icon);
-        Test.assertEqual(FONT_NUMBER_18, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_XSMALL, field.numberFont);
         Test.assertEqual(171, field.numberX);
         return true;
     }
@@ -1560,7 +1560,7 @@ module FaceModelTest {
         var field = bottomAt(3512, 3110);
         Test.assertEqual(166, field.iconX);
         Test.assertEqual(344, field.iconY);
-        Test.assertEqual(FONT_NUMBER_22, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_SMALL, field.numberFont);
         Test.assertEqual(194, field.numberX);
         Test.assertEqual("", field.goal);
         return true;
@@ -1571,7 +1571,7 @@ module FaceModelTest {
     (:test)
     function goalReachedWithFiveDigitsStaysAt22(logger as Test.Logger) as Boolean {
         var field = bottomAt(12345, 10000);
-        Test.assertEqual(FONT_NUMBER_22, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_SMALL, field.numberFont);
         Test.assertEqual(159, field.iconX);
         Test.assertEqual(187, field.numberX);
         Test.assertEqual("", field.goal);
@@ -1585,11 +1585,11 @@ module FaceModelTest {
     (:test)
     function reachedGroupOf136StaysAt22(logger as Test.Logger) as Boolean {
         var fits = bottomAt(1000014, 3110);
-        Test.assertEqual(FONT_NUMBER_22, fits.numberFont);
+        Test.assertEqual(FONT_NUMBER_SMALL, fits.numberFont);
         Test.assertEqual(140, fits.iconX);
         Test.assertEqual(168, fits.numberX);
         var shrunk = bottomAt(1000001, 3110);
-        Test.assertEqual(FONT_NUMBER_18, shrunk.numberFont);
+        Test.assertEqual(FONT_NUMBER_XSMALL, shrunk.numberFont);
         Test.assertEqual(150, shrunk.iconX);
         Test.assertEqual(178, shrunk.numberX);
         return true;
@@ -1689,9 +1689,9 @@ module FaceModelTest {
     (:test)
     function stepTextSitsOnItsBaselines(logger as Test.Logger) as Boolean {
         var field = bottomAt(1147, 3110);
-        Test.assertEqual(364, field.numberY + baseOf(FONT_NUMBER_22));
-        Test.assertEqual(362, field.goalY + baseOf(FONT_GOAL_15));
-        Test.assertEqual(362, bottomAt(10000, 11111).numberY + baseOf(FONT_NUMBER_18));
+        Test.assertEqual(364, field.numberY + baseOf(FONT_NUMBER_SMALL));
+        Test.assertEqual(362, field.goalY + baseOf(FONT_GOAL));
+        Test.assertEqual(362, bottomAt(10000, 11111).numberY + baseOf(FONT_NUMBER_XSMALL));
         return true;
     }
 
