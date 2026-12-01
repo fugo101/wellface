@@ -288,7 +288,7 @@ module GoldenTest {
     }
 
     function otherFont(font as FontId) as FontId {
-        return font == FONT_NUMBER_18 ? FONT_NUMBER_22 : FONT_NUMBER_18;
+        return font == FONT_NUMBER_XSMALL ? FONT_NUMBER_SMALL : FONT_NUMBER_XSMALL;
     }
 
     // Changes member i of a frame; false when there is no member i.

@@ -283,7 +283,7 @@ class Renderer {
         drawText(dc, field.numberX, field.numberY, field.numberFont, field.number,
             field.numberColor);
         if (field.goal.length() > 0) {
-            drawText(dc, field.goalX, field.goalY, FONT_GOAL_15, field.goal, field.goalColor);
+            drawText(dc, field.goalX, field.goalY, FONT_GOAL, field.goal, field.goalColor);
         }
     }
 

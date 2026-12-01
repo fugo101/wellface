@@ -33,15 +33,15 @@ module GoldenValues {
             "dateX=158|dateY=164|weekday=SUN|weekdayColor=8EE3B8|dayMonth=01/01|dayMonthX=204|" +
             "dayMonthColor=FFFFFF|datePill=R(144,162,128,28,14,000000)|batteryLit=[]|bezelLit=[]|" +
             "bezelLead=none|goalReached=no|bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|" +
-            "iconX=140|iconY=344|iconColor=8C8C8C|number=--|numberFont=Number22|numberWidth=18|" +
+            "iconX=140|iconY=344|iconColor=8C8C8C|number=--|numberFont=NumberSmall|numberWidth=18|" +
             "numberX=210|numberY=341|numberColor=8C8C8C|goal=|goalX=233|goalY=0|" +
             "goalColor=000000}|left={arcs=[]|caps=[]|dot=none|icon=U+E001|iconX=76|iconY=222|" +
-            "iconColor=8C8C8C|number=--|numberColor=8C8C8C|numberFont=Number26|numberWidth=22|" +
+            "iconColor=8C8C8C|number=--|numberColor=8C8C8C|numberFont=NumberMedium|numberWidth=22|" +
             "numberX=77|numberY=247}|center={arcs=[]|caps=[]|dot=none|icon=U+E000|iconX=196|" +
-            "iconY=219|iconColor=8C8C8C|number=--|numberColor=8C8C8C|numberFont=Number48|" +
+            "iconY=219|iconColor=8C8C8C|number=--|numberColor=8C8C8C|numberFont=NumberLarge|" +
             "numberWidth=40|numberX=188|numberY=240}|right={arcs=[]|caps=[]|dot=none|icon=U+E002|" +
             "iconX=316|iconY=222|iconColor=8C8C8C|number=--|numberColor=8C8C8C|" +
-            "numberFont=Number26|numberWidth=22|numberX=317|numberY=247}",
+            "numberFont=NumberMedium|numberWidth=22|numberX=317|numberY=247}",
         "typical" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -60,17 +60,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "warning1" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -86,17 +86,17 @@ module GoldenValues {
             "L(399,270,406,272,3,80CDA6)L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)" +
             "L(371,326,376,330,3,8BDEB4)]|bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,234,216,FF8A3D)]|caps=[C(88,217,3,FF8A3D)" +
             "C(67,280,3,FF8A3D)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=FF8A3D|" +
-            "number=60|numberColor=FF8A3D|numberFont=Number26|numberWidth=34|numberX=71|" +
+            "number=60|numberColor=FF8A3D|numberFont=NumberMedium|numberWidth=34|numberX=71|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,18,72,FF8A3D)]|" +
             "caps=[C(208,208,6,FF8A3D)C(259,245,6,FF8A3D)]|dot=C(259,245,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=FF8A3D|number=20|numberColor=FF8A3D|" +
-            "numberFont=Number48|numberWidth=61|numberX=178|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=61|numberX=178|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "warning2" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -112,17 +112,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,162,288,FF4D4D)]|caps=[C(88,217,3,FF4D4D)" +
             "C(55,241,3,FF4D4D)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=FF4D4D|" +
-            "number=80|numberColor=FF4D4D|numberFont=Number26|numberWidth=34|numberX=71|" +
+            "number=80|numberColor=FF4D4D|numberFont=NumberMedium|numberWidth=34|numberX=71|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,54,36,FF4D4D)]|" +
             "caps=[C(208,208,6,FF4D4D)C(240,218,6,FF4D4D)]|dot=C(240,218,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=FF4D4D|number=10|numberColor=FF4D4D|" +
-            "numberFont=Number48|numberWidth=54|numberX=181|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=54|numberX=181|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "zones1" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -141,18 +141,18 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|" +
             "right={arcs=[A(328,252,35,6,81,27,54,B4B4B4)]|caps=[C(333,217,3,B4B4B4)" +
             "C(359,236,3,B4B4B4)]|dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|" +
-            "number=100|numberColor=FFFFFF|numberFont=Number26|numberWidth=48|numberX=304|" +
+            "number=100|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=48|numberX=304|" +
             "numberY=247}",
         "zones2" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
@@ -172,19 +172,19 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|" +
             "right={arcs=[A(328,252,35,6,81,27,54,B4B4B4)A(328,252,35,6,9,315,54,4DA6FF)]|" +
             "caps=[C(333,217,3,B4B4B4)C(359,236,3,B4B4B4)C(363,247,3,4DA6FF)C(353,277,3,4DA6FF)]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=120|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=46|numberX=305|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=46|numberX=305|numberY=247}",
         "zones3" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -203,20 +203,20 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|" +
             "right={arcs=[A(328,252,35,6,81,27,54,B4B4B4)A(328,252,35,6,9,315,54,4DA6FF)" +
             "A(328,252,35,6,297,243,54,4CD964)]|caps=[C(333,217,3,B4B4B4)C(359,236,3,B4B4B4)" +
             "C(363,247,3,4DA6FF)C(353,277,3,4DA6FF)C(344,283,3,4CD964)C(312,283,3,4CD964)]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=140|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=46|numberX=305|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=46|numberX=305|numberY=247}",
         "zones4" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -235,21 +235,21 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|" +
             "right={arcs=[A(328,252,35,6,81,27,54,B4B4B4)A(328,252,35,6,9,315,54,4DA6FF)" +
             "A(328,252,35,6,297,243,54,4CD964)A(328,252,35,6,225,171,54,FF8A3D)]|" +
             "caps=[C(333,217,3,B4B4B4)C(359,236,3,B4B4B4)C(363,247,3,4DA6FF)C(353,277,3,4DA6FF)" +
             "C(344,283,3,4CD964)C(312,283,3,4CD964)C(303,277,3,FF8A3D)C(293,247,3,FF8A3D)]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=160|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=46|numberX=305|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=46|numberX=305|numberY=247}",
         "zones5" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -268,22 +268,22 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|" +
             "right={arcs=[A(328,252,35,6,81,27,54,B4B4B4)A(328,252,35,6,9,315,54,4DA6FF)" +
             "A(328,252,35,6,297,243,54,4CD964)A(328,252,35,6,225,171,54,FF8A3D)" +
             "A(328,252,35,6,153,99,54,FF4D4D)]|caps=[C(333,217,3,B4B4B4)C(359,236,3,B4B4B4)" +
             "C(363,247,3,4DA6FF)C(353,277,3,4DA6FF)C(344,283,3,4CD964)C(312,283,3,4CD964)" +
             "C(303,277,3,FF8A3D)C(293,247,3,FF8A3D)C(297,236,3,FF4D4D)C(323,217,3,FF4D4D)]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=180|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=46|numberX=305|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=46|numberX=305|numberY=247}",
         "zonesMissing" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -302,17 +302,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=140|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=46|numberX=305|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=46|numberX=305|numberY=247}",
         "goalReached" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -343,17 +343,17 @@ module GoldenValues {
             "L(109,37,104,28,4,8EE3B8)L(126,24,123,18,3,8EE3B8)L(146,17,144,10,3,8EE3B8)" +
             "L(166,11,165,5,3,8EE3B8)L(187,8,186,1,3,8EE3B8)]|bezelLead=none|goalReached=yes|" +
             "bottom={pill=R(126,336,164,40,20,8EE3B8)|icon=U+E003|iconX=167|iconY=344|" +
-            "iconColor=000000|number=3.110|numberFont=Number22|numberWidth=55|numberX=195|" +
+            "iconColor=000000|number=3.110|numberFont=NumberSmall|numberWidth=55|numberX=195|" +
             "numberY=341|numberColor=000000|goal=|goalX=0|goalY=0|goalColor=000000}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "goalReachedLong" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -384,17 +384,17 @@ module GoldenValues {
             "L(109,37,104,28,4,8EE3B8)L(126,24,123,18,3,8EE3B8)L(146,17,144,10,3,8EE3B8)" +
             "L(166,11,165,5,3,8EE3B8)L(187,8,186,1,3,8EE3B8)]|bezelLead=none|goalReached=yes|" +
             "bottom={pill=R(126,336,164,40,20,8EE3B8)|icon=U+E003|iconX=159|iconY=344|" +
-            "iconColor=000000|number=12.345|numberFont=Number22|numberWidth=70|numberX=187|" +
+            "iconColor=000000|number=12.345|numberFont=NumberSmall|numberWidth=70|numberX=187|" +
             "numberY=341|numberColor=000000|goal=|goalX=0|goalY=0|goalColor=000000}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "steps100000" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -425,17 +425,17 @@ module GoldenValues {
             "L(109,37,104,28,4,8EE3B8)L(126,24,123,18,3,8EE3B8)L(146,17,144,10,3,8EE3B8)" +
             "L(166,11,165,5,3,8EE3B8)L(187,8,186,1,3,8EE3B8)]|bezelLead=none|goalReached=yes|" +
             "bottom={pill=R(126,336,164,40,20,8EE3B8)|icon=U+E003|iconX=148|iconY=344|" +
-            "iconColor=000000|number=100.000|numberFont=Number22|numberWidth=92|numberX=176|" +
+            "iconColor=000000|number=100.000|numberFont=NumberSmall|numberWidth=92|numberX=176|" +
             "numberY=341|numberColor=000000|goal=|goalX=0|goalY=0|goalColor=000000}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "fiveDigits" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -464,17 +464,17 @@ module GoldenValues {
             "L(24,126,18,123,3,87D8AF)L(37,109,28,104,4,88DAB1)L(45,90,40,86,3,8ADCB2)" +
             "L(59,74,53,69,3,8BDEB4)L(74,59,69,53,3,8DE1B6)]|bezelLead=L(93,50,86,40,4,FFFFFF)|" +
             "goalReached=no|bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|" +
-            "iconY=344|iconColor=8C8C8C|number=10.000|numberFont=Number18|numberWidth=62|" +
+            "iconY=344|iconColor=8C8C8C|number=10.000|numberFont=NumberXSmall|numberWidth=62|" +
             "numberX=166|numberY=343|numberColor=FFFFFF|goal=/ 11.111|goalX=233|goalY=346|" +
             "goalColor=8C8C8C}|left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|" +
             "caps=[C(88,217,3,8EE3B8)C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|" +
-            "iconY=222|iconColor=8C8C8C|number=27|numberColor=FFFFFF|numberFont=Number26|" +
+            "iconY=222|iconColor=8C8C8C|number=27|numberColor=FFFFFF|numberFont=NumberMedium|" +
             "numberWidth=30|numberX=73|numberY=247}|" +
             "center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|caps=[C(208,208,6,8EE3B8)" +
             "C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|iconX=196|iconY=219|" +
-            "iconColor=8C8C8C|number=56|numberColor=FFFFFF|numberFont=Number48|numberWidth=58|" +
+            "iconColor=8C8C8C|number=56|numberColor=FFFFFF|numberFont=NumberLarge|numberWidth=58|" +
             "numberX=179|numberY=240}|right={arcs=[]|caps=[]|dot=none|icon=U+E002|iconX=316|" +
-            "iconY=222|iconColor=8C8C8C|number=72|numberColor=FFFFFF|numberFont=Number26|" +
+            "iconY=222|iconColor=8C8C8C|number=72|numberColor=FFFFFF|numberFont=NumberMedium|" +
             "numberWidth=30|numberX=313|numberY=247}",
         "negativeSteps" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
@@ -486,17 +486,17 @@ module GoldenValues {
             "A(208,208,180,4,96,91,5,8EE3B8)A(208,208,180,4,89,84,5,8EE3B8)" +
             "A(208,208,180,4,82,77,5,8EE3B8)]|bezelLit=[]|bezelLead=none|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=--|numberFont=Number22|numberWidth=18|numberX=210|" +
+            "iconColor=8C8C8C|number=--|numberFont=NumberSmall|numberWidth=18|numberX=210|" +
             "numberY=341|numberColor=8C8C8C|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "noGoal" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -507,17 +507,17 @@ module GoldenValues {
             "A(208,208,180,4,96,91,5,8EE3B8)A(208,208,180,4,89,84,5,8EE3B8)" +
             "A(208,208,180,4,82,77,5,8EE3B8)]|bezelLit=[]|bezelLead=none|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=|goalX=233|goalY=0|goalColor=000000}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "dateLong" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=WEDNESDAY 28/11|dateWidth=183|" +
@@ -536,17 +536,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "dateTooLong" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=WED 28/11|dateWidth=103|" +
@@ -565,17 +565,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "dateCyrillic" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=THU 12/11|dateWidth=95|dateX=161|" +
@@ -594,17 +594,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "dateVietnamese" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=T5 12/11|dateWidth=79|dateX=169|" +
@@ -623,17 +623,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "dateVietnameseSunday" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=CN 15/11|dateWidth=84|dateX=166|" +
@@ -652,17 +652,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}",
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}",
         "dateDecember" =>
             "time=08:42|timeWidth=189|timeX=114|timeY=70|timeColor=000000|seconds=00|" +
             "secondsX=309|secondsY=127|secondsColor=000000|date=SAT 31/12|dateWidth=96|dateX=160|" +
@@ -681,17 +681,17 @@ module GoldenValues {
             "L(392,290,398,293,3,84D3AB)L(379,307,388,312,4,87D8AF)L(371,326,376,330,3,8BDEB4)]|" +
             "bezelLead=L(353,338,363,347,4,FFFFFF)|goalReached=no|" +
             "bottom={pill=R(126,336,164,40,20,000000)|icon=U+E003|iconX=140|iconY=344|" +
-            "iconColor=8C8C8C|number=1.147|numberFont=Number22|numberWidth=53|numberX=175|" +
+            "iconColor=8C8C8C|number=1.147|numberFont=NumberSmall|numberWidth=53|numberX=175|" +
             "numberY=341|numberColor=FFFFFF|goal=/ 3.110|goalX=233|goalY=346|goalColor=8C8C8C}|" +
             "left={arcs=[A(88,252,35,6,90,353,97,8EE3B8)]|caps=[C(88,217,3,8EE3B8)" +
             "C(123,256,3,8EE3B8)]|dot=none|icon=U+E001|iconX=76|iconY=222|iconColor=8C8C8C|" +
-            "number=27|numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=73|" +
+            "number=27|numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=73|" +
             "numberY=247}|center={arcs=[A(208,262,54,12,90,249,201,8EE3B8)]|" +
             "caps=[C(208,208,6,8EE3B8)C(189,312,6,8EE3B8)]|dot=C(189,312,3,FFFFFF)|icon=U+E000|" +
             "iconX=196|iconY=219|iconColor=8C8C8C|number=56|numberColor=FFFFFF|" +
-            "numberFont=Number48|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
+            "numberFont=NumberLarge|numberWidth=58|numberX=179|numberY=240}|right={arcs=[]|caps=[]|" +
             "dot=none|icon=U+E002|iconX=316|iconY=222|iconColor=8C8C8C|number=72|" +
-            "numberColor=FFFFFF|numberFont=Number26|numberWidth=30|numberX=313|numberY=247}"
+            "numberColor=FFFFFF|numberFont=NumberMedium|numberWidth=30|numberX=313|numberY=247}"
     } as Dictionary<String, String>;
 
     const AOD_FRAMES = {

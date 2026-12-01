@@ -5,7 +5,7 @@ import Toybox.Test;
 // while the screen is awake, Manrope ExtraBold 26 left-aligned at x 309 on
 // the time's baseline y 155, in the ink color; never in Always On. Expected
 // positions come from the design (x 309, baseline 155) and the 26 px number
-// font's own file (resources/fonts/number26.fnt: base 28).
+// font's own file (resources/fonts/number_medium.fnt: base 28).
 (:test)
 module SecondsTest {
     function config() as ResolvedFaceConfig {

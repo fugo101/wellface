@@ -38,7 +38,7 @@ module GlyphCoverageTest {
     function assertBottomField(field as BottomFieldFrame, what as String) as Void {
         assertDrawable(field.icon, FONT_ICONS, what + " icon");
         assertDrawable(field.number, field.numberFont, what + " number");
-        assertDrawable(field.goal, FONT_GOAL_15, what + " goal");
+        assertDrawable(field.goal, FONT_GOAL, what + " goal");
     }
 
     function snapshotWith(metric as Metric, value as Number?) as Snapshot {
@@ -134,7 +134,7 @@ module GlyphCoverageTest {
     (:test)
     function everySecondIsDrawable(logger as Test.Logger) as Boolean {
         var config = FaceModel.resolve(FaceConfigs.defaultConfig());
-        Test.assertEqual(FONT_NUMBER_26, FaceModel.SECONDS_FONT);
+        Test.assertEqual(FONT_NUMBER_MEDIUM, FaceModel.SECONDS_FONT);
         for (var second = 0; second < 60; second++) {
             var s = new Snapshot(8, 42);
             s.second = second;
@@ -216,9 +216,9 @@ module GlyphCoverageTest {
     // A glyph the font lacks is caught (the test's own check).
     (:test)
     function aMissingGlyphIsDetected(logger as Test.Logger) as Boolean {
-        Test.assert(!FontCatalog.entry(FONT_NUMBER_48).hasGlyph('.'));
+        Test.assert(!FontCatalog.entry(FONT_NUMBER_LARGE).hasGlyph('.'));
         Test.assert(!FontCatalog.entry(FONT_TIME).hasGlyph('-'));
-        Test.assert(FontCatalog.entry(FONT_NUMBER_22).hasGlyph('.'));
+        Test.assert(FontCatalog.entry(FONT_NUMBER_SMALL).hasGlyph('.'));
         Test.assert(FontCatalog.entry(FONT_ICONS).hasGlyph(FontCatalog.ICON_HEART.toChar()));
         return true;
     }

@@ -5,11 +5,11 @@ import Toybox.Lang;
 enum FontId {
     FONT_TIME,
     FONT_DATE,
-    FONT_NUMBER_48,
-    FONT_NUMBER_26,
-    FONT_NUMBER_22,
-    FONT_NUMBER_18,
-    FONT_GOAL_15,
+    FONT_NUMBER_LARGE,
+    FONT_NUMBER_MEDIUM,
+    FONT_NUMBER_SMALL,
+    FONT_NUMBER_XSMALL,
+    FONT_GOAL,
     FONT_ICONS
 }
 
@@ -79,27 +79,27 @@ module FontCatalog {
                     { 'A' => 14, 'B' => 13, 'C' => 15, 'D' => 14, 'E' => 12, 'F' => 11, 'G' => 15, 'H' => 14, 'I' => 7, 'J' => 11, 'K' => 13, 'L' => 11, 'M' => 17, 'N' => 14, 'O' => 15, 'P' => 13, 'Q' => 15, 'R' => 13, 'S' => 13, 'T' => 12, 'U' => 14, 'V' => 13, 'W' => 19, 'X' => 13, 'Y' => 13, 'Z' => 14, '0' => 13, '1' => 10, '2' => 12, '3' => 12, '4' => 12, '5' => 12, '6' => 13, '7' => 11, '8' => 13, '9' => 13, '/' => 10, ' ' => 5 } as Dictionary<Char, Number>,
                     18, 12, 2),
                 // Manrope-ExtraBold 48 px.
-                new FontEntry(Rez.Fonts.Number48, "Number48",
+                new FontEntry(Rez.Fonts.NumberLarge, "NumberLarge",
                     "0123456789-",
                     { '0' => 32, '1' => 22, '2' => 29, '3' => 28, '4' => 30, '5' => 28, '6' => 30, '7' => 26, '8' => 30, '9' => 30, '-' => 20 } as Dictionary<Char, Number>,
                     51, 35, 0),
                 // Manrope-ExtraBold 26 px.
-                new FontEntry(Rez.Fonts.Number26, "Number26",
+                new FontEntry(Rez.Fonts.NumberMedium, "NumberMedium",
                     "0123456789-",
                     { '0' => 18, '1' => 12, '2' => 16, '3' => 15, '4' => 16, '5' => 15, '6' => 16, '7' => 14, '8' => 16, '9' => 16, '-' => 11 } as Dictionary<Char, Number>,
                     28, 19, 0),
                 // Manrope-ExtraBold 22 px.
-                new FontEntry(Rez.Fonts.Number22, "Number22",
+                new FontEntry(Rez.Fonts.NumberSmall, "NumberSmall",
                     "0123456789.-",
                     { '0' => 15, '1' => 10, '2' => 13, '3' => 13, '4' => 14, '5' => 13, '6' => 14, '7' => 12, '8' => 14, '9' => 14, '.' => 7, '-' => 9 } as Dictionary<Char, Number>,
                     23, 16, 0),
                 // Manrope-ExtraBold 18 px.
-                new FontEntry(Rez.Fonts.Number18, "Number18",
+                new FontEntry(Rez.Fonts.NumberXSmall, "NumberXSmall",
                     "0123456789.-",
                     { '0' => 12, '1' => 8, '2' => 11, '3' => 11, '4' => 11, '5' => 11, '6' => 11, '7' => 10, '8' => 11, '9' => 11, '.' => 6, '-' => 8 } as Dictionary<Char, Number>,
                     19, 13, 0),
                 // Manrope-Bold 15 px.
-                new FontEntry(Rez.Fonts.Goal15, "Goal15",
+                new FontEntry(Rez.Fonts.Goal, "Goal",
                     "0123456789./ ",
                     { '0' => 10, '1' => 7, '2' => 9, '3' => 9, '4' => 9, '5' => 9, '6' => 9, '7' => 8, '8' => 9, '9' => 9, '.' => 5, '/' => 6, ' ' => 3 } as Dictionary<Char, Number>,
                     16, 11, 0),

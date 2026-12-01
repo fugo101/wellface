@@ -180,7 +180,7 @@ class BottomFieldFrame {
     // The value in the metric's number format, or "--". Drawn from its
     // top-left corner (left-justified, line top), like every text.
     public var number as String = "";
-    public var numberFont as FontId = FONT_NUMBER_22;
+    public var numberFont as FontId = FONT_NUMBER_SMALL;
     public var numberWidth as Number = 0;
     public var numberX as Number = 0;
     public var numberY as Number = 0;
@@ -217,7 +217,7 @@ class FieldFrame {
     // top-left corner to draw it from (left-justified, line top).
     public var number as String = "";
     public var numberColor as Number = 0;
-    public var numberFont as FontId = FONT_NUMBER_48;
+    public var numberFont as FontId = FONT_NUMBER_LARGE;
     public var numberWidth as Number = 0;
     public var numberX as Number = 0;
     public var numberY as Number = 0;
@@ -399,7 +399,7 @@ module FaceModel {
     ] as Array<String>;
     // The seconds' font: Manrope ExtraBold 26, the number font that already
     // has every digit.
-    const SECONDS_FONT = FONT_NUMBER_26;
+    const SECONDS_FONT = FONT_NUMBER_MEDIUM;
 
     // The high-power frame for a snapshot and a resolved face config, all of
     // it computed.
@@ -749,9 +749,9 @@ module FaceModel {
             content.iconColor = theme.ink;
             content.numberColor = theme.ink;
             var room = Layout.BOTTOM_GROUP_RIGHT - Layout.BOTTOM_GROUP_LEFT;
-            var font = FONT_NUMBER_22;
+            var font = FONT_NUMBER_SMALL;
             if (groupWidth(content.number, font) > room) {
-                font = FONT_NUMBER_18;
+                font = FONT_NUMBER_XSMALL;
             }
             content.iconX = Layout.CENTER_X - groupWidth(content.number, font) / 2;
             placeBottomNumber(content, font,
@@ -765,14 +765,14 @@ module FaceModel {
         var goalWidth = 0;
         if (goal != null && goal > 0) {
             content.goal = "/ " + Metrics.format(metric, goal);
-            var goalFont = FontCatalog.entry(FONT_GOAL_15);
+            var goalFont = FontCatalog.entry(FONT_GOAL);
             goalWidth = textWidth(content.goal, goalFont);
             content.goalColor = theme.secondary;
             content.goalY = digitsTop(Layout.BOTTOM_GOAL_Y, goalFont.capHeight, goalFont.base);
         }
 
         // At the anchors, 22 px and then 18 px.
-        var fonts = [FONT_NUMBER_22, FONT_NUMBER_18] as Array<FontId>;
+        var fonts = [FONT_NUMBER_SMALL, FONT_NUMBER_XSMALL] as Array<FontId>;
         for (var i = 0; i < fonts.size(); i++) {
             var left = Layout.BOTTOM_NUMBER_RIGHT
                 - textWidth(content.number, FontCatalog.entry(fonts[i]));
@@ -787,7 +787,7 @@ module FaceModel {
         // Centered on the face without the icon; without "/ goal" as a
         // last resort.
         content.icon = "";
-        var numberWidth = textWidth(content.number, FontCatalog.entry(FONT_NUMBER_18));
+        var numberWidth = textWidth(content.number, FontCatalog.entry(FONT_NUMBER_XSMALL));
         var width = numberWidth;
         if (content.goal.length() > 0) {
             width += Layout.BOTTOM_GOAL_LEFT - Layout.BOTTOM_NUMBER_RIGHT + goalWidth;
@@ -796,7 +796,7 @@ module FaceModel {
                 width = numberWidth;
             }
         }
-        placeBottomNumber(content, FONT_NUMBER_18, Layout.CENTER_X - width / 2);
+        placeBottomNumber(content, FONT_NUMBER_XSMALL, Layout.CENTER_X - width / 2);
         content.goalX = content.numberX + numberWidth + Layout.BOTTOM_GOAL_LEFT
             - Layout.BOTTOM_NUMBER_RIGHT;
         return content;
@@ -910,13 +910,13 @@ module FaceModel {
     // shrink with more characters: <= 3 -> 26, 4 -> 22, >= 5 -> 18.
     function numberFontFor(field as RoundField, text as String) as FontId {
         if (field.largeNumber) {
-            return FONT_NUMBER_48;
+            return FONT_NUMBER_LARGE;
         }
         var length = text.length();
         if (length <= 3) {
-            return FONT_NUMBER_26;
+            return FONT_NUMBER_MEDIUM;
         }
-        return length == 4 ? FONT_NUMBER_22 : FONT_NUMBER_18;
+        return length == 4 ? FONT_NUMBER_SMALL : FONT_NUMBER_XSMALL;
     }
 
     // A metric's icon: one glyph in the icon font.

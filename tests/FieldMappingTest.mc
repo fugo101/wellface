@@ -138,10 +138,10 @@ module FieldMappingTest {
     // The number is centered on the field's x (to within half a pixel) and
     // its 26 px digits on y 266 (baseline 275), as on the side fields today.
     function assertSideNumberSlot(field as FieldFrame, x as Number) as Void {
-        Test.assertEqual(FONT_NUMBER_26, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_MEDIUM, field.numberFont);
         var twiceCenter = 2 * field.numberX + field.numberWidth;
         Test.assert(twiceCenter >= 2 * x - 1 && twiceCenter <= 2 * x + 1);
-        Test.assertEqual(275, field.numberY + FontCatalog.entry(FONT_NUMBER_26).base);
+        Test.assertEqual(275, field.numberY + FontCatalog.entry(FONT_NUMBER_MEDIUM).base);
     }
 
     function iconText(codePoint as Number) as String {
@@ -162,11 +162,11 @@ module FieldMappingTest {
         Test.assertEqual(GRAY, field.iconColor);
         Test.assertEqual("140", field.number);
         Test.assertEqual(WHITE, field.numberColor);
-        Test.assertEqual(FONT_NUMBER_48, field.numberFont);
+        Test.assertEqual(FONT_NUMBER_LARGE, field.numberFont);
         var twiceCenter = 2 * field.numberX + field.numberWidth;
         Test.assert(twiceCenter >= 415 && twiceCenter <= 417);
         // Digits centered on y 274: the 48 px baseline sits on 291.
-        Test.assertEqual(291, field.numberY + FontCatalog.entry(FONT_NUMBER_48).base);
+        Test.assertEqual(291, field.numberY + FontCatalog.entry(FONT_NUMBER_LARGE).base);
         return true;
     }
 
