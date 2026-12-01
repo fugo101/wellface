@@ -6,6 +6,8 @@
 #   CIQ_SDK      optional; defaults to the SDK the SDK Manager marked as current.
 #   JUNGLE       optional; the jungle to build, set by the script (default: the face).
 #   CIQ_DEVICE   optional; the device to build for (default: fr265, the maintained device).
+#                Scripts that use for_each_device run that device only, else
+#                every device in manifest.xml.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,6 +20,52 @@ die() { echo "error: $*" >&2; exit 2; }
 # manifest_products: the device ids listed in manifest.xml, one per line.
 manifest_products() {
     grep -o '<iq:product id="[^"]*"' "$ROOT/manifest.xml" | sed 's/^.*id="//; s/"$//'
+}
+
+# for_each_device <function> [args...]
+# Runs <function> [args...] once per device: the one CIQ_DEVICE names, or
+# else every device in manifest.xml. Each run is a subshell with DEVICE set,
+# so a device that fails (die, a failed command, which exits 2) does not stop
+# the next one. Inside it, compile lets a device run although manifest.xml
+# lists another device whose files are not installed. The function may write
+# a short note for the summary into the file $DEVICE_NOTE. Then prints one
+# summary line per device and exits with the worst status (2 > 1 > 0; any
+# other status counts as 2). The caller sets STATUS_TEXT to the words for
+# statuses 0, 1 and 2.
+for_each_device() {
+    local devices device status note worst=0 summary=""
+    if [[ -n "${CIQ_DEVICE:-}" ]]; then
+        devices="$CIQ_DEVICE"
+    else
+        # grep finds no product: an empty list, reported just below.
+        devices="$(manifest_products || true)"
+    fi
+    [[ -n "$devices" ]] || die "no <iq:product> found in manifest.xml"
+    DEVICE_NOTE="$(mktemp)"
+    IN_FOR_EACH_DEVICE=1
+    for device in $devices; do
+        echo "== $device"
+        : >"$DEVICE_NOTE"
+        DEVICE="$device"
+        # errexit and the ERR trap are off in a subshell run as part of a
+        # condition (`|| status=$?`), so it runs as a plain command instead.
+        set +e
+        (
+            set -eE
+            trap 'exit 2' ERR
+            "$@"
+        )
+        status=$?
+        set -e
+        [[ $status -le 2 ]] || status=2
+        [[ $status -le $worst ]] || worst=$status
+        note="$(head -1 "$DEVICE_NOTE")"
+        summary="$summary$device: ${STATUS_TEXT[$status]}${note:+ ($note)}"$'\n'
+    done
+    rm -f "$DEVICE_NOTE"
+    echo "== summary"
+    printf '%s' "$summary"
+    exit "$worst"
 }
 
 if [[ -z "${CIQ_SDK:-}" ]]; then
@@ -53,9 +101,29 @@ compile() {
     "$CIQ_SDK/bin/monkeyc" -d "$DEVICE" -f "$JUNGLE" -o "$out" \
         -y "$CIQ_DEV_KEY" -w "$@" 2>&1 | mask_key | tee "$COMPILE_LOG" || status=$?
     if [[ $status -ne 0 ]] || ! grep -q "BUILD SUCCESSFUL" "$COMPILE_LOG"; then
+        if grep -q "Invalid device id specified" "$COMPILE_LOG"; then
+            die "build failed: no device files for $DEVICE (install them with the SDK Manager, or check the id)"
+        fi
         die "build failed"
     fi
-    if grep -qi "^WARNING" "$COMPILE_LOG"; then
+    # monkeyc warns about a manifest product whose device files are not
+    # installed (or a misspelled id) in every device's build, whatever device
+    # it builds for. Inside for_each_device that device fails on its own
+    # build, so the warning is only reported for the other devices, which
+    # still run. Every other build keeps it fatal (zero warnings).
+    local manifest_warning="Invalid device id found in the application manifest"
+    if grep -q "$manifest_warning" "$COMPILE_LOG"; then
+        if [[ -z "${IN_FOR_EACH_DEVICE:-}" ]]; then
+            die "manifest.xml lists a device whose device files are not installed (install them with the SDK Manager); until then every build fails"
+        fi
+        if [[ -z "${MANIFEST_NOTE_SHOWN:-}" ]]; then
+            echo "note: manifest.xml lists a device whose device files are not installed; its own build fails, $DEVICE goes on" >&2
+            MANIFEST_NOTE_SHOWN=1   # once per device (each runs in its own subshell)
+        fi
+    fi
+    # No -q after the pipe: it could stop reading early, and the first grep's
+    # SIGPIPE would then fail the pipeline (pipefail).
+    if grep -i "^WARNING" "$COMPILE_LOG" | grep -v "$manifest_warning" >/dev/null; then
         die "build produced warnings (the project must build with zero warnings)"
     fi
     rm -f "$COMPILE_LOG"

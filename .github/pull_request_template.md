@@ -30,7 +30,7 @@ Closes #
 - [ ] Render-path change: timings measured before and after, none worse (`docs/build.md`, "Timing build")
 - [ ] Generated files (fonts, font catalog, contours) regenerated with the scripts, not edited by hand
 - [ ] Golden values re-recorded only for an intended change, and checked against an independent computation
-- [ ] Forerunner 265 pixels are unchanged (golden tests and `scripts/capture.sh --compare`), or the change is meant to alter them and says so
+- [ ] Forerunner 265 pixels are unchanged (golden tests and the capture gate, `CIQ_DEVICE=fr265 scripts/capture.sh <dir> --gate --compare <base dir>`; `docs/build.md` › FR265 gate (M3)), or the change is meant to alter them and says so
 - [ ] Device port: simulator screenshots, Always On heat map, on-watch confirmation, and I am listed in `CODEOWNERS` for the device
 - [ ] `docs/spec.md`, `docs/design-sync.md`, `docs/build.md` or `GLOSSARY.md` updated where this change alters them
 - [ ] No personal data, no developer key, nothing from the Garmin SDK or device files
