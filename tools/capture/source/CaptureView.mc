@@ -1,12 +1,16 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 // Paints one fixed scenario (CaptureScenario.NAME) through the face's own
 // FaceModel and Renderer, whatever the display mode: "frame12" paints the
 // Always On frame (the design's frame 12, from frame 1's data), every other
 // scenario the high-power frame. Keep the scenarios in step with the face's
-// entry points when they change.
+// entry points when they change. Once the scenario's final frame is
+// painted, it prints a ready marker line ("capture: ready <theme>
+// <scenario>"), once, for scripts/capture.sh, which waits for it before
+// capturing.
 class CaptureView extends WatchUi.WatchFace {
     private var _config as ResolvedFaceConfig;
     private var _renderer as Renderer;
@@ -16,6 +20,8 @@ class CaptureView extends WatchUi.WatchFace {
     // Repaints spent waiting for the minute layer, at most MAX_SETTLING.
     private var _settling as Number = 0;
     const MAX_SETTLING = 5;
+    // Whether the ready marker has been printed.
+    private var _ready as Boolean = false;
 
     // The built-in face config with the scenario's theme
     // (CaptureScenario.THEME), set up as WellfaceView.applyConfig does.
@@ -34,7 +40,16 @@ class CaptureView extends WatchUi.WatchFace {
         dc.setAntiAlias(true);
         var name = CaptureScenario.NAME;
         if (name.equals("frame12")) {
+            // Painted twice, the ready marker with the second paint, so the
+            // frame reaches the window one update before the marker, as on
+            // the per-second path below.
             _renderer.paintAod(dc, FaceModel.computeAod(frame1(), _config));
+            if (_step == 0) {
+                _step = 1;
+                WatchUi.requestUpdate();
+            } else {
+                ready();
+            }
             return;
         }
         // The per-second path, through the same renderer calls as the face:
@@ -42,8 +57,9 @@ class CaptureView extends WatchUi.WatchFace {
         // repainted until the renderer has built its minute layer from it
         // (the first frames are drawn straight on the screen); then a
         // seconds-only update and a heart-rate-only update to the
-        // scenario's data. Later updates repaint that frame. With
-        // FULL_REPAINT every one of them is a full repaint.
+        // scenario's data. Later updates repaint that frame; the first of
+        // them prints the ready marker. With FULL_REPAINT every one of them
+        // is a full repaint.
         var frame = _frame;
         var target = snapshot(name);
         if (frame == null) {
@@ -75,11 +91,22 @@ class CaptureView extends WatchUi.WatchFace {
             _renderer.paint(dc, frame, FaceModel.minuteLayerChanged(CHANGE_PER_SECOND, _config));
         } else {
             _renderer.paint(dc, frame, false);
+            ready();
         }
         _frame = frame;
         if (_step < 4) {
             _step++;
             WatchUi.requestUpdate();
+        }
+    }
+
+    // Prints the ready marker, once: the scenario's final frame is painted.
+    // scripts/capture.sh builds the same line from the theme and scenario
+    // it builds.
+    private function ready() as Void {
+        if (!_ready) {
+            _ready = true;
+            System.println("capture: ready " + CaptureScenario.THEME + " " + CaptureScenario.NAME);
         }
     }
 

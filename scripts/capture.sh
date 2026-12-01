@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Screenshots of the face in the simulator for fixed scenarios, to compare a
 # change against captures taken before it. Builds the capture face
-# (tools/capture) once per scenario and theme, loads it into the simulator and
-# captures the simulator window, for every device in manifest.xml
-# (CIQ_DEVICE=<id> captures one device only). A device that fails does not
-# stop the next one; a summary line per device comes at the end. macOS only:
-# it uses osascript and screencapture, so the terminal needs the Screen
-# Recording permission.
+# (tools/capture) once per scenario and theme, loads it into the simulator,
+# waits for its ready marker and captures the simulator window, for every
+# device in manifest.xml (CIQ_DEVICE=<id> captures one device only). A device
+# that fails does not stop the next one; a summary line per device comes at
+# the end. macOS only: it uses osascript and screencapture, so the terminal
+# needs the Screen Recording permission.
 #
 # Usage: scripts/capture.sh <out dir> [--gate] [--compare <dir>]
 #   Writes <out dir>/<device>/<theme>/<scenario>.png.
@@ -23,11 +23,19 @@
 #   status bar excluded).
 #   CAPTURE_FULL_REPAINT=1 forces the renderer's full repaint (its fallback
 #   when the graphics pool has no room) instead of the per-second path, for
-#   every capture of the run.
+#   every capture of the run; a capture other than frame12 (Always On) whose
+#   log lacks the forced full repaint line stops that device (exit 2).
+#   Each capture waits for the line "capture: ready <theme> <scenario>",
+#   which the capture face prints once its final frame is painted, in the log
+#   of the monkeydo that loaded it, then 1 s more for the window to show the
+#   frame. No such line within 60 s, or monkeydo stopping first, prints
+#   monkeydo's log and stops that device (exit 2).
 #   Before each device's first capture, its build is loaded and captured once
 #   and that capture thrown away: the first capture after the simulator starts
 #   or changes device can differ around the face while its window is not yet
-#   focused.
+#   focused. Every capture must have the warm-up capture's size: when the
+#   simulator window moves to a display with another scale, that device's
+#   captures start over at the new size, up to twice, then stop (exit 2).
 #
 # Exit codes, per device and for the run (the worst device's): 0 captured
 # (and, with --compare, every capture identical), 1 a capture differs or is
@@ -47,6 +55,16 @@ SCENARIO_DIR="$ROOT/tools/capture/scenario"
 # The capture face's own app id, so it never replaces Wellface.
 CAPTURE_APP_ID="e533b2a9-e8ed-46fb-bc89-0bdf8da05e30"
 PYTHON="$ROOT/.venv/bin/python"
+# Seconds to wait for the capture face's ready marker after loading it, and
+# then for the simulator window to show the painted frame.
+READY_TIMEOUT=60
+SETTLE=1
+# The line the face's renderer logs when CAPTURE_FULL_REPAINT=1 forces its
+# full repaint (Renderer.fallBack).
+FORCED_LINE="wellface: no room for the minute layer (forced), full repaint"
+# How many times a device's captures start over when the simulator window
+# comes out at another size (another display scale) during the run.
+SIZE_RESTARTS=2
 
 USAGE="usage: scripts/capture.sh <out dir> [--gate] [--compare <dir>]"
 [[ $# -ge 1 && "$1" != -* ]] || die "$USAGE"
@@ -139,43 +157,122 @@ build_capture() {
     compile "$3" >/dev/null
 }
 
-# shoot <file.prg> <file.png>: loads the PRG into the simulator and captures
-# its window.
+# The monkeydo that shoot runs and its log, for stop_monkeydo and the traps.
+SHOOT_PID=""
+SHOOT_LOG=""
+
+# stop_monkeydo: stops the monkeydo that shoot started, if it still runs, with
+# everything it started: java, and the native shell that java talks to the
+# simulator through, which could otherwise outlive it attached to the
+# simulator. monkeydo runs in its own process group, so they all go at once.
+stop_monkeydo() {
+    if [[ -n "$SHOOT_PID" ]]; then
+        kill -TERM -- "-$SHOOT_PID" 2>/dev/null || kill -TERM "$SHOOT_PID" 2>/dev/null || true
+        wait "$SHOOT_PID" 2>/dev/null || true
+        SHOOT_PID=""
+    fi
+}
+
+# shoot <file.prg> <file.png> <theme> <scenario>: loads the PRG into the
+# simulator, waits for the capture face's ready marker in this monkeydo's own
+# log (so an app still running from the previous load cannot satisfy it),
+# lets the window show the painted frame, and captures the window.
 shoot() {
-    local prg="$1" png="$2" log pid id err="" loaded=0
+    local prg="$1" png="$2" marker="capture: ready $3 $4" log pid id err="" state start alive show_log=""
     log="$(mktemp)"
+    SHOOT_LOG="$log"
+    # Interrupted (Ctrl+C, which never reaches monkeydo in its own process
+    # group) or stopped: monkeydo goes too. The EXIT trap stays compile's.
+    trap 'stop_monkeydo; rm -f "$SHOOT_LOG"; exit 130' INT
+    trap 'stop_monkeydo; rm -f "$SHOOT_LOG"; exit 143' TERM
     for _ in $(seq 1 30); do
-        "$CIQ_SDK/bin/monkeydo" "$prg" "$DEVICE" >"$log" 2>&1 &
+        # In its own process group (setpgrp, then exec keeps the pid).
+        perl -e 'setpgrp; exec @ARGV or die "exec: $!\n"' \
+            "$CIQ_SDK/bin/monkeydo" "$prg" "$DEVICE" >"$log" 2>&1 </dev/null &
         pid=$!
-        sleep 5   # loading and the first update
-        if ! grep -q "Unable to connect to simulator" "$log"; then
-            loaded=1
+        SHOOT_PID=$pid
+        # state: "" while waiting, then ready, stopped (monkeydo exited) or
+        # timeout. Whether monkeydo still runs is read before the log, so a
+        # marker printed just before it exits is not missed.
+        state=""
+        start=$SECONDS
+        while [[ -z "$state" ]]; do
+            alive=1
+            kill -0 "$pid" 2>/dev/null || alive=0
+            if grep -qxF "$marker" "$log"; then
+                state=ready
+            elif [[ $alive -eq 0 ]]; then
+                state=stopped
+            elif (( SECONDS - start >= READY_TIMEOUT )); then
+                state=timeout
+            else
+                sleep 0.2
+            fi
+        done
+        if [[ "$state" != stopped ]] || ! grep -q "Unable to connect to simulator" "$log"; then
             break
         fi
-        wait "$pid" 2>/dev/null || true
+        state=unreachable
+        stop_monkeydo
+        sleep 2   # the simulator is still starting
     done
-    [[ $loaded -eq 1 ]] || { rm -f "$log"; die "could not reach the simulator"; }
+    case "$state" in
+        ready) sleep "$SETTLE" ;;   # the window shows the frame after onUpdate returns
+        unreachable) err="could not reach the simulator" ;;
+        stopped) err="monkeydo stopped before the capture face printed \"$marker\"" ;;
+        timeout) err="the capture face printed no \"$marker\" within $READY_TIMEOUT s (did it crash? see the simulator)" ;;
+    esac
+    # A forced full repaint must show in the log, or the run would silently
+    # capture the per-second path. frame12 paints only the Always On frame.
+    if [[ -z "$err" && "$FULL_REPAINT" == true && "$4" != frame12 ]] \
+            && ! grep -qxF "$FORCED_LINE" "$log"; then
+        err="CAPTURE_FULL_REPAINT=1, but the capture face did not log \"$FORCED_LINE\""
+    fi
+    [[ -z "$err" ]] || show_log=1
     # monkeydo is stopped before any error, so it never stays attached to the
     # simulator while the next device runs.
-    id="$(window_id)" || id=""
-    if [[ -z "$id" ]]; then
-        err="no simulator window found (Screen Recording permission? screen locked or display asleep?)"
-    elif ! screencapture -x -o -l"$id" "$png"; then
-        err="screencapture failed (Screen Recording permission? screen locked or display asleep?)"
+    if [[ -z "$err" ]]; then
+        id="$(window_id)" || id=""
+        if [[ -z "$id" ]]; then
+            err="no simulator window found (Screen Recording permission? screen locked or display asleep?)"
+        # Just after the simulator starts, its window can refuse one capture;
+        # a second try a moment later works.
+        elif ! screencapture -x -o -l"$id" "$png" \
+                && ! { sleep 2; screencapture -x -o -l"$id" "$png"; }; then
+            err="screencapture failed (Screen Recording permission? screen locked or display asleep?)"
+        fi
     fi
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" 2>/dev/null || true
+    stop_monkeydo
+    if [[ -n "$show_log" ]]; then
+        echo "monkeydo log:" >&2
+        mask_key <"$log" >&2
+    fi
     rm -f "$log"
+    trap - INT TERM
     [[ -z "$err" ]] || die "$err"
 }
 
+# png_size <file.png>: its size in pixels, as WIDTHxHEIGHT (sips is part of
+# macOS, so this needs no .venv).
+png_size() {
+    sips -g pixelWidth -g pixelHeight "$1" 2>/dev/null \
+        | awk '/pixelWidth/ { w = $2 } /pixelHeight/ { h = $2 } END { if (w && h) print w "x" h }'
+}
+
 # capture_device: every capture of the run for $DEVICE, then the comparison.
+# Every capture must have the size of the device's warm-up capture: the
+# simulator window moved to a display with another scale (a Retina display
+# and an external one, say) gives another size, and a run mixing the two
+# cannot be compared. The device's captures then start over at the new size,
+# up to SIZE_RESTARTS times.
 capture_device() {
     local prg="$BIN/$DEVICE/capture.prg" i theme scenario png warmup cmp status=0
+    local size="" got restarts=0
     local names=()
     mkdir -p "$BIN/$DEVICE"
     "$CIQ_SDK/bin/connectiq"   # starts the simulator, or focuses it if running
-    for i in "${!CAP_THEMES[@]}"; do
+    i=0
+    while [[ $i -lt ${#CAP_THEMES[@]} ]]; do
         theme="${CAP_THEMES[$i]}"
         scenario="${CAP_SCENARIOS[$i]}"
         png="$OUT/$DEVICE/$theme/$scenario.png"
@@ -184,12 +281,25 @@ capture_device() {
         if [[ $i -eq 0 ]]; then
             # Warm-up: the same build loaded and captured once, thrown away.
             warmup="$(mktemp -d)"
-            shoot "$prg" "$warmup/warmup.png"
+            shoot "$prg" "$warmup/warmup.png" "$theme" "$scenario"
+            size="$(png_size "$warmup/warmup.png")"
             rm -rf "$warmup"
+            [[ -n "$size" ]] || die "could not read the size of the warm-up capture"
         fi
-        shoot "$prg" "$png"
+        shoot "$prg" "$png" "$theme" "$scenario"
+        got="$(png_size "$png")"
+        if [[ "$got" != "$size" ]]; then
+            [[ $restarts -lt $SIZE_RESTARTS ]] \
+                || die "$png is ${got:-of unknown size}, the warm-up capture $size: the simulator window keeps changing display scale; keep it on one display"
+            restarts=$((restarts + 1))
+            echo "$png is ${got:-of unknown size}, the warm-up capture $size: the simulator window changed display scale, capturing every scenario again"
+            names=()
+            i=0
+            continue
+        fi
         echo "captured $png"
         names+=("$DEVICE/$theme/$scenario")
+        i=$((i + 1))
     done
     echo "${#names[@]} captures" >"$DEVICE_NOTE"
     [[ -n "$BEFORE" ]] || exit 0
@@ -208,4 +318,7 @@ if [[ -n "$BEFORE" ]]; then
 else
     STATUS_TEXT=("captured" "-" "could not run")
 fi
+# Ctrl+C ends the run, not just the device being captured: the device's
+# subshell stops its monkeydo and exits, then this trap runs.
+trap 'exit 130' INT
 for_each_device capture_device
