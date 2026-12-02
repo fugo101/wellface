@@ -98,7 +98,7 @@ scripts/run-tests.sh       # unit tests in the simulator, for every device in ma
 - **A change to a workflow:** run `actionlint`.
 - **A docs-only change:** check that links resolve and that nothing personal slipped in.
 
-CI runs the lint checks and a compile-only build for every device in `manifest.xml`. The compile-only build needs repository secrets, so it does not run on pull requests from forks, and it is not required; the maintainer builds and tests your change locally. The simulator tests do not run in CI. `scripts/run-tests.sh` on your machine is the authority.
+CI runs the lint checks and, for pull requests from this repository, a build plus the unit tests (in the simulator) for every device in `manifest.xml`. The build needs repository secrets, so it does not run on pull requests from forks, and it is not required; run `scripts/run-tests.sh` yourself before you open the PR, and the maintainer builds and tests your change locally.
 
 ## Branches, commits and PR titles
 
