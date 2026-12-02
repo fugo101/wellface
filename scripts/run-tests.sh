@@ -128,6 +128,9 @@ test_device() {
         status=0
         with_timeout "$TEST_TIME_LIMIT" "$CIQ_SDK/bin/monkeydo" "$prg" "$DEVICE" -t "$@" 2>&1 </dev/null \
             | mask_key >"$log" || status=$?
+        # Interrupted (Ctrl-C): stop now. bash 5 has already stopped by
+        # then; macOS's bash 3.2 would go on and report `could not run`.
+        if [[ $status -eq 130 || $status -eq 143 ]]; then exit "$status"; fi
         grep -q "Unable to connect to simulator" "$log" || break
         sleep 2
     done

@@ -107,6 +107,9 @@ compile() {
     trap 'rm -f "${COMPILE_LOG:-}"' EXIT
     "$CIQ_SDK/bin/monkeyc" -d "$DEVICE" -f "$JUNGLE" -o "$out" \
         -y "$CIQ_DEV_KEY" -w "$@" 2>&1 | mask_key | tee "$COMPILE_LOG" || status=$?
+    # Interrupted (Ctrl-C): stop, rather than report a failed build (java
+    # exits 130 rather than dying of the signal, so bash would go on).
+    if [[ $status -eq 130 || $status -eq 143 ]]; then exit "$status"; fi
     if [[ $status -ne 0 ]] || ! grep -q "BUILD SUCCESSFUL" "$COMPILE_LOG"; then
         if grep -q "Invalid device id specified" "$COMPILE_LOG"; then
             die "build failed: no device files for $DEVICE (install them with the SDK Manager, or check the id)"
