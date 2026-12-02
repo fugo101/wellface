@@ -135,20 +135,32 @@ jobs:
       - name: Unit tests in the simulator for every device in manifest.xml
         if: steps.gate.outputs.run == 'true'
         timeout-minutes: 20
-        # scripts/run-tests.sh exits 0 when every test passed, 1 when a test
-        # failed and 2 when the tests could not run. The simulator has been
-        # seen to hang on a run that passes on the next try, so a 2 (never a
-        # 1) is retried once with a fresh simulator.
+        # The simulator needs an X display: Xvfb, started here rather than
+        # through xvfb-run so that an Xvfb failure cannot pass for a test
+        # failure. scripts/run-tests.sh exits 0 when every test passed, 1
+        # when a test failed and 2 when the tests could not run. The
+        # simulator has been seen to hang on a run that passes on the next
+        # try, so a 2 (never a 1) is retried once with a fresh simulator.
         run: |
           set -uo pipefail
-          run_tests() { xvfb-run -a -s '-screen 0 1280x1024x24' scripts/run-tests.sh; }
+          export DISPLAY=:99
+          Xvfb "$DISPLAY" -screen 0 1280x1024x24 -nolisten tcp >"$RUNNER_TEMP/xvfb.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            [ -S /tmp/.X11-unix/X99 ] && break
+            sleep 1
+          done
+          if [ ! -S /tmp/.X11-unix/X99 ]; then
+            cat "$RUNNER_TEMP/xvfb.log"
+            echo "::error::Xvfb did not start."
+            exit 2
+          fi
           status=0
-          run_tests || status=$?
+          scripts/run-tests.sh || status=$?
           if [ "$status" -eq 2 ]; then
             echo "::warning::The simulator tests could not run; retrying once with a fresh simulator."
             pkill -KILL -x simulator || true
-            rm -f "$HOME"/Sim-*
+            rm -f "$HOME/Sim-$(id -un)"
             status=0
-            run_tests || status=$?
+            scripts/run-tests.sh || status=$?
           fi
           exit "$status"
