@@ -142,9 +142,6 @@ jobs:
         run: |
           set -uo pipefail
           run_tests() { xvfb-run -a -s '-screen 0 1280x1024x24' scripts/run-tests.sh; }
-          PILOT_FORCE_RETRY=1
-          real_run_tests() { xvfb-run -a -s '-screen 0 1280x1024x24' scripts/run-tests.sh; }
-          run_tests() { if [ -n "${PILOT_FORCE_RETRY:-}" ]; then PILOT_FORCE_RETRY=; return 2; fi; real_run_tests; }
           status=0
           run_tests || status=$?
           if [ "$status" -eq 2 ]; then
