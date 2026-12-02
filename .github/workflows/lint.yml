@@ -51,6 +51,10 @@ jobs:
       - name: ruff (tools/)
         # Rules are in ruff.toml.
         run: ruff check tools
+      - name: Layout evaluator tests (tools/layoutgen/)
+        # Also loads source/Layout.mc strictly: an untagged literal or an
+        # inline number in a formula fails here.
+        run: python3 -I -m unittest discover -s tools/layoutgen -p 'test_*.py'
       - name: actionlint (workflows)
         # Also runs shellcheck on the run: blocks.
         run: actionlint

@@ -13,12 +13,18 @@ repository), renders the bitmap fonts the face uses and writes:
   point of every icon. FaceModel measures text and the renderer loads and
   draws fonts through the same entry.
 
+The icon size and the time font's cells and digit height come from
+source/Layout.mc (ICON_SIZE, TIME_DIGIT_ADVANCE, TIME_COLON_ADVANCE,
+TIME_DIGIT_HEIGHT), read through tools/layoutgen/layoutmc.py, so the layout
+and the fonts share one source.
+
 Run it with scripts/gen-fonts.sh. To add a font, add an entry to FONTS; to add
 an icon, add an entry to ICONS.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import re
@@ -40,6 +46,17 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[2]
 FONT_DIR = ROOT / "resources" / "fonts"
 CATALOG_FILE = ROOT / "source" / "FontCatalog.mc"
+
+# The Layout.mc evaluator, loaded by path (python3 -I leaves this folder off
+# sys.path) and registered first: its dataclass looks its module up.
+_spec = importlib.util.spec_from_file_location("layoutmc", ROOT / "tools" / "layoutgen" / "layoutmc.py")
+layoutmc = importlib.util.module_from_spec(_spec)
+sys.modules["layoutmc"] = layoutmc
+_spec.loader.exec_module(layoutmc)
+try:
+    LAYOUT = layoutmc.values(layoutmc.load(ROOT / "source" / "Layout.mc"))
+except layoutmc.LayoutError as e:
+    raise SystemExit(f"error: {e}") from None
 
 REPO_API = "https://api.github.com/repos/google/fonts"
 RAW = "https://raw.githubusercontent.com/google/fonts"
@@ -226,10 +243,14 @@ class FontSpec:
 FONTS = [
     # The time, filled, in both normal mode and Always On (Q12), at 86 px
     # (Q8/Q16). The source digits are proportional; the design gives every
-    # digit a 42 px cell and the colon 21 px, so "08:42" is 189 px wide.
+    # digit a TIME_DIGIT_ADVANCE (42 px) cell and the colon
+    # TIME_COLON_ADVANCE (21 px), so "08:42" is Layout's TIME_WIDTH, 189 px.
+    # The colon's own advance is checked, not forced: at another size its
+    # cell will have to be forced to TIME_COLON_ADVANCE (layoutgen).
     FontSpec("Time", "time", "TIME", "big-shoulders-display-800", 86,
-             DIGITS + ":", tabular_advance=42, digit_height=69,
-             advances={"0": 42, ":": 21}),
+             DIGITS + ":", tabular_advance=LAYOUT["TIME_DIGIT_ADVANCE"],
+             digit_height=LAYOUT["TIME_DIGIT_HEIGHT"],
+             advances={"0": LAYOUT["TIME_DIGIT_ADVANCE"], ":": LAYOUT["TIME_COLON_ADVANCE"]}),
     # The date, for example "THU 12/11" (Q38): letter spacing 2 px.
     FontSpec("Date", "date", "DATE", "manrope-800", 17,
              LETTERS + DIGITS + "/ ", tracking=2),
@@ -259,11 +280,12 @@ class Icon:
 
 
 # The icon font: every icon is one glyph, ICON_SIZE px square, drawn from its
-# box's top-left corner (the glyph keeps its place inside the box).
+# box's top-left corner (the glyph keeps its place inside the box). ICON_SIZE
+# is Layout's, so the face places the icons on the same box.
 ICON_FONT_ID = "Icons"  # Rez.Fonts.Icons
 ICON_FONT_CATALOG_ID = "ICONS"  # FONT_ICONS
 ICON_FONT_FILE = "icons"
-ICON_SIZE = 24
+ICON_SIZE = LAYOUT["ICON_SIZE"]
 ICONS = [
     Icon("BOLT", 0xE000, "M13.5 2 L5 13.5 H11 L10 22 L19 10 H13 Z"),
     Icon("STRESS", 0xE001, "M2 12 H6 L9 5 L13.5 19 L16.5 9 L18.5 12 H22", stroke=2.5),

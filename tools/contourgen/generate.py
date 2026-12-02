@@ -10,8 +10,9 @@ pieces that lie between the wells, and writes them as packed numbers:
 Filled strips (fillPolygon) were tried as well and dropped:
 about six times slower than lines on the FR265.
 
-The field geometry is read from source/Layout.mc, so the face and the table
-share one source. tests/ContourTest.mc checks the table against the layout
+The field geometry and the contour parameters (the peak, the spacing and
+the pens) are read from source/Layout.mc through tools/layoutgen/layoutmc.py,
+so the face, the table and a scaled layout share one source. tests/ContourTest.mc checks the table against the layout
 again on the watch side, so a layout change without running this script
 fails a test.
 
@@ -21,8 +22,8 @@ Run it with scripts/gen-contours.sh. Standard library only.
 from __future__ import annotations
 
 import json
+import importlib.util
 import math
-import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,17 +32,21 @@ ROOT = Path(__file__).resolve().parents[2]
 LAYOUT_FILE = ROOT / "source" / "Layout.mc"
 OUT_DIR = ROOT / "resources" / "contours"
 
+# The Layout.mc evaluator, loaded by path (python3 -I leaves this folder off
+# sys.path) and registered first: its dataclass looks its module up.
+_spec = importlib.util.spec_from_file_location("layoutmc", ROOT / "tools" / "layoutgen" / "layoutmc.py")
+layoutmc = importlib.util.module_from_spec(_spec)
+sys.modules["layoutmc"] = layoutmc
+_spec.loader.exec_module(layoutmc)
+
 # The design's contour lines (`TOPO` and `topo` in buildG's file): line l of
 # LINES has POINTS points, point j at t = 2 pi j / POINTS, radius
-# SPACING * l * f(t) around (PEAK_X, PEAK_Y), joined into a closed polyline.
-PEAK_X = 132
-PEAK_Y = 318
-SPACING = 13
+# CONTOUR_SPACING * l * f(t) around (CONTOUR_PEAK_X, CONTOUR_PEAK_Y), joined
+# into a closed polyline. Pen CONTOUR_PEN, every MAJOR_EVERY-th line
+# CONTOUR_MAJOR_PEN. The peak, spacing and pens are in source/Layout.mc
+# (they scale with the layout); the counts are the design's and stay here.
 LINES = 40
 POINTS = 64
-# Pen 2, every 5th line pen 3.
-PEN = 2
-MAJOR_PEN = 3
 MAJOR_EVERY = 5
 
 # A cut piece keeps its center line this much further from every limit than
@@ -68,29 +73,27 @@ def f(t: float) -> float:
         + 0.05 * math.sin(7 * t + 0.3)
 
 
-def line_points(l: int) -> list[tuple[float, float]]:
+def line_points(l: int, g: Geometry) -> list[tuple[float, float]]:
     pts = []
     for j in range(POINTS):
         t = j / POINTS * 2 * math.pi
-        r = SPACING * l * f(t)
-        pts.append((PEAK_X + r * math.cos(t), PEAK_Y + r * math.sin(t)))
+        r = g.spacing * l * f(t)
+        pts.append((g.peak_x + r * math.cos(t), g.peak_y + r * math.sin(t)))
     return pts
 
 
-def pen_of(l: int) -> int:
-    return MAJOR_PEN if l % MAJOR_EVERY == 0 else PEN
+def pen_of(l: int, g: Geometry) -> int:
+    return g.major_pen if l % MAJOR_EVERY == 0 else g.pen
 
 
 # --- Layout -------------------------------------------------------------------
 
-def read_layout() -> dict[str, int]:
-    """Every integer constant of the Layout module (const NAME = 123;)."""
-    text = LAYOUT_FILE.read_text()
-    values = {name: int(value)
-              for name, value in re.findall(r"^\s*const ([A-Z0-9_]+) = (-?\d+);", text, re.M)}
-    if not values:
-        raise SystemExit(f"no constants found in {LAYOUT_FILE}")
-    return values
+def read_layout() -> dict[str, int | list]:
+    """Every constant of the Layout module, evaluated (formulas included)."""
+    try:
+        return layoutmc.values(layoutmc.load(LAYOUT_FILE))
+    except layoutmc.LayoutError as e:
+        raise SystemExit(f"error: {e}") from None
 
 
 @dataclass
@@ -127,11 +130,18 @@ class Geometry:
     cy: float
     disc: float
     wells: list
+    # The contour lines' peak, spacing and pens.
+    peak_x: int
+    peak_y: int
+    spacing: int
+    pen: int
+    major_pen: int
 
 
 def geometry(c: dict[str, int]) -> Geometry:
-    """The background disc and the shapes the texture must stay clear of:
-    the rimmed wells measured at their rims, and the battery well (no rim)."""
+    """The background disc, the shapes the texture must stay clear of (the
+    rimmed wells measured at their rims, and the battery well, no rim) and
+    the contour lines' parameters."""
     rim = c["WELL"] + c["WELL_RIM"]
     band = RoundedRect(c["BAND_X"] - rim, c["BAND_Y"] - rim, c["BAND_W"] + 2 * rim,
                        c["BAND_H"] + 2 * rim, c["BAND_RADIUS"] + rim)
@@ -144,7 +154,9 @@ def geometry(c: dict[str, int]) -> Geometry:
     battery = ArcBand(c["CENTER_X"], c["CENTER_Y"], c["BATTERY_RADIUS"],
                       c["BATTERY_WELL_HALF"], c["BATTERY_WELL_PEN"] / 2)
     return Geometry(c["CENTER_X"], c["CENTER_Y"], c["DISC_RADIUS"],
-                    [band, *fields, bottom, battery])
+                    [band, *fields, bottom, battery],
+                    c["CONTOUR_PEAK_X"], c["CONTOUR_PEAK_Y"], c["CONTOUR_SPACING"],
+                    c["CONTOUR_PEN"], c["CONTOUR_MAJOR_PEN"])
 
 
 # --- Distances ----------------------------------------------------------------
@@ -320,8 +332,8 @@ def good_runs(a, b, pen: int, g: Geometry) -> list[tuple[float, float]]:
 
 def cut_line(l: int, g: Geometry) -> list[list[tuple[float, float]]]:
     """Line l cut into pieces (polylines with exact points)."""
-    pts = line_points(l)
-    pen = pen_of(l)
+    pts = line_points(l, g)
+    pen = pen_of(l, g)
     pieces: list[list[tuple[float, float]]] = []
     current: list[tuple[float, float]] | None = None
     for j in range(POINTS):
@@ -378,7 +390,7 @@ def main() -> None:
     # the disc's center is inside it.
     kept = []
     for l in range(1, LINES + 1):
-        nearest = min(math.hypot(x - g.cx, y - g.cy) for x, y in line_points(l))
+        nearest = min(math.hypot(x - g.cx, y - g.cy) for x, y in line_points(l, g))
         if nearest < g.disc:
             kept.append(l)
     if kept != list(range(1, kept[-1] + 1)):
@@ -388,7 +400,7 @@ def main() -> None:
     segments = 0
     pieces_out = 0
     for l in kept:
-        pen = pen_of(l)
+        pen = pen_of(l, g)
         for piece in cut_line(l, g):
             if length_of(piece) < MIN_PIECE_LENGTH:
                 continue

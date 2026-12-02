@@ -36,7 +36,9 @@ A face redraws often, and the previous face lagged when returning from menus bec
 
 The bitmap fonts in `resources/fonts/`, `source/FontCatalog.mc`, and the contour pieces in `resources/contours/` are generated (`scripts/gen-fonts.sh`, `scripts/gen-contours.sh`). Never edit them by hand. Change the generator, run it again and commit the output. The generator is deterministic; if two runs differ, find out why before committing.
 
-Contour pieces are cut against the wells in `source/Layout.mc`. Change a well or a rim, and regenerate the contours in the same PR. `tests/ContourTest.mc` fails until you do.
+Contour pieces are cut against the wells in `source/Layout.mc`, with the lines' peak, spacing and pens (`CONTOUR_*`) from the same file. Change a well, a rim or a `CONTOUR_*` value, and regenerate the contours in the same PR. `tests/ContourTest.mc` fails until you do. Likewise, `ICON_SIZE` and the time font's `TIME_*` cells and digit height in `Layout.mc` feed the font generator: change one, and regenerate the fonts.
+
+In `source/Layout.mc`, write a relation as a formula of named constants (only `+ - * /`, parentheses and a halving `2`), not as a hand-computed number, and end every literal constant's first line with its scaling tag (`// @x`, `@y`, `@len`, `@px`, `@angle` or `@count`; the convention is at the top of the file). `tools/layoutgen/layoutmc.py` rejects the file otherwise; run its unit tests, and `tools/layoutgen/compare_layouts.py` to show that a refactor keeps every value.
 
 A string the face can print must only use glyphs its font holds; `tests/GlyphCoverageTest.mc` checks this. A new string or a new language means checking the glyph set.
 
