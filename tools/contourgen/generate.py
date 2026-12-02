@@ -208,7 +208,7 @@ def segments_intersect(a, b, c, d) -> bool:
 
 def segment_distance(a, b, shape) -> float:
     """Exact distance from segment a-b to a shape (0 if they touch). The same
-    computation as tests/ContourTest.mc."""
+    computation as tests/TestGeometry.mc."""
     ax, ay = a
     bx, by = b
     if isinstance(shape, Circle):

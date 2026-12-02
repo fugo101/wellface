@@ -16,14 +16,24 @@ repository), renders the bitmap fonts the face uses and writes:
   plus the code point of every icon. FaceModel measures text and the
   renderer loads and draws fonts through the same entry.
 
-The icon size and the time font's cells and digit height come from the
-size's source-round-<W>x<H>/Layout.mc (ICON_SIZE, TIME_DIGIT_ADVANCE,
-TIME_COLON_ADVANCE, TIME_DIGIT_HEIGHT), read through
-tools/layoutgen/layoutmc.py, so the layout and the fonts share one source.
+The pixel size of each font comes from tools/layoutgen/generate.py's
+font_sizes(): the master's sizes (tools/fontgen/roles.py) at 416x416,
+scaled half up by W/416 at any other size, then that size's `[fonts]`
+overrides. The icon size and the time font's cells and digit height come
+from the size's source-round-<W>x<H>/Layout.mc (ICON_SIZE,
+TIME_DIGIT_ADVANCE, TIME_COLON_ADVANCE, TIME_DIGIT_HEIGHT), read through
+tools/layoutgen/layoutmc.py, so the layout and the fonts share one source:
+every digit and the colon are forced into those cells, the icons are drawn
+from the design's 24-unit grid at ICON_SIZE, and the checks below hold at
+every size.
+
+It reads google/fonts at GOOGLE_FONTS_COMMIT, or the latest `main` when it
+is unset, and after a successful run records the commit it read, as a SHA,
+in tools/fontgen/FONTS_COMMIT (scripts/gen-size.sh pins to it).
 
 Run as `generate.py <W>x<H>`; scripts/gen-fonts.sh runs it for every size
-folder. To add a font, add an entry to font_specs; to add an icon, add an
-entry to ICONS.
+folder. To add a font, add an entry to font_specs and its role to
+tools/fontgen/roles.py; to add an icon, add an entry to ICONS.
 """
 
 from __future__ import annotations
@@ -49,13 +59,31 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 LICENSE_DIR = ROOT / "licenses"
+# The google/fonts commit the fonts in the repo were generated from.
+FONTS_COMMIT = ROOT / "tools" / "fontgen" / "FONTS_COMMIT"
 
-# The Layout.mc evaluator, loaded by path (python3 -I leaves this folder off
-# sys.path) and registered first: its dataclass looks its module up.
-_spec = importlib.util.spec_from_file_location("layoutmc", ROOT / "tools" / "layoutgen" / "layoutmc.py")
-layoutmc = importlib.util.module_from_spec(_spec)
-sys.modules["layoutmc"] = layoutmc
-_spec.loader.exec_module(layoutmc)
+
+def _load(name: str, path: Path):
+    """The module at `path`, registered as `name` before it runs (its
+    dataclasses look their module up), or the one already registered.
+    python3 -I leaves this folder off sys.path, so modules load by path."""
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        del sys.modules[name]
+        raise
+    return module
+
+
+# The Layout.mc evaluator and the layout generator (font_sizes), which loads
+# the font roles; all share one LayoutError.
+layoutmc = _load("layoutmc", ROOT / "tools" / "layoutgen" / "layoutmc.py")
+layoutgen = _load("layoutgen", ROOT / "tools" / "layoutgen" / "generate.py")
 
 REPO_API = "https://api.github.com/repos/google/fonts"
 RAW = "https://raw.githubusercontent.com/google/fonts"
@@ -230,6 +258,8 @@ class FontSpec:
     # Every digit gets this advance (px), its glyph centered in the cell;
     # None keeps the font's own advances.
     tabular_advance: int | None = None
+    # Other glyphs forced into a cell of this advance (px), centered the same way.
+    cells: dict[str, int] | None = None
     tracking: int = 0  # px added to every xadvance (baked-in letter spacing)
     # Asserted height of "0" above the baseline in px, +-1: the design's
     # measureText("0").actualBoundingBoxAscent, so the overshoot below the
@@ -237,35 +267,56 @@ class FontSpec:
     digit_height: float | None = None
     # Asserted xadvances (px) of these glyphs, as the design measures them.
     advances: dict[str, int] | None = None
+    # The Layout.mc constant behind an asserted value, named when a check
+    # fails: keyed "digit_height", "digits" (tabular_advance) or a glyph in cells.
+    constants: dict[str, str] | None = None
 
 
-def font_specs(layout: dict) -> list[FontSpec]:
-    """The fonts to generate, for a size's layout constants."""
+def font_specs(layout: dict, sizes: dict[str, int]) -> list[FontSpec]:
+    """The fonts to generate, for a size's layout constants and font pixel
+    sizes (role -> px, from layoutgen.font_sizes)."""
     return [
-        # The time, filled, in both normal mode and Always On (Q12), at 86 px
-        # (Q8/Q16). The source digits are proportional; the design gives every
-        # digit a TIME_DIGIT_ADVANCE (42 px) cell and the colon
-        # TIME_COLON_ADVANCE (21 px), so "08:42" is Layout's TIME_WIDTH, 189 px.
-        # The colon's own advance is checked, not forced: at another size its
-        # cell will have to be forced to TIME_COLON_ADVANCE (layoutgen).
-        FontSpec("Time", "time", "TIME", "big-shoulders-display-800", 86,
+        # The time, filled, in both normal mode and Always On (Q12) (Q8/Q16:
+        # 86 px on the master). The source digits are proportional; the
+        # design gives every digit a TIME_DIGIT_ADVANCE cell and the colon a
+        # TIME_COLON_ADVANCE one, both forced, so "08:42" is Layout's
+        # TIME_WIDTH. TIME_DIGIT_HEIGHT is the size's own (scaled once, by
+        # layoutgen), checked against the rendered "0".
+        FontSpec("Time", "time", "TIME", "big-shoulders-display-800", sizes["Time"],
                  DIGITS + ":", tabular_advance=layout["TIME_DIGIT_ADVANCE"],
+                 cells={":": layout["TIME_COLON_ADVANCE"]},
                  digit_height=layout["TIME_DIGIT_HEIGHT"],
-                 advances={"0": layout["TIME_DIGIT_ADVANCE"], ":": layout["TIME_COLON_ADVANCE"]}),
-        # The date, for example "THU 12/11" (Q38): letter spacing 2 px.
-        FontSpec("Date", "date", "DATE", "manrope-800", 17,
+                 advances={"0": layout["TIME_DIGIT_ADVANCE"], ":": layout["TIME_COLON_ADVANCE"]},
+                 constants={"digit_height": "TIME_DIGIT_HEIGHT", "digits": "TIME_DIGIT_ADVANCE",
+                            ":": "TIME_COLON_ADVANCE"}),
+        # The date, for example "THU 12/11" (Q38): letter spacing 2 px at
+        # every size (M14).
+        FontSpec("Date", "date", "DATE", "manrope-800", sizes["Date"],
                  LETTERS + DIGITS + "/ ", tracking=2),
-        # The center field's number, 48 px.
-        FontSpec("NumberLarge", "number_large", "NUMBER_LARGE", "manrope-800", 48, DIGITS + "-"),
-        # The left and right numbers by character count (<= 3, 4, >= 5) at 26, 22
-        # and 18 px; the small and extra-small fonts also draw the step number,
-        # with its thousands dot.
-        FontSpec("NumberMedium", "number_medium", "NUMBER_MEDIUM", "manrope-800", 26, DIGITS + "-"),
-        FontSpec("NumberSmall", "number_small", "NUMBER_SMALL", "manrope-800", 22, DIGITS + ".-"),
-        FontSpec("NumberXSmall", "number_xsmall", "NUMBER_XSMALL", "manrope-800", 18, DIGITS + ".-"),
-        # The bottom field's "/ goal", for example "/ 3.110", at 15 px.
-        FontSpec("Goal", "goal", "GOAL", "manrope-700", 15, DIGITS + "./ "),
+        # The center field's number.
+        FontSpec("NumberLarge", "number_large", "NUMBER_LARGE", "manrope-800",
+                 sizes["NumberLarge"], DIGITS + "-"),
+        # The left and right numbers by character count (<= 3, 4, >= 5): medium,
+        # small and extra small; the small and extra-small fonts also draw the
+        # step number, with its thousands dot.
+        FontSpec("NumberMedium", "number_medium", "NUMBER_MEDIUM", "manrope-800",
+                 sizes["NumberMedium"], DIGITS + "-"),
+        FontSpec("NumberSmall", "number_small", "NUMBER_SMALL", "manrope-800",
+                 sizes["NumberSmall"], DIGITS + ".-"),
+        FontSpec("NumberXSmall", "number_xsmall", "NUMBER_XSMALL", "manrope-800",
+                 sizes["NumberXSmall"], DIGITS + ".-"),
+        # The bottom field's "/ goal", for example "/ 3.110".
+        FontSpec("Goal", "goal", "GOAL", "manrope-700", sizes["Goal"], DIGITS + "./ "),
     ]
+
+
+def _fix(spec: FontSpec, key: str) -> str:
+    """Where to adjust the value behind a failed check."""
+    name = (spec.constants or {}).get(key)
+    if name is None:
+        return ""
+    return (f"; adjust {name} in the size's Layout.mc (at a generated size, override it "
+            "in [layout] of tools/layoutgen/overrides/round-<W>x<H>.toml)")
 
 
 # --- Icons ----------------------------------------------------------------------
@@ -283,7 +334,9 @@ class Icon:
 # The icon font: every icon is one glyph, ICON_SIZE px square, drawn from its
 # box's top-left corner (the glyph keeps its place inside the box). ICON_SIZE
 # is Layout's, so the face places the icons on the same box; main() passes
-# it in.
+# it in. The paths are on the design's ICON_GRID-unit grid, scaled to
+# ICON_SIZE (exactly 1 at 24 px).
+ICON_GRID = 24
 ICON_FONT_ID = "Icons"  # Rez.Fonts.Icons
 ICON_FONT_CATALOG_ID = "ICONS"  # FONT_ICONS
 ICON_FONT_FILE = "icons"
@@ -343,7 +396,7 @@ def render_font(spec: FontSpec, src: SourceFont) -> tuple[list[Glyph], Metrics]:
         height = y_max * scale
         if abs(height - spec.digit_height) > 1:
             raise SystemExit(f"{spec.file}: '0' rises {height:.2f} px above the baseline, "
-                             f"expected {spec.digit_height} +-1")
+                             f"expected {spec.digit_height} +-1{_fix(spec, 'digit_height')}")
 
     advances = {c: round(tt["hmtx"][cmap[ord(c)]][0] * scale) for c in spec.glyphs}
 
@@ -367,17 +420,20 @@ def render_font(spec: FontSpec, src: SourceFont) -> tuple[list[Glyph], Metrics]:
                 raise SystemExit(f"{spec.file}: glyph {c!r} renders empty")
             bbox = (origin_x, origin_y - base, origin_x, origin_y - base)  # 0x0 glyph
         shift = 0
-        if spec.tabular_advance is not None and c in DIGITS:
+        cell, cell_key = (spec.cells or {}).get(c), c
+        if cell is None and spec.tabular_advance is not None and c in DIGITS:
+            cell, cell_key = spec.tabular_advance, "digits"
+        if cell is not None:
             ink = bbox[2] - bbox[0]
-            if ink > spec.tabular_advance:
+            if ink > cell:
                 raise SystemExit(f"{spec.file}: {c!r} ink is {ink} px, wider than its "
-                                 f"{spec.tabular_advance} px cell")
-            shift = (spec.tabular_advance - advance) // 2
-            advance = spec.tabular_advance
+                                 f"{cell} px cell{_fix(spec, cell_key)}")
+            shift = (cell - advance) // 2
+            advance = cell
             left = bbox[0] - origin_x + shift
             if left < 0 or left + ink > advance:
                 raise SystemExit(f"{spec.file}: {c!r} ink spans {left}..{left + ink} px, "
-                                 f"outside its {advance} px cell")
+                                 f"outside its {advance} px cell{_fix(spec, cell_key)}")
         glyphs.append(Glyph(
             char=c,
             image=image.crop(bbox),
@@ -447,10 +503,12 @@ def stroke_polyline(draw: ImageDraw.ImageDraw, points: list[tuple[float, float]]
 
 def render_icons(icon_size: int) -> tuple[list[Glyph], Metrics]:
     """Each icon at ICON_SIZE px, supersampled like the text fonts, either
-    filled or stroked. Filled contours are drawn one by one and merged, which
-    equals the nonzero rule as long as no contour cuts a hole into another
-    (true for every icon)."""
+    filled or stroked; the grid and the stroke scale by icon_size / ICON_GRID.
+    Filled contours are drawn one by one and merged, which equals the nonzero
+    rule as long as no contour cuts a hole into another (true for every
+    icon)."""
     ss = SUPERSAMPLE
+    k = icon_size / ICON_GRID
     glyphs = []
     for icon in ICONS:
         if not 0xE000 <= icon.code_point <= 0xF8FF:
@@ -461,12 +519,12 @@ def render_icons(icon_size: int) -> tuple[list[Glyph], Metrics]:
         big = Image.new("L", (side * ss, side * ss), 0)
         draw = ImageDraw.Draw(big)
         for contour in pen.contours:
-            points = [((MARGIN + x) * ss, (MARGIN + y) * ss) for x, y in contour.points]
+            points = [((MARGIN + x * k) * ss, (MARGIN + y * k) * ss) for x, y in contour.points]
             if icon.stroke is None:
                 draw.polygon(points, fill=255)
             else:
                 stroke_polyline(draw, points + points[:1] if contour.closed else points,
-                                icon.stroke * ss)
+                                icon.stroke * k * ss)
         image = big.reduce(ss)
         bbox = image.getbbox()
         if bbox is None:
@@ -677,11 +735,15 @@ def main(argv: list[str]) -> int:
     size = argv[1]
     try:
         layout = layoutmc.values(layoutmc.load_size(ROOT, size))
+        sizes = layoutgen.font_sizes(ROOT, size)
     except layoutmc.LayoutError as e:
         raise SystemExit(f"error: {e}") from None
     font_dir = ROOT / f"resources-round-{size}" / "fonts"
     catalog_file = ROOT / f"source-round-{size}" / "FontCatalog.mc"
-    specs = font_specs(layout)
+    specs = font_specs(layout, sizes)
+    if set(sizes) != {spec.resource_id for spec in specs}:
+        raise SystemExit(f"tools/fontgen/roles.py and font_specs disagree: {sorted(sizes)} vs "
+                         f"{sorted(spec.resource_id for spec in specs)}")
     icon_size = layout["ICON_SIZE"]
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -723,6 +785,12 @@ def main(argv: list[str]) -> int:
         for icon, glyph in zip(ICONS, icons):
             print(f"{ICON_FONT_FILE}: {icon.name} U+{icon.code_point:04X}, ink "
                   f"{glyph.image.width}x{glyph.image.height} at ({glyph.xoffset}, {glyph.yoffset})")
+        if not re.fullmatch(r"[0-9a-f]{40}", gf.sha):
+            raise SystemExit(f"google/fonts answered {gf.sha!r}, not a commit SHA")
+        sha = (gf.sha + "\n").encode()
+        if not FONTS_COMMIT.is_file() or FONTS_COMMIT.read_bytes() != sha:
+            FONTS_COMMIT.write_bytes(sha)
+            print(f"wrote tools/fontgen/FONTS_COMMIT: {gf.sha}")
     return 0
 
 
