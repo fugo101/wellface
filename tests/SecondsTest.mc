@@ -24,7 +24,7 @@ module SecondsTest {
     (:test)
     function secondsAreAlwaysTwoDigits(logger as Test.Logger) as Boolean {
         Test.assertEqual("00", FaceModel.compute(at(0), config()).seconds);
-        Test.assertEqual("08", FaceModel.compute(at(7), config()).seconds);
+        Test.assertEqual("07", FaceModel.compute(at(7), config()).seconds);
         Test.assertEqual("59", FaceModel.compute(at(59), config()).seconds);
         return true;
     }
