@@ -25,6 +25,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The Python the generators use (scripts/gen-contours.sh runs
+      # python3.15); the ruff venv and the unit tests below use it too.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
       - name: Install shellcheck and actionlint
         run: |
           set -euo pipefail
@@ -51,11 +56,20 @@ jobs:
       - name: ruff (tools/)
         # Rules are in ruff.toml.
         run: ruff check tools
-      - name: Layout evaluator tests (tools/layoutgen/)
-        # Also loads every source-round-<W>x<H>/Layout.mc and the shared
+      - name: Python unit tests (tools/layoutgen/)
+        # The layout evaluator's and the layout generator's tests. They also
+        # load every source-round-<W>x<H>/Layout.mc and the shared
         # source/Layout.mc strictly: an untagged literal, an inline number in
         # a formula or a size constant left in the shared file fails here.
         run: python3 -I -m unittest discover -s tools/layoutgen -p 'test_*.py'
+      - name: Generated files are up to date
+        # Reruns layoutgen for every generated size and contourgen for every
+        # size (416x416 included) in a temporary copy and compares: a hand
+        # edit fails here. Passing on Linux also shows that contourgen
+        # reproduces the contours committed from macOS byte for byte.
+        env:
+          PYTHON: python3
+        run: scripts/check-generated.sh
       - name: actionlint (workflows)
         # Also runs shellcheck on the run: blocks.
         run: actionlint

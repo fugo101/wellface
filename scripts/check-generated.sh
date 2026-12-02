@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Usage: scripts/check-generated.sh
+# Checks that the generated layouts and contours in the tree are exactly what
+# their generators write (decision M15); the Lint job runs it. Every size is
+# found from the tree (each source-round-<W>x<H>/Layout.mc): layoutgen is
+# rerun for every size but 416x416 (the hand-written master), contourgen for
+# every size. Fonts are left out: generating them downloads from Google Fonts.
+#
+# It regenerates into a temporary copy (the generators, the master and the
+# override files), then compares the copy's output with the tree, so the
+# working tree is never touched and a hand edit of an untracked generated
+# file is caught too (git diff would miss it). Exit 0 when everything
+# matches, 1 when a file differs or is missing (each one is named), 2 when a
+# generator fails. Standard library only, no network.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PYTHON="${PYTHON:-python3.15}"
+MASTER=416x416
+
+die() { echo "error: $*" >&2; exit 2; }
+
+command -v "$PYTHON" >/dev/null || die "$PYTHON not found (set PYTHON=...)"
+[[ -f "$ROOT/source-round-$MASTER/Layout.mc" ]] || die "source-round-$MASTER/Layout.mc (the master) not found"
+
+sizes=()
+shopt -s nullglob
+for layout in "$ROOT"/source-round-*x*/Layout.mc; do
+    dir="${layout%/Layout.mc}"
+    sizes+=("${dir##*/source-round-}")
+done
+shopt -u nullglob
+
+work="$(mktemp -d)"
+trap 'rm -rf "${work:?}"' EXIT
+mkdir -p "$work/tools/fontgen" "$work/source-round-$MASTER"
+cp -R "$ROOT/tools/layoutgen" "$ROOT/tools/contourgen" "$work/tools/"
+cp "$ROOT/tools/fontgen/roles.py" "$work/tools/fontgen/"
+cp "$ROOT/source-round-$MASTER/Layout.mc" "$work/source-round-$MASTER/"
+
+# run <what> <command...>: runs a generator quietly; on failure prints its
+# output and exits 2.
+run() {
+    local what="$1"
+    shift
+    if ! "$@" >"$work/log" 2>&1; then
+        cat "$work/log" >&2
+        die "$what failed"
+    fi
+}
+for size in "${sizes[@]+"${sizes[@]}"}"; do
+    [[ $size == "$MASTER" ]] || run "layoutgen $size" "$PYTHON" -I "$work/tools/layoutgen/generate.py" "$size"
+done
+for size in "${sizes[@]+"${sizes[@]}"}"; do
+    run "contourgen $size" "$PYTHON" -I "$work/tools/contourgen/generate.py" "$size"
+done
+
+status=0
+# differs <file> <generator> <size>
+differs() {
+    if [[ -e "$ROOT/$1" ]]; then
+        echo "$1 differs from what $2 writes: regenerate with scripts/gen-size.sh $3" >&2
+    else
+        echo "$1 is missing ($2 writes it): regenerate with scripts/gen-size.sh $3" >&2
+    fi
+    status=1
+}
+shopt -s nullglob
+for size in "${sizes[@]+"${sizes[@]}"}"; do
+    files=("source-round-$size/ContourCounts.mc")
+    [[ $size == "$MASTER" ]] || files+=("source-round-$size/Layout.mc")
+    for file in "${files[@]}"; do
+        case "$file" in
+            */Layout.mc) generator=tools/layoutgen ;;
+            *) generator=tools/contourgen ;;
+        esac
+        cmp -s "$work/$file" "$ROOT/$file" || differs "$file" "$generator" "$size"
+    done
+    contours="resources-round-$size/contours"
+    for path in "$work/$contours"/*; do
+        file="$contours/${path##*/}"
+        cmp -s "$path" "$ROOT/$file" || differs "$file" tools/contourgen "$size"
+    done
+    if [[ -d "$ROOT/$contours" ]]; then
+        for path in "$ROOT/$contours"/*; do
+            if [[ ! -e "$work/$contours/${path##*/}" ]]; then
+                echo "$contours/${path##*/} is not written by tools/contourgen: remove it" >&2
+                status=1
+            fi
+        done
+    fi
+done
+if [[ $status -eq 0 ]]; then
+    echo "generated files are up to date for ${sizes[*]+"${sizes[*]}"}"
+fi
+exit "$status"

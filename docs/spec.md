@@ -368,5 +368,8 @@ All fonts are loaded once at startup. Garmin's system fonts are not used.
   | `tests/ThemeTest.mc` | all ten themes' derived colors against the design |
   | `tests/GlyphCoverageTest.mc` | every string any accepted config can print exists in its font |
   | `tests/ContourTest.mc` | every contour piece keeps its margins against the static layer's wells, and the table matches the counts in `ContourCounts` |
+  | `tests/LayoutPropertyTest.mc` | every shape of the static layer, the frame and the Always On frame stays on the screen and inside `DISC_RADIUS` (the edge mask within W / 2, the bezel tick ends within W / 2 + 1); the wells with their rims do not overlap, nor do the long-press targets, and each target is found exactly; the fonts' glyph cells are the layout's |
+  | `tests/TextFitPropertyTest.mc` | text fits its box at the widest values: the time and the seconds in the time band, the seconds `SECONDS_GAP` after the minutes, the date in its pill (and the watch's name kept exactly while it fits), each round field's number inside its ring, the bottom field's group in its pill and the cascade that chooses its layout |
+  | `tests/TestGeometry.mc` | not a test: the exact plane geometry the shared tests use (distances, gaps between shapes, text boxes) |
 
 - Not unit-tested: the data reader, the renderer, the view and the delegate. These are checked by eye in the simulator against the design, with the AOD heat map, with the timing build for the cost limits, and on the watch.
