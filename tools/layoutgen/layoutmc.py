@@ -1,4 +1,9 @@
-"""Reads the constants of source/Layout.mc, with their scaling tags.
+"""Reads the constants of a size's Layout.mc, with their scaling tags.
+
+Each screen size has its own source-round-<W>x<H>/Layout.mc holding every
+numeric constant (decision M12); the shared source/Layout.mc holds the
+types and functions and, as constants, only arrays of enum names.
+size_layout() and load_size() find and load a size's file.
 
 A small evaluator for the `const` statements of `module Layout`, shared by
 contourgen, fontgen and later layoutgen. It does not use eval(). Each
@@ -49,6 +54,8 @@ _TAG_LIKE = re.compile(r"//\s*@")
 _ENUM = re.compile(r"\benum\s+(\w+)\s*\{([^{}]*)\}")
 _MODULE = re.compile(r"\bmodule\s+Layout\s*\{")
 _WORD = re.compile(r"[A-Za-z_]\w*")
+# A screen size, <W>x<H>.
+_SIZE = re.compile(r"[1-9]\d*x[1-9]\d*")
 _TOKEN = re.compile(r"\s*(?:(\d+)(?![\w.])|([A-Za-z_]\w*)|([-+*/()\[\],]))")
 
 
@@ -69,7 +76,30 @@ class Const:
 def load(path, *, strict: bool = True) -> dict[str, Const]:
     """The constants of the Layout.mc at `path`, in declaration order."""
     path = Path(path)
-    return parse(path.read_text(encoding="utf-8"), strict=strict, filename=str(path.name))
+    return parse(path.read_text(encoding="utf-8"), strict=strict,
+                 filename=f"{path.parent.name}/{path.name}")
+
+
+def size_layout(root, size: str) -> Path:
+    """source-round-<W>x<H>/Layout.mc under `root`, for `size` written <W>x<H>."""
+    if not _SIZE.fullmatch(size):
+        raise LayoutError(f"a size is <W>x<H>, for example 416x416: {size!r}")
+    return Path(root) / f"source-round-{size}" / "Layout.mc"
+
+
+def load_size(root, size: str) -> dict[str, Const]:
+    """A size's constants, loaded strictly; its screen must match the size."""
+    path = size_layout(root, size)
+    if not path.is_file():
+        raise LayoutError(f"{path.parent.name}/{path.name}: not found")
+    consts = load(path)
+    width, height = (int(n) for n in size.split("x"))
+    got = tuple(consts[n].value if n in consts else None
+                for n in ("SCREEN_WIDTH", "SCREEN_HEIGHT"))
+    if got != (width, height):
+        raise LayoutError(f"{path.parent.name}/{path.name}: SCREEN_WIDTH x SCREEN_HEIGHT "
+                          f"is {got}, not {size}")
+    return consts
 
 
 def values(consts: dict[str, Const]) -> dict[str, int | list]:

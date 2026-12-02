@@ -2,10 +2,10 @@ import Toybox.Lang;
 import Toybox.Test;
 
 // The seconds (Q41, stories 4-10, 59, 63): two digits after the minutes
-// while the screen is awake, Manrope ExtraBold 26 left-aligned at x 309 on
-// the time's baseline y 155, in the ink color; never in Always On. Expected
-// positions come from the design (x 309, baseline 155) and the 26 px number
-// font's own file (resources/fonts/number_medium.fnt: base 28).
+// while the screen is awake, in the medium number font, left-aligned after
+// the minutes on the time's baseline, in the ink color; never in Always On.
+// Where they sit on the 416x416 canvas is pinned in
+// tests-round-416x416/SecondsPositionTest.mc.
 (:test)
 module SecondsTest {
     function config() as ResolvedFaceConfig {
@@ -18,7 +18,7 @@ module SecondsTest {
         return s;
     }
 
-    // ---- The seconds string and its place ----
+    // ---- The seconds string ----
 
     // Story 6: always two digits.
     (:test)
@@ -26,22 +26,6 @@ module SecondsTest {
         Test.assertEqual("00", FaceModel.compute(at(0), config()).seconds);
         Test.assertEqual("07", FaceModel.compute(at(7), config()).seconds);
         Test.assertEqual("59", FaceModel.compute(at(59), config()).seconds);
-        return true;
-    }
-
-    // Stories 5, 7: left-aligned at x 309, so the hours and minutes never
-    // move; the line top is the baseline 155 minus the font's base 28; in
-    // the ink, like the time.
-    (:test)
-    function secondsSitAfterTheMinutesOnTheTimesBaseline(logger as Test.Logger) as Boolean {
-        var seconds = [0, 11, 59] as Array<Number>;
-        for (var i = 0; i < seconds.size(); i++) {
-            var frame = FaceModel.compute(at(seconds[i]), config());
-            Test.assertEqual(309, frame.secondsX);
-            Test.assertEqual(127, frame.secondsY);
-            Test.assertEqual(0x000000, frame.secondsColor);
-            Test.assertEqual(114, frame.timeX);
-        }
         return true;
     }
 

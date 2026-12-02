@@ -46,7 +46,7 @@ done
 
 # The licenses travel with the binaries (Apache-2.0 for the code, OFL 1.1 for
 # the fonts compiled into the PRG).
-cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$ROOT"/resources/fonts/OFL-*.txt "$OUT/"
+cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$ROOT"/licenses/OFL-*.txt "$OUT/"
 
 (cd "$OUT" && sha256 wellface-*.prg | tee SHA256SUMS)
 echo "built v$VERSION for: $(echo "$devices" | tr '\n' ' ')"

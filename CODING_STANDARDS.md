@@ -34,15 +34,15 @@ A face redraws often, and the previous face lagged when returning from menus bec
 
 ## Fonts and generated files come from the generators
 
-The bitmap fonts in `resources/fonts/`, `source/FontCatalog.mc`, and the contour pieces in `resources/contours/` are generated (`scripts/gen-fonts.sh`, `scripts/gen-contours.sh`). Never edit them by hand. Change the generator, run it again and commit the output. The generator is deterministic; if two runs differ, find out why before committing.
+The bitmap fonts in `resources-round-<W>x<H>/fonts/`, `source-round-<W>x<H>/FontCatalog.mc`, the contour pieces in `resources-round-<W>x<H>/contours/` with their counts in `source-round-<W>x<H>/ContourCounts.mc`, and the OFL texts in `licenses/` are generated (`scripts/gen-fonts.sh`, `scripts/gen-contours.sh`, once per size folder). Never edit them by hand. Change the generator, run it again and commit the output. The generator is deterministic; if two runs differ, find out why before committing.
 
-Contour pieces are cut against the wells in `source/Layout.mc`, with the lines' peak, spacing and pens (`CONTOUR_*`) from the same file. Change a well, a rim or a `CONTOUR_*` value, and regenerate the contours in the same PR. `tests/ContourTest.mc` fails until you do. Likewise, `ICON_SIZE` and the time font's `TIME_*` cells and digit height in `Layout.mc` feed the font generator: change one, and regenerate the fonts.
+Contour pieces are cut against the wells in a size's `source-round-<W>x<H>/Layout.mc`, with the lines' peak, spacing and pens (`CONTOUR_*`) from the same file. Change a well, a rim or a `CONTOUR_*` value, and regenerate the contours in the same PR. `tests/ContourTest.mc` fails until you do. Likewise, `ICON_SIZE` and the time font's `TIME_*` cells and digit height in `Layout.mc` feed the font generator: change one, and regenerate the fonts.
 
-In `source/Layout.mc`, write a relation as a formula of named constants (only `+ - * /`, parentheses and a halving `2`), not as a hand-computed number, and end every literal constant's first line with its scaling tag (`// @x`, `@y`, `@len`, `@px`, `@angle` or `@count`; the convention is at the top of the file). `tools/layoutgen/layoutmc.py` rejects the file otherwise; run its unit tests, and `tools/layoutgen/compare_layouts.py` to show that a refactor keeps every value.
+In `source-round-<W>x<H>/Layout.mc` (`source-round-416x416/Layout.mc` is the master), write a relation as a formula of named constants (only `+ - * /`, parentheses and a halving `2`), not as a hand-computed number, and end every literal constant's first line with its scaling tag (`// @x`, `@y`, `@len`, `@px`, `@angle` or `@count`; the convention is at the top of that file). Every numeric constant lives there; the shared `source/Layout.mc` holds only the types and functions that use them. `tools/layoutgen/layoutmc.py` rejects the file otherwise; run its unit tests, and `tools/layoutgen/compare_layouts.py` to show that a refactor keeps every value.
 
 A string the face can print must only use glyphs its font holds; `tests/GlyphCoverageTest.mc` checks this. A new string or a new language means checking the glyph set.
 
-Font licenses are kept next to the fonts, and `NOTICE` lists third-party material.
+The font licenses are in `licenses/`, and `NOTICE` lists third-party material.
 
 ## Strict types and zero warnings
 
@@ -50,8 +50,8 @@ Type checking is strict, set in `monkey.jungle` only, never with a command-line 
 
 ## Tests
 
-- Tests are Monkey C unit tests (`(:test)`) in `tests/`, compiled into test builds only and run in the simulator with `scripts/run-tests.sh`.
-- The golden values (`tests/GoldenValues.mc`) pin the default face. A golden value is re-recorded only for an intended change to what is drawn, and the new value is checked against an independent computation (from the design or by hand), not taken from the code's own output. Say in the PR what changed and why.
+- Tests are Monkey C unit tests (`(:test)`) in `tests/` (size-independent) and `tests-round-<W>x<H>/` (tests that pin one size's coordinates, compiled only for that size's devices), compiled into test builds only and run in the simulator with `scripts/run-tests.sh`. A helper in `tests/` never hard-codes one size's values.
+- The golden values (`tests-round-416x416/GoldenValues.mc`) pin the default face. A golden value is re-recorded only for an intended change to what is drawn, and the new value is checked against an independent computation (from the design or by hand), not taken from the code's own output. Say in the PR what changed and why.
 - Test configs name their theme explicitly, so tests hold whichever theme the built-in face config names.
 - A bug fix comes with a test that fails without it.
 

@@ -5,7 +5,7 @@ What the face does today: layout, fields, metrics, themes, Always On, long press
 Sources of truth, in this order when they disagree:
 
 1. `docs/decisions.md` (Q1–Q53) for scope and behavior. Q numbers below refer to it.
-2. The code in `source/` and `tests/`. Every value in this spec was checked against it.
+2. The code in `source/`, `tests/` and the 416x416 size folders (`source-round-416x416/`, `resources-round-416x416/`, `tests-round-416x416/`). Every value in this spec was checked against it.
 3. The final design, `design/claude-design/FR265 Watch Face.dc.html` (`buildG` and the `spec` array), for pixel measurements. `docs/design-sync.md` lists where the built face deliberately differs from it.
 
 `GLOSSARY.md` defines the vocabulary (well, well rim, field, field kind, drawing style, metric, face config, bezel tick, lead tick, contour texture, accent, theme). Platform facts and their sources are in `docs/research/connect-iq-platform.md`. Build, test and sideload commands are in `docs/build.md`.
@@ -13,7 +13,7 @@ Sources of truth, in this order when they disagree:
 ## Scope
 
 - Device: Garmin Forerunner 265 (`fr265`), round 416×416 AMOLED, Connect IQ API 5.2 (`minApiLevel` 5.2.0). Watch face app type. Permissions: `ComplicationSubscriber` and `UserProfile` (heart-rate zones).
-- **The layout is for 416×416 round AMOLED only.** Every coordinate below is on that canvas, center (208, 208). Other resolutions (starting with the FR265S at 360×360) are planned through the multi-device work. Until then, `source/Layout.mc` holds FR265 geometry only. Its relations are written as formulas (a ring radius is the field radius less half its pen, the center field's x is the screen's center), and every literal carries a scaling tag (`@x`, `@y`, `@len`, `@px`, `@angle`, `@count`; decision M14), so a generator can scale it. The convention is at the top of the file; `tools/layoutgen/layoutmc.py` reads and checks it.
+- **The layout is for 416×416 round AMOLED only.** Every coordinate below is on that canvas, center (208, 208). Other resolutions (starting with the FR265S at 360×360) are planned through the multi-device work. Until then, `source-round-416x416/Layout.mc` holds the FR265 geometry (the shared `source/Layout.mc` holds the types and functions that use it). Its relations are written as formulas (a ring radius is the field radius less half its pen, the center field's x is the screen's center), and every literal carries a scaling tag (`@x`, `@y`, `@len`, `@px`, `@angle`, `@count`; decision M14), so a generator can scale it. The convention is at the top of that file; `tools/layoutgen/layoutmc.py` reads and checks it.
 - Sideloaded, so there is no settings page in the phone app. All configuration is the built-in face config (see "Face config").
 - Shown: hours:minutes, seconds while awake, weekday and date, watch battery, stress, Body Battery, heart rate with zones, and steps toward the watch's own step goal (Q2). The step goal is always read from the watch, never entered (Q6).
 - Not built: intensity minutes (Q27), sleep score (needs API 6.0.2), HRV status, Training Readiness, weather, notifications, bedtime countdown (Q4), recovery time, Pulse Ox, altitude, sleep-mode dimming (Q15), an on-watch settings menu.
@@ -166,7 +166,7 @@ The ring shows progress of its goal metric (steps) toward the goal.
 
 - **Time:**
   - Always 24 h with a leading zero (`08:42`), whatever the watch setting (Q22).
-  - Big Shoulders Display ExtraBold, 86 px, tabular: every digit is 42 px wide and the colon 21 px (Q8/Q16). The cells are `TIME_DIGIT_ADVANCE` and `TIME_COLON_ADVANCE` in `source/Layout.mc`, which the font generator reads.
+  - Big Shoulders Display ExtraBold, 86 px, tabular: every digit is 42 px wide and the colon 21 px (Q8/Q16). The cells are `TIME_DIGIT_ADVANCE` and `TIME_COLON_ADVANCE` in `source-round-416x416/Layout.mc`, which the font generator reads.
   - Black on the time band.
   - The position comes from the measured width and the font's base, so `08:42` starts at x 114 against the design's 113.5 (design-sync).
 - **Seconds (Q41):**
@@ -294,11 +294,11 @@ The renderer's tiers, high power only:
 
 - **Lines:** topographic contour lines from the design's formula. Lines l = 1…40 have 64 points each, at r = 13·l·f(t) around (132, 318), with f(t) = 1 + 0.16 sin(3t + 0.6) + 0.08 sin(5t + 1.9) + 0.05 sin(7t + 0.3). Only lines 1–30 reach the background disc.
 - **Pens and colors:** pen 2, every 5th line pen 3. Two colors only: C × 0.36 on C × 0.24.
-- **Generation:** cut at build time by `tools/contourgen/generate.py` (`scripts/gen-contours.sh`), which reads the geometry and the lines' peak, spacing and pens (`CONTOUR_*`) from `source/Layout.mc`. Every piece stays:
+- **Generation:** cut at build time by `tools/contourgen/generate.py` (`scripts/gen-contours.sh`), which reads the geometry and the lines' peak, spacing and pens (`CONTOUR_*`) from the size's `source-round-<W>x<H>/Layout.mc`. Every piece stays:
   - at least half a pen inside r 194;
   - at least a pen plus 0.75 px outside every well rim, and outside the battery well (the arc band r 174–186 from −36° to +36°, with its r 6 caps).
 
-  Pieces shorter than 3 px are dropped. The result is 93 pieces (404 segments), stored as packed numbers in `resources/contours/contours.json`. Run the generator again after any change to the wells, the rims, the disc or the `CONTOUR_*` values.
+  Pieces shorter than 3 px are dropped. The result is 93 pieces (404 segments), stored as packed numbers in `resources-round-416x416/contours/contours.json`, with the line and segment counts in `source-round-416x416/ContourCounts.mc`. Run the generator again after any change to the wells, the rims, the disc or the `CONTOUR_*` values.
 - **Drawing:** plain flat-ended `drawLine` segments, so lines meet at mitred joins and the lines stop a few pixels short of each rim (design-sync). The texture is drawn in one go with the static layer: into the static buffer, and once on the screen with the first frame after a face start or a new face config.
 - **AOD:** never drawn.
 
@@ -329,9 +329,9 @@ The page opened belongs to the metric shown in the field held, not to the positi
 
 ## Fonts
 
-Bitmap fonts are generated by `tools/fontgen/generate.py` (`scripts/gen-fonts.sh`) from Big Shoulders and Manrope (SIL OFL 1.1, license files in `resources/fonts/`). The generator also writes `source/FontCatalog.mc`. It reads the icon size and the time font's cells and digit height from `source/Layout.mc`, so the layout and the fonts agree. That catalog has one entry per font with its resource, glyph set, glyph widths, base, cap height and letter spacing. FaceModel measures text through it and the renderer draws through it. Each font holds only the glyphs it draws (Q32).
+Bitmap fonts are generated by `tools/fontgen/generate.py` (`scripts/gen-fonts.sh`) from Big Shoulders and Manrope (SIL OFL 1.1, license files in `licenses/`). The generator also writes `source-round-<W>x<H>/FontCatalog.mc`, one per size. It reads the icon size and the time font's cells and digit height from that size's `source-round-<W>x<H>/Layout.mc`, so the layout and the fonts agree. That catalog has one entry per font with its resource, glyph set, glyph widths, base, cap height and letter spacing. FaceModel measures text through it and the renderer draws through it. Each font holds only the glyphs it draws (Q32).
 
-Fonts are named by their role, not their pixel size, so the same names hold at every screen size: the resource id (`Rez.Fonts.<id>`, also the catalog entry's `name`, which the golden values record), the `FontId` in the catalog and the file in `resources/fonts/` (`.fnt` and `.png`).
+Fonts are named by their role, not their pixel size, so the same names hold at every screen size: the resource id (`Rez.Fonts.<id>`, also the catalog entry's `name`, which the golden values record), the `FontId` in the catalog and the file in `resources-round-<W>x<H>/fonts/` (`.fnt` and `.png`).
 
 | Resource id | `FontId` | File | Font | Used for | Glyphs |
 |---|---|---|---|---|---|
@@ -352,20 +352,21 @@ All fonts are loaded once at startup. Garmin's system fonts are not used.
   - Tests call its entry points with a snapshot and a resolved face config: `compute`, `update`, `computeAod`, `updateAod`, `staticLayer`, `resolve`, `acceptedMetrics`, `readPlan`, `invalidated`, `everySecondParts`, `everyMinuteParts`, `minuteLayerChanged` and `longPressTarget`.
   - They check what would be drawn, read or hit. They never check private helpers.
 - Tests are Monkey C `(:test)` functions, run in the simulator with `scripts/run-tests.sh`, which is authoritative.
-- What the test files cover:
+- What the test files cover. Files in `tests/` hold for every size; `tests-round-416x416/` holds the tests that pin 416x416 coordinates, compiled only for that size's devices.
 
   | File | Covers |
   |---|---|
-  | `tests/GoldenValues.mc` | pins every member of the default face's frames, static layer and long-press grid in the Mint theme (`TestConfigs.mintDefault`), so tests hold whichever theme the built-in config names. Re-record only for an intended change to what is drawn |
+  | `tests-round-416x416/GoldenValues.mc` | pins every member of the default face's frames, static layer and long-press grid in the Mint theme (`TestConfigs.mintDefault`), so tests hold whichever theme the built-in config names. Re-record only for an intended change to what is drawn |
   | `tests/FrameEquality.mc` | checks that `update` equals `compute` over every frame member |
-  | `tests/FieldMappingTest.mc` | a metric's look follows it to any accepted field |
+  | `tests/FaceModelTest.mc`, `tests-round-416x416/FaceModelPositionTest.mc` | the frame, Always On frame, static layer and long-press targets (the second file pins the 416x416 positions, sizes and font metrics) |
+  | `tests/FieldMappingTest.mc`, `tests-round-416x416/FieldMappingPositionTest.mc` | a metric's look follows it to any accepted field (the second file pins the 416x416 geometry) |
   | `tests/FaceConfigTest.mc` | resolution and fallback |
   | `tests/RefreshPlanTest.mc` | read plans and invalidation |
-  | `tests/SecondsTest.mc` | the seconds |
+  | `tests/SecondsTest.mc`, `tests-round-416x416/SecondsPositionTest.mc` | the seconds (the second file pins their place on the 416x416 canvas) |
   | `tests/MinuteLayerTest.mc` | the minute-layer rule |
-  | `tests/BezelRingTest.mc` | ticks and comet colors |
+  | `tests-round-416x416/BezelRingTest.mc` | ticks and comet colors |
   | `tests/ThemeTest.mc` | all ten themes' derived colors against the design |
   | `tests/GlyphCoverageTest.mc` | every string any accepted config can print exists in its font |
-  | `tests/ContourTest.mc` | every contour piece keeps its margins against the static layer's wells |
+  | `tests/ContourTest.mc` | every contour piece keeps its margins against the static layer's wells, and the table matches the counts in `ContourCounts` |
 
 - Not unit-tested: the data reader, the renderer, the view and the delegate. These are checked by eye in the simulator against the design, with the AOD heat map, with the timing build for the cost limits, and on the watch.
