@@ -1,5 +1,6 @@
 name: Build
-# Compiles the face for every device in manifest.xml, with a throwaway key. It
+# Compiles the face for every device in manifest.xml with a throwaway key, and
+# runs the unit tests for every device in the Linux simulator under Xvfb. It
 # needs a Garmin account for the device files, so it runs on pushes to main and
 # on pull requests from this repository only (fork PRs get no secrets), and it
 # is not a required check. It skips, and reports success, when the repository
@@ -15,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    name: Monkey C build (compile only)
+    name: Monkey C build and unit tests
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -24,6 +25,9 @@ jobs:
     # in a container. The digest pins the tag; Dependabot does not update it.
     container:
       image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+      # An init process reaps the simulator's and monkeydo's orphans: a zombie
+      # simulator keeps its single-instance lock and fools pgrep.
+      options: --init
     # Steps in a container run with sh by default, which lacks pipefail.
     defaults:
       run:
@@ -61,7 +65,9 @@ jobs:
         run: |
           set -euo pipefail
           apt-get update -qq
-          apt-get install -y -qq --no-install-recommends ca-certificates curl git openjdk-17-jre-headless openssl perl unzip
+          # The last five are for the simulator under Xvfb (the unit tests).
+          apt-get install -y -qq --no-install-recommends ca-certificates curl git openjdk-17-jre-headless openssl perl unzip \
+            libsm6 libusb-1.0-0 libwebkit2gtk-4.0-37 procps xvfb
           # GitHub sets HOME=/github/home in containers, and the SDK Manager CLI
           # writes the device files under $HOME/.Garmin, but monkeyc reads
           # ~/.Garmin from root's home directory. Link the two.
@@ -118,11 +124,43 @@ jobs:
         run: scripts/release.sh 0.0.0-ci
       - name: Test build for every device in manifest.xml
         if: steps.gate.outputs.run == 'true'
-        # Compiles the (:test) code, strict typecheck. The tests do not run
-        # here; scripts/run-tests.sh runs them in the simulator.
+        # Compiles the (:test) code, strict typecheck, so a build error shows
+        # here and not as a simulator failure in the next step.
         run: |
           set -euo pipefail
           while read -r device; do
             echo "== $device"
             CIQ_DEVICE="$device" scripts/build-test.sh
           done < <(grep -o '<iq:product id="[^"]*"' manifest.xml | sed 's/^.*id="//; s/"$//')
+      - name: Unit tests in the simulator for every device in manifest.xml
+        if: steps.gate.outputs.run == 'true'
+        timeout-minutes: 20
+        # The simulator needs an X display: Xvfb, started here rather than
+        # through xvfb-run so that an Xvfb failure cannot pass for a test
+        # failure. scripts/run-tests.sh exits 0 when every test passed, 1
+        # when a test failed and 2 when the tests could not run. The
+        # simulator has been seen to hang on a run that passes on the next
+        # try, so a 2 (never a 1) is retried once with a fresh simulator.
+        run: |
+          set -uo pipefail
+          export DISPLAY=:99
+          Xvfb "$DISPLAY" -screen 0 1280x1024x24 -nolisten tcp >"$RUNNER_TEMP/xvfb.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            [ -S /tmp/.X11-unix/X99 ] && break
+            sleep 1
+          done
+          if [ ! -S /tmp/.X11-unix/X99 ]; then
+            cat "$RUNNER_TEMP/xvfb.log"
+            echo "::error::Xvfb did not start."
+            exit 2
+          fi
+          status=0
+          scripts/run-tests.sh || status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "::warning::The simulator tests could not run; retrying once with a fresh simulator."
+            pkill -KILL -x simulator || true
+            rm -f "$HOME/Sim-$(id -un)"
+            status=0
+            scripts/run-tests.sh || status=$?
+          fi
+          exit "$status"

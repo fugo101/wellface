@@ -30,8 +30,9 @@ manifest_products() {
 # lists another device whose files are not installed. The function may write
 # a short note for the summary into the file $DEVICE_NOTE. Then prints one
 # summary line per device and exits with the worst status (2 > 1 > 0; any
-# other status counts as 2). The caller sets STATUS_TEXT to the words for
-# statuses 0, 1 and 2.
+# other status counts as 2). A device interrupted by Ctrl-C or a TERM (130,
+# 143) stops the run at once with that status. The caller sets STATUS_TEXT
+# to the words for statuses 0, 1 and 2.
 for_each_device() {
     local devices device status note worst=0 summary=""
     if [[ -n "${CIQ_DEVICE:-}" ]]; then
@@ -57,6 +58,12 @@ for_each_device() {
         )
         status=$?
         set -e
+        # Interrupted (Ctrl-C, or a TERM): stop, rather than go on with the
+        # next device.
+        if [[ $status -eq 130 || $status -eq 143 ]]; then
+            rm -f "$DEVICE_NOTE"
+            exit "$status"
+        fi
         [[ $status -le 2 ]] || status=2
         [[ $status -le $worst ]] || worst=$status
         note="$(head -1 "$DEVICE_NOTE")"
@@ -100,6 +107,9 @@ compile() {
     trap 'rm -f "${COMPILE_LOG:-}"' EXIT
     "$CIQ_SDK/bin/monkeyc" -d "$DEVICE" -f "$JUNGLE" -o "$out" \
         -y "$CIQ_DEV_KEY" -w "$@" 2>&1 | mask_key | tee "$COMPILE_LOG" || status=$?
+    # Interrupted (Ctrl-C): stop, rather than report a failed build (java
+    # exits 130 rather than dying of the signal, so bash would go on).
+    if [[ $status -eq 130 || $status -eq 143 ]]; then exit "$status"; fi
     if [[ $status -ne 0 ]] || ! grep -q "BUILD SUCCESSFUL" "$COMPILE_LOG"; then
         if grep -q "Invalid device id specified" "$COMPILE_LOG"; then
             die "build failed: no device files for $DEVICE (install them with the SDK Manager, or check the id)"
