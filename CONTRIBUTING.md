@@ -51,7 +51,7 @@ To add a community device:
 2. **The porter owns the device.** A port that cannot be confirmed on a real watch is not accepted. The only exception is a sample port the maintainer marks "experimental / simulator-only" on purpose.
 3. **The PR shows evidence:** simulator screenshots of the main states and of Always On with the heat map (File → View Screen Heat Map; menu names may differ slightly), and your confirmation that you ran it on the watch. Run the build scripts with `CIQ_DEVICE=<id>` for your device as well as with the default `fr265`; `scripts/run-tests.sh` and `scripts/capture.sh` run every device in `manifest.xml`, yours included. Everyone who builds then needs your device's files installed in the SDK Manager, or every build script fails, for every device ([`docs/build.md` › Device files](docs/build.md#device-files)).
 4. **The porter becomes the device's maintainer** and is listed in [`.github/CODEOWNERS`](.github/CODEOWNERS) for that device's files. GitHub then asks you to review changes to those files.
-5. **A port must not change a single Forerunner 265 pixel.** The Forerunner 265 golden tests (`tests/GoldenValues.mc`) stay unchanged, and the capture gate (`CIQ_DEVICE=fr265 scripts/capture.sh <dir> --gate --compare <baseline dir>`) reports no difference for it. The whole procedure is in [`docs/build.md` › FR265 gate (M3)](docs/build.md#fr265-gate-m3).
+5. **A port must not change a single Forerunner 265 pixel.** The Forerunner 265 golden tests (`tests-round-416x416/GoldenValues.mc`) stay unchanged, and the capture gate (`CIQ_DEVICE=fr265 scripts/capture.sh <dir> --gate --compare <baseline dir>`) reports no difference for it. The whole procedure is in [`docs/build.md` › FR265 gate (M3)](docs/build.md#fr265-gate-m3).
 6. **An unmaintained device is removed.** If a community device breaks across a release and nobody fixes it, the maintainer removes it from `manifest.xml`. It can be added again with a new port.
 
 ## Development setup
@@ -68,7 +68,7 @@ scripts/run-tests.sh       # unit tests in the simulator, for every device in ma
 - **A visual change:** capture before and after with `scripts/capture.sh <dir>` and `--compare`, and put the screenshots in the PR. Check Always On with the heat map when the change touches it.
 - **A change that must leave the Forerunner 265 as it is** (a refactor, a port, the multi-device work): run the [FR265 gate](docs/build.md#fr265-gate-m3) on the PR's base and on its branch and post the results.
 - **A change to a generator** (`tools/fontgen/`, `tools/contourgen/`): run `scripts/gen-fonts.sh` or `scripts/gen-contours.sh` and commit the output. Never edit the generated files by hand.
-- **A change to `source/Layout.mc` or `tools/layoutgen/`:** keep the scaling tags and formulas (the convention is at the top of `Layout.mc`) and run the layout evaluator's tests, `python3 -I -m unittest discover -s tools/layoutgen -p 'test_*.py'`.
+- **A change to `source-round-416x416/Layout.mc`, `source/Layout.mc` or `tools/layoutgen/`:** keep the scaling tags and formulas (the convention is at the top of `source-round-416x416/Layout.mc`) and run the layout evaluator's tests, `python3 -I -m unittest discover -s tools/layoutgen -p 'test_*.py'`.
 - **A change to `scripts/` or `tools/`:** run `shellcheck` on shell scripts and `ruff check` on Python.
 - **A change to a workflow:** run `actionlint`.
 - **A docs-only change:** check that links resolve and that nothing personal slipped in.

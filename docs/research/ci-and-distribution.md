@@ -70,7 +70,7 @@ What this means for the project (a reading, not legal advice; INFERRED):
 | `actions/cache` of `Devices/` or `Fonts/` | A grey zone ("host on any ... server"): the cache is private but sits on GitHub's servers. The job does not cache, at the cost of one login per run |
 | Publish the project's own source | Not restricted. The project's code is not Program Materials |
 | A throwaway signing key made in CI | Nothing in the agreement forbids it |
-| Bitmap fonts generated from Big Shoulders and Manrope (SIL OFL 1.1), kept in `resources/fonts/` | Not Garmin material. Their OFL license files are in that folder |
+| Bitmap fonts generated from Big Shoulders and Manrope (SIL OFL 1.1), kept in `resources-round-<W>x<H>/fonts/` | Not Garmin material. Their OFL license files are in `licenses/` |
 
 ---
 

@@ -25,7 +25,7 @@ Do not include your developer key, Garmin account details or health data in a re
 
 In scope:
 
-- the face code in `source/` and `tests/`. The face runs on the watch, reads heart rate, stress, Body Battery, steps and the heart-rate zones (permissions `ComplicationSubscriber` and `UserProfile`) and makes no network requests, so a way to make it leak or send data off the watch would be a vulnerability;
+- the face code in `source/`, `tests/` and the size folders (`source-round-*/`, `tests-round-*/`, `resources-round-*/`). The face runs on the watch, reads heart rate, stress, Body Battery, steps and the heart-rate zones (permissions `ComplicationSubscriber` and `UserProfile`) and makes no network requests, so a way to make it leak or send data off the watch would be a vulnerability;
 - the scripts in `scripts/` and the tools in `tools/`, including the libmtp sideload helper written in C (`tools/sideload/`): for example command injection, unsafe handling of file names or a developer key path leaking into logs or output;
 - the CI workflows in `.github/workflows/`: for example a way to run untrusted code with secrets, or to leak a secret;
 - the release process: a way for a published `.prg` to differ from what the documented build produces.

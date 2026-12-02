@@ -8,10 +8,11 @@ import Toybox.WatchUi;
 // static layer is painted, as packed numbers rather than one object per
 // piece.
 //
-// The table is a run of pieces, line by line outward from the peak (lines
-// 1-30). Each piece is a header, -(line << LINE_SHIFT | pen << PEN_SHIFT |
-// count), then `count` points, each x << POINT_SHIFT | y in whole pixels,
-// joined by straight lines. Headers are negative, points are not.
+// The table is a run of pieces, line by line outward from the peak (lines 1
+// to the last that reaches the disc, 30 at 416x416). Each piece is a header,
+// -(line << LINE_SHIFT | pen << PEN_SHIFT | count), then `count` points, each
+// x << POINT_SHIFT | y in whole pixels, joined by straight lines. Headers are
+// negative, points are not.
 module Contours {
     const LINE_SHIFT = 16;
     const PEN_SHIFT = 8;

@@ -26,8 +26,9 @@ updates:
 
   # Font generator (tools/fontgen/requirements.txt: Pillow, fontTools). A bump
   # can change the generated bitmap fonts: run scripts/gen-fonts.sh and check
-  # that resources/fonts/ and source/FontCatalog.mc come out unchanged, or
-  # commit the new output in the same PR.
+  # that resources-round-<W>x<H>/fonts/, source-round-<W>x<H>/FontCatalog.mc
+  # and licenses/ come out unchanged, or commit the new output in the same
+  # PR.
   - package-ecosystem: pip
     directory: /tools/fontgen
     schedule:

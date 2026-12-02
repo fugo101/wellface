@@ -7,6 +7,14 @@ project.typecheck = strict
 base.sourcePath = source;tests
 base.resourcePath = resources
 
+# Size-dependent code: devices of the round-416x416 family (the FR265) also
+# build source-round-416x416/ (Layout's constants, the font catalog, the
+# contour counts) and the 416-only tests in tests-round-416x416/ (all
+# (:test)). Their resources in resources-round-416x416/ are picked up without
+# a line, since that folder sits next to this jungle. A device whose size has
+# no folders fails to compile (decision M12).
+round-416x416.sourcePath = $(round-416x416.sourcePath);source-round-416x416;tests-round-416x416
+
 # The timing build (scripts/build-timing.sh) adds timing.jungle, which swaps
 # the (:timing) code in for its (:notiming) no-op stand-in. Every other build
 # leaves the timing code out.

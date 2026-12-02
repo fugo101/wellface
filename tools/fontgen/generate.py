@@ -3,23 +3,27 @@
 Downloads the source fonts fresh from Google Fonts (the google/fonts
 repository), renders the bitmap fonts the face uses and writes:
 
-- resources/fonts/<name>.fnt + <name>.png: text BMFont, one 8-bit grayscale
-  page per font, white on black (the compiler reads coverage as brightness);
-- resources/fonts/fonts.xml: the font resources, antialiased, with a filter;
-- resources/fonts/OFL-<family>.txt: the license of every source font used;
-- source/FontCatalog.mc: the font catalog, one entry per font (the icon font
-  included) holding its resource, glyph set, exactly the xadvance values
-  written to its .fnt, base, cap height and letter spacing, plus the code
-  point of every icon. FaceModel measures text and the renderer loads and
-  draws fonts through the same entry.
+- resources-round-<W>x<H>/fonts/<name>.fnt + <name>.png: text BMFont, one
+  8-bit grayscale page per font, white on black (the compiler reads coverage
+  as brightness);
+- resources-round-<W>x<H>/fonts/fonts.xml: the font resources, antialiased,
+  with a filter;
+- licenses/OFL-<family>.txt: the license of every source font used, shared
+  by every size;
+- source-round-<W>x<H>/FontCatalog.mc: the font catalog, one entry per font
+  (the icon font included) holding its resource, glyph set, exactly the
+  xadvance values written to its .fnt, base, cap height and letter spacing,
+  plus the code point of every icon. FaceModel measures text and the
+  renderer loads and draws fonts through the same entry.
 
-The icon size and the time font's cells and digit height come from
-source/Layout.mc (ICON_SIZE, TIME_DIGIT_ADVANCE, TIME_COLON_ADVANCE,
-TIME_DIGIT_HEIGHT), read through tools/layoutgen/layoutmc.py, so the layout
-and the fonts share one source.
+The icon size and the time font's cells and digit height come from the
+size's source-round-<W>x<H>/Layout.mc (ICON_SIZE, TIME_DIGIT_ADVANCE,
+TIME_COLON_ADVANCE, TIME_DIGIT_HEIGHT), read through
+tools/layoutgen/layoutmc.py, so the layout and the fonts share one source.
 
-Run it with scripts/gen-fonts.sh. To add a font, add an entry to FONTS; to add
-an icon, add an entry to ICONS.
+Run as `generate.py <W>x<H>`; scripts/gen-fonts.sh runs it for every size
+folder. To add a font, add an entry to font_specs; to add an icon, add an
+entry to ICONS.
 """
 
 from __future__ import annotations
@@ -44,8 +48,7 @@ from fontTools.varLib import instancer
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-FONT_DIR = ROOT / "resources" / "fonts"
-CATALOG_FILE = ROOT / "source" / "FontCatalog.mc"
+LICENSE_DIR = ROOT / "licenses"
 
 # The Layout.mc evaluator, loaded by path (python3 -I leaves this folder off
 # sys.path) and registered first: its dataclass looks its module up.
@@ -53,10 +56,6 @@ _spec = importlib.util.spec_from_file_location("layoutmc", ROOT / "tools" / "lay
 layoutmc = importlib.util.module_from_spec(_spec)
 sys.modules["layoutmc"] = layoutmc
 _spec.loader.exec_module(layoutmc)
-try:
-    LAYOUT = layoutmc.values(layoutmc.load(ROOT / "source" / "Layout.mc"))
-except layoutmc.LayoutError as e:
-    raise SystemExit(f"error: {e}") from None
 
 REPO_API = "https://api.github.com/repos/google/fonts"
 RAW = "https://raw.githubusercontent.com/google/fonts"
@@ -223,7 +222,7 @@ SOURCES = {
 @dataclass
 class FontSpec:
     resource_id: str  # Rez.Fonts.<resource_id>
-    file: str         # resources/fonts/<file>.fnt and .png
+    file: str         # resources-round-<W>x<H>/fonts/<file>.fnt and .png
     font_id: str      # FONT_<font_id>, the font's id in the catalog
     source: str       # key in SOURCES
     size: int         # pixels per em
@@ -240,31 +239,33 @@ class FontSpec:
     advances: dict[str, int] | None = None
 
 
-FONTS = [
-    # The time, filled, in both normal mode and Always On (Q12), at 86 px
-    # (Q8/Q16). The source digits are proportional; the design gives every
-    # digit a TIME_DIGIT_ADVANCE (42 px) cell and the colon
-    # TIME_COLON_ADVANCE (21 px), so "08:42" is Layout's TIME_WIDTH, 189 px.
-    # The colon's own advance is checked, not forced: at another size its
-    # cell will have to be forced to TIME_COLON_ADVANCE (layoutgen).
-    FontSpec("Time", "time", "TIME", "big-shoulders-display-800", 86,
-             DIGITS + ":", tabular_advance=LAYOUT["TIME_DIGIT_ADVANCE"],
-             digit_height=LAYOUT["TIME_DIGIT_HEIGHT"],
-             advances={"0": LAYOUT["TIME_DIGIT_ADVANCE"], ":": LAYOUT["TIME_COLON_ADVANCE"]}),
-    # The date, for example "THU 12/11" (Q38): letter spacing 2 px.
-    FontSpec("Date", "date", "DATE", "manrope-800", 17,
-             LETTERS + DIGITS + "/ ", tracking=2),
-    # The center field's number, 48 px.
-    FontSpec("NumberLarge", "number_large", "NUMBER_LARGE", "manrope-800", 48, DIGITS + "-"),
-    # The left and right numbers by character count (<= 3, 4, >= 5) at 26, 22
-    # and 18 px; the small and extra-small fonts also draw the step number,
-    # with its thousands dot.
-    FontSpec("NumberMedium", "number_medium", "NUMBER_MEDIUM", "manrope-800", 26, DIGITS + "-"),
-    FontSpec("NumberSmall", "number_small", "NUMBER_SMALL", "manrope-800", 22, DIGITS + ".-"),
-    FontSpec("NumberXSmall", "number_xsmall", "NUMBER_XSMALL", "manrope-800", 18, DIGITS + ".-"),
-    # The bottom field's "/ goal", for example "/ 3.110", at 15 px.
-    FontSpec("Goal", "goal", "GOAL", "manrope-700", 15, DIGITS + "./ "),
-]
+def font_specs(layout: dict) -> list[FontSpec]:
+    """The fonts to generate, for a size's layout constants."""
+    return [
+        # The time, filled, in both normal mode and Always On (Q12), at 86 px
+        # (Q8/Q16). The source digits are proportional; the design gives every
+        # digit a TIME_DIGIT_ADVANCE (42 px) cell and the colon
+        # TIME_COLON_ADVANCE (21 px), so "08:42" is Layout's TIME_WIDTH, 189 px.
+        # The colon's own advance is checked, not forced: at another size its
+        # cell will have to be forced to TIME_COLON_ADVANCE (layoutgen).
+        FontSpec("Time", "time", "TIME", "big-shoulders-display-800", 86,
+                 DIGITS + ":", tabular_advance=layout["TIME_DIGIT_ADVANCE"],
+                 digit_height=layout["TIME_DIGIT_HEIGHT"],
+                 advances={"0": layout["TIME_DIGIT_ADVANCE"], ":": layout["TIME_COLON_ADVANCE"]}),
+        # The date, for example "THU 12/11" (Q38): letter spacing 2 px.
+        FontSpec("Date", "date", "DATE", "manrope-800", 17,
+                 LETTERS + DIGITS + "/ ", tracking=2),
+        # The center field's number, 48 px.
+        FontSpec("NumberLarge", "number_large", "NUMBER_LARGE", "manrope-800", 48, DIGITS + "-"),
+        # The left and right numbers by character count (<= 3, 4, >= 5) at 26, 22
+        # and 18 px; the small and extra-small fonts also draw the step number,
+        # with its thousands dot.
+        FontSpec("NumberMedium", "number_medium", "NUMBER_MEDIUM", "manrope-800", 26, DIGITS + "-"),
+        FontSpec("NumberSmall", "number_small", "NUMBER_SMALL", "manrope-800", 22, DIGITS + ".-"),
+        FontSpec("NumberXSmall", "number_xsmall", "NUMBER_XSMALL", "manrope-800", 18, DIGITS + ".-"),
+        # The bottom field's "/ goal", for example "/ 3.110", at 15 px.
+        FontSpec("Goal", "goal", "GOAL", "manrope-700", 15, DIGITS + "./ "),
+    ]
 
 
 # --- Icons ----------------------------------------------------------------------
@@ -281,11 +282,11 @@ class Icon:
 
 # The icon font: every icon is one glyph, ICON_SIZE px square, drawn from its
 # box's top-left corner (the glyph keeps its place inside the box). ICON_SIZE
-# is Layout's, so the face places the icons on the same box.
+# is Layout's, so the face places the icons on the same box; main() passes
+# it in.
 ICON_FONT_ID = "Icons"  # Rez.Fonts.Icons
 ICON_FONT_CATALOG_ID = "ICONS"  # FONT_ICONS
 ICON_FONT_FILE = "icons"
-ICON_SIZE = LAYOUT["ICON_SIZE"]
 ICONS = [
     Icon("BOLT", 0xE000, "M13.5 2 L5 13.5 H11 L10 22 L19 10 H13 Z"),
     Icon("STRESS", 0xE001, "M2 12 H6 L9 5 L13.5 19 L16.5 9 L18.5 12 H22", stroke=2.5),
@@ -444,7 +445,7 @@ def stroke_polyline(draw: ImageDraw.ImageDraw, points: list[tuple[float, float]]
                       (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)], fill=255)
 
 
-def render_icons() -> tuple[list[Glyph], Metrics]:
+def render_icons(icon_size: int) -> tuple[list[Glyph], Metrics]:
     """Each icon at ICON_SIZE px, supersampled like the text fonts, either
     filled or stroked. Filled contours are drawn one by one and merged, which
     equals the nonzero rule as long as no contour cuts a hole into another
@@ -456,7 +457,7 @@ def render_icons() -> tuple[list[Glyph], Metrics]:
             raise SystemExit(f"icon {icon.name}: U+{icon.code_point:04X} is not in the PUA")
         pen = PolygonPen()
         parse_path(icon.path, pen)
-        side = ICON_SIZE + 2 * MARGIN
+        side = icon_size + 2 * MARGIN
         big = Image.new("L", (side * ss, side * ss), 0)
         draw = ImageDraw.Draw(big)
         for contour in pen.contours:
@@ -475,9 +476,9 @@ def render_icons() -> tuple[list[Glyph], Metrics]:
             image=image.crop(bbox),
             xoffset=bbox[0] - MARGIN,
             yoffset=bbox[1] - MARGIN,
-            xadvance=ICON_SIZE,
+            xadvance=icon_size,
         ))
-    return glyphs, Metrics(line_height=ICON_SIZE, base=ICON_SIZE, cap_height=ICON_SIZE)
+    return glyphs, Metrics(line_height=icon_size, base=icon_size, cap_height=icon_size)
 
 
 def pack(glyphs: list[Glyph]) -> Image.Image:
@@ -499,8 +500,8 @@ def pack(glyphs: list[Glyph]) -> Image.Image:
 
 # --- Output ---------------------------------------------------------------------
 
-def write_fnt(file: str, face: str, size: int, glyphs: list[Glyph], metrics: Metrics,
-              page: Image.Image) -> None:
+def write_fnt(font_dir: Path, file: str, face: str, size: int, glyphs: list[Glyph],
+              metrics: Metrics, page: Image.Image) -> None:
     """Text BMFont with single spaces only: the compiler splits tokens on one space."""
     lines = [
         f'info face="{face}" size={size} bold=0 italic=0 charset="" unicode=1 '
@@ -515,8 +516,8 @@ def write_fnt(file: str, face: str, size: int, glyphs: list[Glyph], metrics: Met
             f"char id={ord(g.char)} x={g.x} y={g.y} width={g.image.width} "
             f"height={g.image.height} xoffset={g.xoffset} yoffset={g.yoffset} "
             f"xadvance={g.xadvance} page=0 chnl=15")
-    (FONT_DIR / f"{file}.fnt").write_text("\n".join(lines) + "\n")
-    page.save(FONT_DIR / f"{file}.png", optimize=True)
+    (font_dir / f"{file}.fnt").write_text("\n".join(lines) + "\n")
+    page.save(font_dir / f"{file}.png", optimize=True)
 
 
 def filter_attr(glyphs: str) -> str:
@@ -531,15 +532,15 @@ def filter_attr(glyphs: str) -> str:
     return "".join(out)
 
 
-def write_fonts_xml() -> None:
+def write_fonts_xml(font_dir: Path, specs: list[FontSpec]) -> None:
     lines = ["<!-- Generated by tools/fontgen/generate.py. Do not edit. -->", "<fonts>"]
-    fonts = [(spec.resource_id, spec.file, spec.glyphs) for spec in FONTS]
+    fonts = [(spec.resource_id, spec.file, spec.glyphs) for spec in specs]
     fonts.append((ICON_FONT_ID, ICON_FONT_FILE, "".join(chr(icon.code_point) for icon in ICONS)))
     for resource_id, file, glyphs in fonts:
         lines.append(f'    <font id="{resource_id}" filename="{file}.fnt" '
                      f'antialias="true" filter="{filter_attr(glyphs)}"/>')
     lines.append("</fonts>")
-    (FONT_DIR / "fonts.xml").write_text("\n".join(lines) + "\n")
+    (font_dir / "fonts.xml").write_text("\n".join(lines) + "\n")
 
 
 def monkey_char(c: str) -> str:
@@ -579,7 +580,7 @@ class CatalogEntry:
     letter_spacing: int
 
 
-def write_catalog(entries: list[CatalogEntry]) -> None:
+def write_catalog(path: Path, entries: list[CatalogEntry], icon_size: int) -> None:
     lines = [
         "// Generated by tools/fontgen/generate.py. Do not edit; run scripts/gen-fonts.sh.",
         "import Toybox.Lang;",
@@ -629,7 +630,7 @@ def write_catalog(entries: list[CatalogEntry]) -> None:
         "",
         "module FontCatalog {",
         "    // Icons are one glyph each in the icon font,",
-        f"    // {ICON_SIZE} px square, at these Private Use Area code points.",
+        f"    // {icon_size} px square, at these Private Use Area code points.",
     ]
     lines += [f"    const ICON_{icon.name} = 0x{icon.code_point:04X};" for icon in ICONS]
     lines += [
@@ -666,34 +667,49 @@ def write_catalog(entries: list[CatalogEntry]) -> None:
         "    }",
         "}",
     ]
-    CATALOG_FILE.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n")
 
 
-def main() -> None:
+def main(argv: list[str]) -> int:
+    if len(argv) != 2:
+        print("usage: generate.py <W>x<H>   (for example 416x416)", file=sys.stderr)
+        return 2
+    size = argv[1]
+    try:
+        layout = layoutmc.values(layoutmc.load_size(ROOT, size))
+    except layoutmc.LayoutError as e:
+        raise SystemExit(f"error: {e}") from None
+    font_dir = ROOT / f"resources-round-{size}" / "fonts"
+    catalog_file = ROOT / f"source-round-{size}" / "FontCatalog.mc"
+    specs = font_specs(layout)
+    icon_size = layout["ICON_SIZE"]
+
     with tempfile.TemporaryDirectory() as tmp:
         gf = GoogleFonts(Path(tmp))
-        sources = {key: SOURCES[key](gf) for key in {spec.source for spec in FONTS}}
+        sources = {key: SOURCES[key](gf) for key in {spec.source for spec in specs}}
 
-        FONT_DIR.mkdir(parents=True, exist_ok=True)
+        font_dir.mkdir(parents=True, exist_ok=True)
         results = []
-        for spec in FONTS:
+        for spec in specs:
             src = sources[spec.source]
             glyphs, metrics = render_font(spec, src)
             page = pack(glyphs)
-            write_fnt(spec.file, src.face, spec.size, glyphs, metrics, page)
+            write_fnt(font_dir, spec.file, src.face, spec.size, glyphs, metrics, page)
             results.append((spec, src, glyphs, metrics))
-        icons, icon_metrics = render_icons()
-        write_fnt(ICON_FONT_FILE, ICON_FONT_ID, ICON_SIZE, icons, icon_metrics, pack(icons))
+        icons, icon_metrics = render_icons(icon_size)
+        write_fnt(font_dir, ICON_FONT_FILE, ICON_FONT_ID, icon_size, icons, icon_metrics,
+                  pack(icons))
 
+        LICENSE_DIR.mkdir(exist_ok=True)
         for src in sources.values():
-            (FONT_DIR / f"OFL-{src.license_name}.txt").write_bytes(src.license_text)
-        write_fonts_xml()
+            (LICENSE_DIR / f"OFL-{src.license_name}.txt").write_bytes(src.license_text)
+        write_fonts_xml(font_dir, specs)
         catalog = [CatalogEntry(spec.font_id, spec.resource_id,
                                 f"{src.face} {spec.size} px.", glyphs, metrics, spec.tracking)
                    for spec, src, glyphs, metrics in results]
         catalog.append(CatalogEntry(ICON_FONT_CATALOG_ID, ICON_FONT_ID,
-                                    f"The icon font, {ICON_SIZE} px.", icons, icon_metrics, 0))
-        write_catalog(catalog)
+                                    f"The icon font, {icon_size} px.", icons, icon_metrics, 0))
+        write_catalog(catalog_file, catalog, icon_size)
 
         for key, src in sources.items():
             print(f"source {key}: {src.origin}")
@@ -707,7 +723,8 @@ def main() -> None:
         for icon, glyph in zip(ICONS, icons):
             print(f"{ICON_FONT_FILE}: {icon.name} U+{icon.code_point:04X}, ink "
                   f"{glyph.image.width}x{glyph.image.height} at ({glyph.xoffset}, {glyph.yoffset})")
+    return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv))

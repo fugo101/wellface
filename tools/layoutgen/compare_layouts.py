@@ -1,11 +1,16 @@
-"""Compares every constant of two Layout.mc files.
+"""Compares every constant of two layouts.
 
+    python3 -I tools/layoutgen/compare_layouts.py OLD... -- NEW...
     python3 -I tools/layoutgen/compare_layouts.py OLD NEW
 
-Reads OLD with the tag rules off (it may predate them) and NEW with them on,
-then prints one row per OLD constant (old value, new value, same or DIFF),
-the constants NEW adds with their tags, and the ones it removes. Exits 1 on
-any DIFF or removed constant. Standard library only.
+Each side is one or more Layout.mc files, for example the shared
+source/Layout.mc and a size's source-round-<W>x<H>/Layout.mc. Each side
+merges the constants of its files (a name declared in two files of one side
+is an error); OLD is read with the tag rules off (it may predate them) and
+NEW with them on. It then prints one row per OLD constant (old value, new
+value, same or DIFF), the constants NEW adds with their tags, and the ones
+it removes. Exits 1 on any DIFF or removed constant, 2 on bad arguments or
+a file that breaks the rules. Standard library only.
 """
 
 from __future__ import annotations
@@ -22,12 +27,36 @@ sys.modules["layoutmc"] = layoutmc
 _spec.loader.exec_module(layoutmc)
 
 
+def read_side(paths: list[str], strict: bool) -> dict:
+    """The constants of every file in `paths`, merged in order."""
+    merged: dict = {}
+    for path in paths:
+        for name, c in layoutmc.load(path, strict=strict).items():
+            if name in merged:
+                raise layoutmc.LayoutError(f"{path}: {name} is also declared in another file "
+                                           "of the same side")
+            merged[name] = c
+    return merged
+
+
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
+    args = argv[1:]
+    if "--" in args:
+        cut = args.index("--")
+        old_paths, new_paths = args[:cut], args[cut + 1:]
+    elif len(args) == 2:
+        old_paths, new_paths = args[:1], args[1:]
+    else:
+        old_paths = new_paths = []
+    if not old_paths or not new_paths or "--" in new_paths:
         print(__doc__.strip(), file=sys.stderr)
         return 2
-    old = layoutmc.load(argv[1], strict=False)
-    new = layoutmc.load(argv[2], strict=True)
+    try:
+        old = read_side(old_paths, strict=False)
+        new = read_side(new_paths, strict=True)
+    except layoutmc.LayoutError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
     width = max(len(n) for n in [*old, *new])
 
     def show(value) -> str:
@@ -64,7 +93,7 @@ def main(argv: list[str]) -> int:
     formulas = sum(1 for n in new.values() if n.formula)
     print(f"\n{kept} of {len(old)} old constants compared: {kept - diffs} same, {diffs} DIFF; "
           f"{len(removed)} removed, {len(added)} added. "
-          f"New file: {len(new)} constants, {formulas} formulas, {len(new) - formulas} tagged literals.")
+          f"New side: {len(new)} constants, {formulas} formulas, {len(new) - formulas} tagged literals.")
     return 1 if diffs or removed else 0
 
 

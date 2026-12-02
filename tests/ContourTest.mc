@@ -4,8 +4,9 @@ import Toybox.Test;
 
 // The contour texture (Q43, stories 40-46, 67-68): its color in the static
 // layer, and the contour pieces generated at build time
-// (tools/contourgen/generate.py, resources/contours/) checked against the
-// static layer's wells, so a layout change without regenerating the table
+// (tools/contourgen/generate.py, resources-round-<W>x<H>/contours/) checked
+// against the static layer's wells and against the counts generated with
+// them (ContourCounts), so a layout change without regenerating the table
 // fails here.
 (:test)
 module ContourTest {
@@ -58,22 +59,25 @@ module ContourTest {
         return out;
     }
 
-    // Lines 1-30, the ones that reach the background disc, in order outward
-    // from the peak; pen 2, every 5th line pen 3 (Q43).
+    // Lines 1 to ContourCounts.LAST_LINE, the ones that reach the background
+    // disc, in order outward from the peak; pen Layout.CONTOUR_PEN, every 5th
+    // line Layout.CONTOUR_MAJOR_PEN (Q43).
     (:test)
     function everyLineThatReachesTheDiscIsThereInOrder(logger as Test.Logger) as Boolean {
         var all = pieces();
-        var seen = new Array<Boolean>[31];
+        var seen = new Array<Boolean>[ContourCounts.LAST_LINE + 1];
         var previous = 0;
         for (var i = 0; i < all.size(); i++) {
             var piece = all[i];
             Test.assertMessage(piece.line >= previous, "lines out of order at piece " + i);
-            Test.assertMessage(piece.line >= 1 && piece.line <= 30, "line " + piece.line);
-            Test.assertEqualMessage(piece.pen, piece.line % 5 == 0 ? 3 : 2, "pen of line " + piece.line);
+            Test.assertMessage(piece.line >= 1 && piece.line <= ContourCounts.LAST_LINE, "line " + piece.line);
+            Test.assertEqualMessage(piece.pen,
+                piece.line % 5 == 0 ? Layout.CONTOUR_MAJOR_PEN : Layout.CONTOUR_PEN,
+                "pen of line " + piece.line);
             seen[piece.line] = true;
             previous = piece.line;
         }
-        for (var l = 1; l <= 30; l++) {
+        for (var l = 1; l <= ContourCounts.LAST_LINE; l++) {
             Test.assertMessage(seen[l] == true, "no piece of line " + l);
         }
         return true;
@@ -124,9 +128,8 @@ module ContourTest {
                 segments++;
             }
         }
-        // Not empty: the design's 30 lines leave several hundred segments in
-        // the gaps.
-        Test.assertMessage(segments > 300, "only " + segments + " segments");
+        // Every segment the generator wrote is here (not empty, not stale).
+        Test.assertEqualMessage(segments, ContourCounts.SEGMENTS, "segments");
         return true;
     }
 
