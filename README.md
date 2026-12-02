@@ -28,19 +28,20 @@ Wellface is a community project with one maintainer. It is not on the Connect IQ
 | Device | Screen | Support | Notes |
 | --- | --- | --- | --- |
 | Garmin Forerunner 265 | 416×416 AMOLED | Maintained | The only device the maintainer owns and tests on |
+| Garmin Forerunner 265S | 360×360 AMOLED | Experimental, simulator only | A sample port, derived from the 416×416 design by scaling rules. Built and checked in the simulator; nobody has run it on a watch, so there is no guarantee |
 
-There are no community devices yet. How a device gets added is in [`CONTRIBUTING.md`](CONTRIBUTING.md#device-support). Support for other devices is planned only as far as it stays additive: a port must not change a single pixel on the Forerunner 265.
+The Forerunner 265S shows that a port only adds files. There are no community devices yet. How a device gets added is in [`CONTRIBUTING.md`](CONTRIBUTING.md#device-support). A port must not change a single pixel on the Forerunner 265.
 
 ## Install on a watch
 
-Download `wellface-<device>.prg` from the latest [release](https://github.com/fugo101/wellface/releases) and copy it into `GARMIN/Apps` on the watch over USB; the release notes have the steps, including how to remove the face. Building it yourself needs your own developer key, as described below.
+Download `wellface-<device>.prg` from the latest [release](https://github.com/fugo101/wellface/releases) and copy it into `GARMIN/Apps` on the watch over USB; the release notes have the steps, including how to remove the face. `wellface-fr265s.prg` is experimental and has run in the simulator only; if you own a Forerunner 265S and try it, tell us what you see in an issue. Building it yourself needs your own developer key, as described below.
 
 ## Build, test and sideload
 
 You need:
 
 - a JDK (the SDK needs 11 or later);
-- the Connect IQ SDK and the Forerunner 265 device files, both from the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/) (needs a free Garmin account);
+- the Connect IQ SDK and the device files of every device in `manifest.xml` (the Forerunner 265 and 265S), all from the [Connect IQ SDK Manager](https://developer.garmin.com/connect-iq/sdk/) (needs a free Garmin account);
 - a developer key you generate yourself (RSA 4096, DER), kept outside the repo and pointed to by `CIQ_DEV_KEY`. Never commit it.
 
 The Garmin SDK, device files and fonts are not in this repository and must not be added to it.
@@ -60,7 +61,7 @@ scripts/sideload.sh       # release build, copied to a watch over USB
 | --- | --- |
 | [`docs/spec.md`](docs/spec.md) | What the face does and how the code is shaped |
 | [`docs/decisions.md`](docs/decisions.md) | Agreed design decisions |
-| [`docs/research/connect-iq-platform.md`](docs/research/connect-iq-platform.md) | Verified Connect IQ platform facts for the Forerunner 265, with sources |
+| [`docs/research/connect-iq-platform.md`](docs/research/connect-iq-platform.md) | Verified Connect IQ platform facts for the Forerunner 265 (and the 265S port), with sources |
 | [`docs/design-sync.md`](docs/design-sync.md) | Where the built face differs from the design |
 | [`CODING_STANDARDS.md`](CODING_STANDARDS.md) | The rules reviewers hold changes to |
 

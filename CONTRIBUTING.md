@@ -38,21 +38,46 @@ Device labels such as `device: fr265` say which device an issue is about. An iss
 
 ## Device support
 
-Wellface is a community project. Devices come in two kinds:
+Wellface is a community project. Devices come in three kinds:
 
 | Kind | Meaning |
 | --- | --- |
 | Maintained | The maintainer owns the watch, tests every release on it and guarantees it works. Today: the Forerunner 265 only. |
 | Community | Someone else owns the watch, ported the face to it and looks after it. No guarantee from the maintainer. |
+| Experimental | Ported and checked in the simulator only, with no owner yet; the maintainer marks it so on purpose. No guarantee. Today: the Forerunner 265S. |
 
 To add a community device:
 
-1. **Open an issue first** with the "Device port" form. Say which device, its screen and API level, and that you own one. Until the multi-device refactor lands (the first planned issue, "make adding a device purely additive", which ends with an experimental 360×360 Forerunner 265S sample port that runs in the simulator only), a port needs more changes than it should, so agree the approach before you write code.
-2. **The porter owns the device.** A port that cannot be confirmed on a real watch is not accepted. The only exception is a sample port the maintainer marks "experimental / simulator-only" on purpose.
-3. **The PR shows evidence:** simulator screenshots of the main states and of Always On with the heat map (File → View Screen Heat Map; menu names may differ slightly), and your confirmation that you ran it on the watch. Run the build scripts with `CIQ_DEVICE=<id>` for your device as well as with the default `fr265`; `scripts/run-tests.sh` and `scripts/capture.sh` run every device in `manifest.xml`, yours included. Everyone who builds then needs your device's files installed in the SDK Manager, or every build script fails, for every device ([`docs/build.md` › Device files](docs/build.md#device-files)).
-4. **The porter becomes the device's maintainer** and is listed in [`.github/CODEOWNERS`](.github/CODEOWNERS) for that device's files. GitHub then asks you to review changes to those files.
+1. **Open an issue first** with the "Device port" form. Say which device, its screen size and API level, and that you own one, and whether its size already has folders (`source-round-<W>x<H>/`; today 416×416 and 360×360). Only round AMOLED screens are supported; a MIP or rectangular screen starts as its own issue. A port adds files: the steps are in [How a port is built](#how-a-port-is-built) below. Agree the approach in the issue before you write code.
+2. **The porter owns the device.** A port that cannot be confirmed on a real watch is not accepted. The only exception is a sample port the maintainer marks "experimental / simulator-only" on purpose. Today that is the Forerunner 265S, which has no owner; it keeps that label until someone who owns one confirms it on a watch.
+3. **The PR shows evidence:** simulator screenshots of the main states and of Always On with the heat map (File → View Screen Heat Map; menu names may differ slightly), the contact sheet of all 10 themes in high power and Always On (`tools/capture/sheet.py`), the graphics-pool check ([`docs/research/connect-iq-platform.md` › Measuring the graphics pool](docs/research/connect-iq-platform.md#measuring-the-graphics-pool-simulator)), and your confirmation that you ran it on the watch. Run the build scripts with `CIQ_DEVICE=<id>` for your device as well as with the default `fr265`; `scripts/run-tests.sh` and `scripts/capture.sh` run every device in `manifest.xml`, yours included. Everyone who builds then needs your device's files installed in the SDK Manager, or every build script fails, for every device ([`docs/build.md` › Device files](docs/build.md#device-files)).
+4. **The porter becomes the device's maintainer** and is listed in [`.github/CODEOWNERS`](.github/CODEOWNERS) for the files of the device's screen size (`/source-round-<W>x<H>/`, `/resources-round-<W>x<H>/`, `/tools/layoutgen/overrides/round-<W>x<H>.toml`), and for its device folders if it has any. Files are per size, not per device: when several devices share a size, all their porters are listed on those lines and own the size together. GitHub then asks each of them to review changes to those files.
 5. **A port must not change a single Forerunner 265 pixel.** The Forerunner 265 golden tests (`tests-round-416x416/GoldenValues.mc`) stay unchanged, and the capture gate (`CIQ_DEVICE=fr265 scripts/capture.sh <dir> --gate --compare <baseline dir>`) reports no difference for it. The whole procedure is in [`docs/build.md` › FR265 gate (M3)](docs/build.md#fr265-gate-m3).
 6. **An unmaintained device is removed.** If a community device breaks across a release and nobody fixes it, the maintainer removes it from `manifest.xml`. It can be added again with a new port.
+
+### How a port is built
+
+A new screen size is added by files, and nothing the Forerunner 265 build compiles changes. The Forerunner 265S (`fr265s`, 360×360) was added this way, as the sample. The rules behind each step are in [`docs/spec.md` › Screen sizes](docs/spec.md#screen-sizes-q54).
+
+1. **Device files.** Install your device's files in the SDK Manager. The device must support Connect IQ API 5.2 or later (`connectIQVersion` in its `compiler.json`), the face's `minApiLevel`; lowering it would change `manifest.xml` for the Forerunner 265 too.
+2. **Generate the size**, if its folders do not exist yet: `scripts/gen-size.sh <W>x<H>`. It needs the network (fonts are downloaded), and it writes `source-round-<W>x<H>/` (`Layout.mc`, `FontCatalog.mc`, `ContourCounts.mc`), `resources-round-<W>x<H>/` (fonts, contours) and the size's lines in `monkey.jungle` and `tools/capture/monkey.jungle`. The layout is the 416×416 master scaled by fixed rules; the master is never edited for a port. Never edit a generated file by hand.
+3. **Override what scaling gets wrong, and only that.** A failing property test or the contact sheet shows it: text that no longer fits, wells that touch. Put the fix in `tools/layoutgen/overrides/round-<W>x<H>.toml`, one entry per value with its reason (format: [`tools/layoutgen/overrides/README.md`](tools/layoutgen/overrides/README.md)), and run `scripts/gen-size.sh <W>x<H>` again. The 360×360 file is an example.
+4. **Manifest.** Add `<iq:product id="<id>"/>` to `manifest.xml`. CI then builds the device, `scripts/release.sh` ships `wellface-<id>.prg`, and the test and capture scripts include it.
+5. **Checks**, each with `CIQ_DEVICE=<id>`:
+   1. `scripts/build-release.sh` builds with zero warnings, and `scripts/run-tests.sh` passes the shared and property tests. A size other than 416×416 has no golden values until an owner confirms it on a watch.
+   2. `scripts/capture.sh <dir> --gate`, then the contact sheet of all 10 themes in high power and Always On: `.venv/bin/python -I tools/capture/sheet.py <dir> <id> <sheet.png>` ([`docs/build.md` › Captures](docs/build.md#captures)). Look at every tile against the Forerunner 265's.
+   3. The Always On heat map stays under the 10% luminance budget (File → View Screen Heat Map, low-power mode on; menu names may differ slightly).
+   4. The graphics pool: do both full-screen buffers fit? The method is in [`docs/research/connect-iq-platform.md` › Measuring the graphics pool](docs/research/connect-iq-platform.md#measuring-the-graphics-pool-simulator). Record simulator timings for reference ([`docs/build.md` › Timing build](docs/build.md#timing-build)).
+   5. On the watch: your confirmation that it runs (step 2 of the list above).
+6. **Prove the Forerunner 265 unchanged** with the [FR265 gate](docs/build.md#fr265-gate-m3). The port's diff adds files, and changes only `manifest.xml`, the lines `gen-size.sh` appended to the two jungles, and docs (`CODEOWNERS` included).
+7. **CODEOWNERS:** add the size's paths with your handle (item 4 of the list above).
+
+**A size shared by several devices.** Another device of an existing size, at API 5.2 or later, reuses that size's folders. Its porter adds the manifest line and runs the checks above with their own device id; the size's files already exist and are not regenerated. If that port needs an override, the override changes the size for every device that shares it, so every porter of the size reviews it. The Venu 2S is also 360×360, but it is an API 5.0 device, below the face's `minApiLevel`, so it cannot be added this way.
+
+**When a device folder is needed.** Only for a quirk of one device that its size cannot express. Prefer an override for the whole size. Verified by test compiles (SDK 9.3.0; [`docs/research/connect-iq-platform.md`](docs/research/connect-iq-platform.md), "Device folders"):
+
+- **Resources:** a folder `resources-<id>/` next to `monkey.jungle` is picked up for that device without a jungle line and overrides a font or the contours by resource id: list only the ids it replaces, and the rest still come from the size folder. `tools/capture/monkey.jungle` does not see it by itself and needs `<id>.resourcePath = $(<id>.resourcePath);../../resources-<id>`.
+- **Layout:** a device that needs different `Layout` values gets its own source folder `source-<id>/` with the full set the size folder holds (`Layout.mc`, `FontCatalog.mc`, `ContourCounts.mc`), and the line `<id>.sourcePath = $(base.sourcePath);source-<id>` in `monkey.jungle` (and `$(base.sourcePath);../../source-<id>` in the capture jungle). That line replaces the size folder for the device. Starting the line from `$(<id>.sourcePath)` or the size's variable keeps the size folder too and fails with "Redefinition" errors, since a constant cannot be defined twice. The device copy does not follow when the size is regenerated, and `scripts/check-generated.sh` does not check it, so it is a last resort.
 
 ## Development setup
 

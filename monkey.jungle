@@ -14,6 +14,7 @@ base.resourcePath = resources
 # a line, since that folder sits next to this jungle. A device whose size has
 # no folders fails to compile (decision M12).
 round-416x416.sourcePath = $(round-416x416.sourcePath);source-round-416x416;tests-round-416x416
+round-360x360.sourcePath = $(round-360x360.sourcePath);source-round-360x360
 
 # The timing build (scripts/build-timing.sh) adds timing.jungle, which swaps
 # the (:timing) code in for its (:notiming) no-op stand-in. Every other build

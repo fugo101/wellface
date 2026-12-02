@@ -4,19 +4,47 @@ What the face does today: layout, fields, metrics, themes, Always On, long press
 
 Sources of truth, in this order when they disagree:
 
-1. `docs/decisions.md` (Q1–Q53) for scope and behavior. Q numbers below refer to it.
-2. The code in `source/`, `tests/` and the 416x416 size folders (`source-round-416x416/`, `resources-round-416x416/`, `tests-round-416x416/`). Every value in this spec was checked against it.
+1. `docs/decisions.md` (Q1–Q54) for scope and behavior. Q numbers below refer to it.
+2. The code in `source/`, `tests/` and the 416x416 size folders (`source-round-416x416/`, `resources-round-416x416/`, `tests-round-416x416/`). Every value in this spec was checked against it. Other sizes are generated from those (see "Screen sizes").
 3. The final design, `design/claude-design/FR265 Watch Face.dc.html` (`buildG` and the `spec` array), for pixel measurements. `docs/design-sync.md` lists where the built face deliberately differs from it.
 
 `GLOSSARY.md` defines the vocabulary (well, well rim, field, field kind, drawing style, metric, face config, bezel tick, lead tick, contour texture, accent, theme). Platform facts and their sources are in `docs/research/connect-iq-platform.md`. Build, test and sideload commands are in `docs/build.md`.
 
 ## Scope
 
-- Device: Garmin Forerunner 265 (`fr265`), round 416×416 AMOLED, Connect IQ API 5.2 (`minApiLevel` 5.2.0). Watch face app type. Permissions: `ComplicationSubscriber` and `UserProfile` (heart-rate zones).
-- **The layout is for 416×416 round AMOLED only.** Every coordinate below is on that canvas, center (208, 208). Other resolutions (starting with the FR265S at 360×360) are planned through the multi-device work. Until then, `source-round-416x416/Layout.mc` holds the FR265 geometry (the shared `source/Layout.mc` holds the types and functions that use it). Its relations are written as formulas (a ring radius is the field radius less half its pen, the center field's x is the screen's center), and every literal carries a scaling tag (`@x`, `@y`, `@len`, `@px`, `@angle`, `@count`; decision M14), so a generator can scale it. The convention is at the top of that file; `tools/layoutgen/layoutmc.py` reads and checks it.
+- Devices: Garmin Forerunner 265 (`fr265`, maintained), round 416×416 AMOLED, and Forerunner 265S (`fr265s`, experimental, simulator only), round 360×360 AMOLED; both Connect IQ API 5.2 (`minApiLevel` 5.2.0). Watch face app type. Permissions: `ComplicationSubscriber` and `UserProfile` (heart-rate zones).
+- **Round AMOLED screens, designed once at 416×416.** Every coordinate in this spec is on the 416×416 master canvas, center (208, 208): the Forerunner 265's, and the only size that is designed (Q54). Other round sizes are derived from it by the rules in "Screen sizes" below; MIP and rectangular screens are out of scope. `source-round-416x416/Layout.mc` holds the master geometry (the shared `source/Layout.mc` holds the types and functions that use it).
 - Sideloaded, so there is no settings page in the phone app. All configuration is the built-in face config (see "Face config").
 - Shown: hours:minutes, seconds while awake, weekday and date, watch battery, stress, Body Battery, heart rate with zones, and steps toward the watch's own step goal (Q2). The step goal is always read from the watch, never entered (Q6).
 - Not built: intensity minutes (Q27), sleep score (needs API 6.0.2), HRV status, Training Readiness, weather, notifications, bedtime countdown (Q4), recovery time, Pulse Ox, altitude, sleep-mode dimming (Q15), an on-watch settings menu.
+
+## Screen sizes (Q54)
+
+Adding a screen size is purely additive: nothing the Forerunner 265 build compiles changes when a size is added.
+
+- **Master.** `source-round-416x416/Layout.mc` is hand-written, with its comments. Its relations are formulas (a ring radius is the field radius less half its pen; the center field's x is the screen's center), and every literal constant carries one scaling tag, a line comment such as `// @len`. The convention is at the top of that file; `tools/layoutgen/layoutmc.py` reads and checks it.
+- **Generated sizes.** `tools/layoutgen/generate.py` scales the master into `source-round-<W>x<H>/Layout.mc`, a generated file that is never edited by hand, then applies the size's override file. The result is compile-time constants like the master's: no scaling at run time and no per-frame cost. The fonts and the contour texture are generated for the size from its layout. `scripts/gen-size.sh <W>x<H>` runs all three (`docs/build.md` › Screen sizes).
+- **Scaling rules.** The factor is W/416, computed exactly as a fraction (45/52 for 360×360) and rounded half up. The Forerunner 265 and 265S have the same pixel density (325 and 327 ppi), so a pixel is the same physical size on both, which is why strokes keep their pixels.
+
+  | What | Rule | Tag |
+  |---|---|---|
+  | Positions, radii, box sizes (wells, time band, pills, bezel radii), text-fit limits (the date pill's maximum width, the bottom group), contour spacing | scaled and rounded; a position is scaled as an offset from the center, so mirrored values stay mirrored | `@x`, `@y`, `@len` |
+  | Font pixel sizes | scaled and rounded; the bitmap fonts are regenerated | by role (`tools/fontgen/roles.py`) |
+  | Stroke widths (rings, bezel tick pens, the well, the rim), letter spacing, the Always On offsets (±4 px), long-press paddings | kept in pixels | `@px` |
+  | Angles and counts (60 bezel ticks, 10 battery segments) | unchanged | `@angle`, `@count` |
+  | A formula | copied as written, so it is evaluated from the scaled inputs | none |
+
+- **Overrides.** Where scaling gets a value wrong for one size (text that no longer fits, wells that touch), `tools/layoutgen/overrides/round-<W>x<H>.toml` sets that value (a layout constant or a font's pixel size), one entry per value with its reason; the reasons are copied into the generated file's header. An override equal to what scaling gives fails as stale, and the 416×416 master has no override file. 360×360 has two:
+
+  | Value | Scaled | Override | Why |
+  |---|---|---|---|
+  | `BATTERY_INSET` | 24 | 22 | The battery well, its caps and the time band's rim keep their pixels, so the scaled inset puts the caps 1 px into the band's rim; 22 leaves 1 px clear (2 px on the master) |
+  | `CENTER_RING_PEN` | 12 | 10 | The pen scaled with the field (12 × 360/416 = 10.4), so the center number at its scaled size ("200", 81 px) fits the ring's inner chord as in the design; a 12 px pen leaves 77 px |
+
+- **Folders.** Everything that depends on size sits in size folders (`source-round-<W>x<H>/`, `resources-round-<W>x<H>/`, and for 416×416 also `tests-round-416x416/`); shared folders hold only size-independent code. A device whose size has no folders does not compile. Files are per size, not per device: the devices of one family share them. A device folder (`resources-<id>/`, or `source-<id>/` with its own jungle line) is only for a quirk of one device (`CONTRIBUTING.md` › Device support).
+- **Tests.** Size-independent tests run on every size. The property tests (`tests/LayoutPropertyTest.mc`, `tests/TextFitPropertyTest.mc`) check on every size that everything is on the screen, the wells with their rims do not overlap, text fits its box at the widest values and the contour pieces stay clear of the wells. Golden values and the tests that pin 416×416 coordinates are 416-only; a size has none until an owner confirms it on a watch.
+- **Checks.** The `Lint` job reruns the layout and contour generators and fails if a committed generated file differs (`scripts/check-generated.sh`). Fonts are not checked in CI, since generating them downloads from Google Fonts.
+- **Status.** The Forerunner 265S (`fr265s`, 360×360) is an experimental sample port, checked in the simulator only: zero warnings, all its tests pass, the contact sheet of the 10 themes matches the FR265's apart from scale, the Always On heat map peaks at about 3% luminance, and both full-screen buffers fit its 2 MB graphics pool with room for one more (`docs/research/connect-iq-platform.md`). Its release file is marked experimental until an owner confirms it on a watch (Q47, Q54).
 
 ## Layout
 
@@ -298,7 +326,7 @@ The renderer's tiers, high power only:
   - at least half a pen inside r 194;
   - at least a pen plus 0.75 px outside every well rim, and outside the battery well (the arc band r 174–186 from −36° to +36°, with its r 6 caps).
 
-  Pieces shorter than 3 px are dropped. The result is 93 pieces (404 segments), stored as packed numbers in `resources-round-416x416/contours/contours.json`, with the line and segment counts in `source-round-416x416/ContourCounts.mc`. Run the generator again after any change to the wells, the rims, the disc or the `CONTOUR_*` values.
+  Pieces shorter than 3 px are dropped. The result is 93 pieces (404 segments) at 416×416, stored as packed numbers in `resources-round-416x416/contours/contours.json`, with the line and segment counts in `source-round-416x416/ContourCounts.mc`. At 360×360 lines 1–31 reach the disc, in 86 pieces (387 segments), in that size's folders. Run the generator again after any change to the wells, the rims, the disc or the `CONTOUR_*` values.
 - **Drawing:** plain flat-ended `drawLine` segments, so lines meet at mitred joins and the lines stop a few pixels short of each rim (design-sync). The texture is drawn in one go with the static layer: into the static buffer, and once on the screen with the first frame after a face start or a new face config.
 - **AOD:** never drawn.
 
@@ -313,7 +341,7 @@ The renderer's tiers, high power only:
 
   Each step moves at least 3 px on both axes. No 3 consecutive offsets repeat or lie on one line, and minute 59 wraps to minute 0 on the cycle.
 - **What AOD skips:** no buffers, sensors, seconds, ticks or texture. The AOD frame is recomputed only on a clock change.
-- **Acceptance:** less than 10% of screen luminance, measured with the simulator heat map in low-power mode (Q35).
+- **Acceptance:** less than 10% of screen luminance, measured with the simulator heat map in low-power mode (Q35), on each size's device. On the FR265S the simulator's 24-hour peak is 3.13% in Platinum, 3.06% in Volt and 2.78% in Mint.
 
 ## Long press (Q5, Q45)
 
@@ -332,6 +360,8 @@ The page opened belongs to the metric shown in the field held, not to the positi
 Bitmap fonts are generated by `tools/fontgen/generate.py` (`scripts/gen-fonts.sh`) from Big Shoulders and Manrope (SIL OFL 1.1, license files in `licenses/`). The generator also writes `source-round-<W>x<H>/FontCatalog.mc`, one per size. It reads the icon size and the time font's cells and digit height from that size's `source-round-<W>x<H>/Layout.mc`, so the layout and the fonts agree. That catalog has one entry per font with its resource, glyph set, glyph widths, base, cap height and letter spacing. FaceModel measures text through it and the renderer draws through it. Each font holds only the glyphs it draws (Q32).
 
 Fonts are named by their role, not their pixel size, so the same names hold at every screen size: the resource id (`Rez.Fonts.<id>`, also the catalog entry's `name`, which the golden values record), the `FontId` in the catalog and the file in `resources-round-<W>x<H>/fonts/` (`.fnt` and `.png`).
+
+The pixel sizes in this table are the 416×416 master's. At another size they are scaled and rounded unless the size's override file sets them; at 360×360: Time 74, Date 15, NumberLarge 42, NumberMedium 23, NumberSmall 19, NumberXSmall 16, Goal 13, Icons 21. The date's letter spacing stays 2 px.
 
 | Resource id | `FontId` | File | Font | Used for | Glyphs |
 |---|---|---|---|---|---|

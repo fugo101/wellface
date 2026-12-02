@@ -45,7 +45,7 @@ body:
       options:
         - label: I have read "Device support" in CONTRIBUTING.md.
           required: true
-        - label: I understand I will be listed in CODEOWNERS for this device and must confirm builds on the real watch, and that an unmaintained device can be removed.
+        - label: I understand I will be listed in CODEOWNERS for this device's screen size and must confirm builds on the real watch, and that an unmaintained device can be removed.
           required: true
         - label: This issue contains no developer key, account details or personal data.
           required: true

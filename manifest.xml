@@ -3,6 +3,7 @@
     <iq:application id="181e7339-2428-49b0-a624-945d10beab45" type="watchface" name="@Strings.AppName" entry="WellfaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.2.0">
         <iq:products>
             <iq:product id="fr265"/>
+            <iq:product id="fr265s"/>
         </iq:products>
         <!-- Only what is used. Complications: Body Battery, stress and heart
              rate. UserProfile: the heart-rate zones. -->

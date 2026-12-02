@@ -1,0 +1,6 @@
+# Overrides for round 360x360 screens (the FR265S), read by
+# tools/layoutgen/generate.py. Format: tools/layoutgen/overrides/README.md.
+
+[layout]
+BATTERY_INSET = { value = 22, reason = "The battery well, its caps and the time band's rim keep their pixels, so the scaled inset puts the caps 1 px into the rim; 22 leaves 1 px clear (2 px on the master)." }
+CENTER_RING_PEN = { value = 10, reason = "Scaled with the field (12 x 360/416 = 10.4) so the center number at its scaled size (200 is 81 px wide) fits the ring's inner chord as in the design; a kept 12 px pen leaves 77 px." }
