@@ -137,3 +137,17 @@ _Avoid_: Pixel shift, jitter
 **Long-press target**:
 An area of the face that opens the matching Garmin page when held.
 _Avoid_: Tap zone, hotspot
+
+## Screen sizes
+
+**Master layout**:
+The hand-written 416×416 layout (`source-round-416x416/Layout.mc`), the only size that is designed. Every other screen size is generated from it.
+_Avoid_: Base layout, reference layout
+
+**Scaling tag**:
+The line comment (`@x`, `@y`, `@len`, `@px`, `@angle`, `@count`) on each literal of the master layout that says how the value changes at another screen size.
+_Avoid_: Annotation, unit
+
+**Override**:
+A value for one screen size that replaces what scaling gives, with its reason, in that size's override file (`tools/layoutgen/overrides/round-<W>x<H>.toml`).
+_Avoid_: Patch, adjustment, tweak

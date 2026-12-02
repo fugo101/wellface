@@ -1,5 +1,12 @@
 * @fudio101
 
-# A community device: its porter owns the device's files (see CONTRIBUTING.md,
-# "Device support"). Example, to be uncommented when a port is accepted:
-# /devices/fr265s/ @porter-github-login
+# A community device: its porter owns the files of the device's screen size
+# (see CONTRIBUTING.md, "Device support"). Files are per size, so every porter
+# of a size is listed on its lines. Example, to be uncommented when a port is
+# accepted:
+# /source-round-<W>x<H>/ @porter-github-login
+# /resources-round-<W>x<H>/ @porter-github-login
+# /tools/layoutgen/overrides/round-<W>x<H>.toml @porter-github-login
+# Device folders, if the device has any:
+# /resources-<id>/ @porter-github-login
+# /source-<id>/ @porter-github-login

@@ -85,7 +85,7 @@ What this means for the project (a reading, not legal advice; INFERRED):
 | `excludeAnnotations` removes annotated code per device. It does not select resource folders. | INFERRED | https://forums.garmin.com/developer/connect-iq/f/discussion/247716/using-excludeannotations-in-monkey-jungle-for-onlayout-dc |
 | Neither Crystal Face nor Segment34 has a contributing guide or a documented way for owners of other watches to add their own device. | CONFIRMED | https://api.github.com/repos/warmsound/crystal-face/contents ; https://api.github.com/repos/ludw/Segment34/contents |
 
-Design proposal (not a platform fact): ship only `fr265`; keep every device-specific value (coordinates, fonts, the generated contour table, golden values) in per-device resources or a per-device layout, so a new size is purely additive; a porter adds the manifest entry and those files and proves the port on a real watch; CI compiles every manifest device. The project's rules for ports are in `CONTRIBUTING.md`.
+Implemented (Q54, not a platform fact): the manifest lists `fr265` and the experimental `fr265s`. Size-dependent values (the layout, fonts, the contour table, the 416-only tests) live in per-size folders (`source-round-<W>x<H>/`, `resources-round-<W>x<H>/`), generated from the 416×416 master, so a new size is purely additive; CI compiles every manifest device. A device that nobody has confirmed on a real watch stays experimental. The project's rules for ports are in `CONTRIBUTING.md`.
 
 ---
 
