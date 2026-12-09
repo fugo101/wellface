@@ -4,7 +4,7 @@ What the face does today: layout, fields, metrics, themes, Always On, long press
 
 Sources of truth, in this order when they disagree:
 
-1. `docs/decisions.md` (Q1–Q54) for scope and behavior. Q numbers below refer to it.
+1. `docs/decisions.md` (Q1–Q55) for scope and behavior. Q numbers below refer to it.
 2. The code in `source/`, `tests/` and the 416x416 size folders (`source-round-416x416/`, `resources-round-416x416/`, `tests-round-416x416/`). Every value in this spec was checked against it. Other sizes are generated from those (see "Screen sizes").
 3. The final design, `design/claude-design/FR265 Watch Face.dc.html` (`buildG` and the `spec` array), for pixel measurements. `docs/design-sync.md` lists where the built face deliberately differs from it.
 
@@ -16,7 +16,7 @@ Sources of truth, in this order when they disagree:
 - **Round AMOLED screens, designed once at 416×416.** Every coordinate in this spec is on the 416×416 master canvas, center (208, 208): the Forerunner 265's, and the only size that is designed (Q54). Other round sizes are derived from it by the rules in "Screen sizes" below; MIP and rectangular screens are out of scope. `source-round-416x416/Layout.mc` holds the master geometry (the shared `source/Layout.mc` holds the types and functions that use it).
 - Sideloaded, so there is no settings page in the phone app. All configuration is the built-in face config (see "Face config").
 - Shown: hours:minutes, seconds while awake, weekday and date, watch battery, stress, Body Battery, heart rate with zones, and steps toward the watch's own step goal (Q2). The step goal is always read from the watch, never entered (Q6).
-- Not built: intensity minutes (Q27), sleep score (needs API 6.0.2), HRV status, Training Readiness, weather, notifications, bedtime countdown (Q4), recovery time, Pulse Ox, altitude, sleep-mode dimming (Q15), an on-watch settings menu.
+- Not built: intensity minutes (Q27), sleep score (needs API 6.0.2), HRV status, Training Readiness, weather, notifications, bedtime countdown (Q4), recovery time, Pulse Ox, altitude, a Sleep Mode view (Q55), an on-watch settings menu.
 
 ## Screen sizes (Q54)
 

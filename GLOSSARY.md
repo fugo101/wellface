@@ -130,6 +130,14 @@ _Avoid_: Head dot, knob, marker
 Always On mode: the low-power screen state where only the time and date are drawn, dimmed.
 _Avoid_: Sleep mode, low-power mode, ambient mode
 
+**Asleep**:
+The face's state once it no longer gets an update every second, even while the screen is still lit. Unrelated to Sleep Mode.
+_Avoid_: Sleep mode, sleeping
+
+**Sleep Mode**:
+The watch's own state for the wearer's sleep hours, set by a schedule or started by hand. It belongs to the watch, not to the face.
+_Avoid_: Night mode, bedtime mode, Do Not Disturb
+
 **Burn-in shift**:
 The small per-minute movement of the time and date in AOD so no pixel stays lit too long.
 _Avoid_: Pixel shift, jitter
