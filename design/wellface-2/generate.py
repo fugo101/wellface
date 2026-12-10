@@ -23,7 +23,10 @@ from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
-FONTS = HERE.parents[1] / ".scratch" / "wellface-2" / "fonts"
+# Gitignored; filled by scripts/get-design-fonts.sh (Saira, OFL, pinned in FONTS_COMMIT).
+FONTS = HERE / "fonts"
+if not (FONTS / "SairaExtraCondensed-SemiBold.ttf").is_file():
+    raise SystemExit(f"Missing fonts in {FONTS.relative_to(HERE.parents[1])}: run scripts/get-design-fonts.sh")
 
 # Q54 scales geometry and keeps pixel pens, tracking, and offsets.
 MASTER_SIZE = 416

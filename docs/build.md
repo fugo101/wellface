@@ -38,6 +38,7 @@ The scripts never print the key or its path. If the VS Code extension generated 
 | `scripts/gen-size.sh [<W>x<H>]` | `source-round-<W>x<H>/Layout.mc` (not for 416x416), the fonts and contours below, the size's jungle lines | generate a screen size, or with no argument regenerate every size, with the fonts pinned to `tools/fontgen/FONTS_COMMIT`, see "Screen sizes" |
 | `scripts/gen-fonts.sh [<W>x<H>...]` | `resources-round-<W>x<H>/fonts/`, `source-round-<W>x<H>/FontCatalog.mc`, `licenses/`, `tools/fontgen/FONTS_COMMIT` | regenerate the bitmap fonts, the icon font and the font catalog, for the given sizes or once per size folder, see "Fonts" |
 | `scripts/gen-contours.sh [<W>x<H>...]` | `resources-round-<W>x<H>/contours/`, `source-round-<W>x<H>/ContourCounts.mc` | regenerate the contour texture's pieces and their counts, for the given sizes or once per size folder, see "Contour texture" |
+| `scripts/get-design-fonts.sh` | `design/wellface-2/fonts/` (gitignored) | download the Saira fonts the Wellface 2 design generator (`design/wellface-2/generate.py`, `check.py`) reads, at the google/fonts commit in `design/wellface-2/FONTS_COMMIT`, checked against `design/wellface-2/fonts.sha256`; needs the network |
 | `scripts/check-generated.sh` | — | check that every generated layout and contour file is what its generator writes (the Lint job runs it), see "Screen sizes" |
 
 Every build fails on any compiler warning. Type checking is strict, set in `monkey.jungle`.
