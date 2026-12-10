@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wellface 2 · Waterline</title><style>
+:root { color-scheme: dark; background: #101214; color: #ecedef; font: 16px/1.5 system-ui; }
+body { max-width: 94rem; padding: 1.75rem; margin: auto; }
+h1, h2, h3 { line-height: 1.2; }
+section { margin-block: 2.5rem; }
+.frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+figure { margin: 0; padding: 0.75rem; background: #191c1f; text-align: center; }
+img { display: block; width: 100%; max-width: 500px; height: auto; margin: auto; }
+figcaption { margin-top: 0.65rem; }
+.table { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.36rem 0.65rem; border-bottom: 1px solid #3b3e42; }
+th { background: #202428; }
+.swatch { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.45em; }
+</style></head>
+<body><h1>Wellface 2 · Waterline</h1>
+<section><h2>States</h2><div class="frames">
+<figure><img src="416/mint/normal.svg" alt="Normal · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Normal · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/normal-noseconds.svg" alt="Normal without seconds · 08:42 · BB 56 · stress 27 · HR 62"><figcaption>Normal without seconds · 08:42 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/warn-orange.svg" alt="Orange warning · 08:42 · BB 20 · stress 60 · HR 150"><figcaption>Orange warning · 08:42 · BB 20 · stress 60 · HR 150</figcaption></figure>
+<figure><img src="416/mint/warn-red.svg" alt="Red warning · 08:42 · BB 10 · stress 80 · HR 180"><figcaption>Red warning · 08:42 · BB 10 · stress 80 · HR 180</figcaption></figure>
+<figure><img src="416/mint/bb-0.svg" alt="Body Battery 0 · 08:42:37 · BB 0 · stress 27 · HR 62"><figcaption>Body Battery 0 · 08:42:37 · BB 0 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-6.svg" alt="Body Battery 6 · 08:42:37 · BB 6 · stress 27 · HR 62"><figcaption>Body Battery 6 · 08:42:37 · BB 6 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-10.svg" alt="Body Battery 10 · 08:42:37 · BB 10 · stress 27 · HR 62"><figcaption>Body Battery 10 · 08:42:37 · BB 10 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-15.svg" alt="Body Battery 15 · 08:42:37 · BB 15 · stress 27 · HR 62"><figcaption>Body Battery 15 · 08:42:37 · BB 15 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-20.svg" alt="Body Battery 20 · 08:42:37 · BB 20 · stress 27 · HR 62"><figcaption>Body Battery 20 · 08:42:37 · BB 20 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-30.svg" alt="Body Battery 30 · 08:42:37 · BB 30 · stress 27 · HR 62"><figcaption>Body Battery 30 · 08:42:37 · BB 30 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-42.svg" alt="Body Battery 42 · 08:42:37 · BB 42 · stress 27 · HR 62"><figcaption>Body Battery 42 · 08:42:37 · BB 42 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-48.svg" alt="Body Battery 48 · 08:42:37 · BB 48 · stress 27 · HR 62"><figcaption>Body Battery 48 · 08:42:37 · BB 48 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-56.svg" alt="Body Battery 56 · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Body Battery 56 · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-75.svg" alt="Body Battery 75 · 08:42:37 · BB 75 · stress 27 · HR 62"><figcaption>Body Battery 75 · 08:42:37 · BB 75 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-90.svg" alt="Body Battery 90 · 08:42:37 · BB 90 · stress 27 · HR 62"><figcaption>Body Battery 90 · 08:42:37 · BB 90 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/bb-100.svg" alt="Body Battery 100 · 08:42:37 · BB 100 · stress 27 · HR 62"><figcaption>Body Battery 100 · 08:42:37 · BB 100 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/stress-65.svg" alt="Stress 65 · 08:42:37 · BB 56 · stress 65 · HR 62"><figcaption>Stress 65 · 08:42:37 · BB 56 · stress 65 · HR 62</figcaption></figure>
+<figure><img src="416/mint/stress-90.svg" alt="Stress 90 · 08:42:37 · BB 56 · stress 90 · HR 62"><figcaption>Stress 90 · 08:42:37 · BB 56 · stress 90 · HR 62</figcaption></figure>
+<figure><img src="416/mint/missing.svg" alt="Missing data · 08:42:37 · BB missing · stress missing · HR missing"><figcaption>Missing data · 08:42:37 · BB missing · stress missing · HR missing</figcaption></figure>
+<figure><img src="416/mint/goal-reached.svg" alt="Both goals reached · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Both goals reached · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/widest.svg" alt="Widest values · 23:58:59 · BB 100 · stress 100 · HR 199"><figcaption>Widest values · 23:58:59 · BB 100 · stress 100 · HR 199</figcaption></figure>
+</div></section>
+<section><h2>Themes</h2><div class="frames">
+<figure><img src="416/mint/normal.svg" alt="Mint · Normal · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Mint · Normal · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/mint/warn-orange.svg" alt="Mint · Orange warning · 08:42 · BB 20 · stress 60 · HR 150"><figcaption>Mint · Orange warning · 08:42 · BB 20 · stress 60 · HR 150</figcaption></figure>
+<figure><img src="416/mint/warn-red.svg" alt="Mint · Red warning · 08:42 · BB 10 · stress 80 · HR 180"><figcaption>Mint · Red warning · 08:42 · BB 10 · stress 80 · HR 180</figcaption></figure>
+<figure><img src="416/volt/normal.svg" alt="Volt · Normal · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Volt · Normal · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/volt/warn-orange.svg" alt="Volt · Orange warning · 08:42 · BB 20 · stress 60 · HR 150"><figcaption>Volt · Orange warning · 08:42 · BB 20 · stress 60 · HR 150</figcaption></figure>
+<figure><img src="416/volt/warn-red.svg" alt="Volt · Red warning · 08:42 · BB 10 · stress 80 · HR 180"><figcaption>Volt · Red warning · 08:42 · BB 10 · stress 80 · HR 180</figcaption></figure>
+<figure><img src="416/aqua/normal.svg" alt="Aqua · Normal · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Aqua · Normal · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/aqua/warn-orange.svg" alt="Aqua · Orange warning · 08:42 · BB 20 · stress 60 · HR 150"><figcaption>Aqua · Orange warning · 08:42 · BB 20 · stress 60 · HR 150</figcaption></figure>
+<figure><img src="416/aqua/warn-red.svg" alt="Aqua · Red warning · 08:42 · BB 10 · stress 80 · HR 180"><figcaption>Aqua · Red warning · 08:42 · BB 10 · stress 80 · HR 180</figcaption></figure>
+<figure><img src="416/glacier/normal.svg" alt="Glacier · Normal · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Glacier · Normal · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/glacier/warn-orange.svg" alt="Glacier · Orange warning · 08:42 · BB 20 · stress 60 · HR 150"><figcaption>Glacier · Orange warning · 08:42 · BB 20 · stress 60 · HR 150</figcaption></figure>
+<figure><img src="416/glacier/warn-red.svg" alt="Glacier · Red warning · 08:42 · BB 10 · stress 80 · HR 180"><figcaption>Glacier · Red warning · 08:42 · BB 10 · stress 80 · HR 180</figcaption></figure>
+<figure><img src="416/lavender/normal.svg" alt="Lavender · Normal · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Lavender · Normal · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/lavender/warn-orange.svg" alt="Lavender · Orange warning · 08:42 · BB 20 · stress 60 · HR 150"><figcaption>Lavender · Orange warning · 08:42 · BB 20 · stress 60 · HR 150</figcaption></figure>
+<figure><img src="416/lavender/warn-red.svg" alt="Lavender · Red warning · 08:42 · BB 10 · stress 80 · HR 180"><figcaption>Lavender · Red warning · 08:42 · BB 10 · stress 80 · HR 180</figcaption></figure>
+<figure><img src="416/platinum/normal.svg" alt="Platinum · Normal · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Platinum · Normal · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="416/platinum/warn-orange.svg" alt="Platinum · Orange warning · 08:42 · BB 20 · stress 60 · HR 150"><figcaption>Platinum · Orange warning · 08:42 · BB 20 · stress 60 · HR 150</figcaption></figure>
+<figure><img src="416/platinum/warn-red.svg" alt="Platinum · Red warning · 08:42 · BB 10 · stress 80 · HR 180"><figcaption>Platinum · Red warning · 08:42 · BB 10 · stress 80 · HR 180</figcaption></figure>
+</div></section>
+<section><h2>AOD</h2><div class="frames">
+<figure><img src="416/mint/aod.svg" alt="Mint · AOD at 08:42"><figcaption>Mint · AOD at 08:42</figcaption></figure>
+<figure><img src="416/mint/aod-0808.svg" alt="Mint · AOD at 08:08"><figcaption>Mint · AOD at 08:08</figcaption></figure>
+<figure><img src="416/volt/aod-0808.svg" alt="Volt · AOD at 08:08"><figcaption>Volt · AOD at 08:08</figcaption></figure>
+<figure><img src="416/aqua/aod-0808.svg" alt="Aqua · AOD at 08:08"><figcaption>Aqua · AOD at 08:08</figcaption></figure>
+<figure><img src="416/glacier/aod-0808.svg" alt="Glacier · AOD at 08:08"><figcaption>Glacier · AOD at 08:08</figcaption></figure>
+<figure><img src="416/lavender/aod-0808.svg" alt="Lavender · AOD at 08:08"><figcaption>Lavender · AOD at 08:08</figcaption></figure>
+<figure><img src="416/platinum/aod-0808.svg" alt="Platinum · AOD at 08:08"><figcaption>Platinum · AOD at 08:08</figcaption></figure>
+</div></section>
+<section><h2>360 px</h2><div class="frames">
+<figure><img src="360/mint/normal.svg" alt="Normal · 08:42:37 · BB 56 · stress 27 · HR 62"><figcaption>Normal · 08:42:37 · BB 56 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="360/mint/warn-orange.svg" alt="Orange warning · 08:42 · BB 20 · stress 60 · HR 150"><figcaption>Orange warning · 08:42 · BB 20 · stress 60 · HR 150</figcaption></figure>
+<figure><img src="360/mint/warn-red.svg" alt="Red warning · 08:42 · BB 10 · stress 80 · HR 180"><figcaption>Red warning · 08:42 · BB 10 · stress 80 · HR 180</figcaption></figure>
+<figure><img src="360/mint/widest.svg" alt="Widest values · 23:58:59 · BB 100 · stress 100 · HR 199"><figcaption>Widest values · 23:58:59 · BB 100 · stress 100 · HR 199</figcaption></figure>
+<figure><img src="360/mint/bb-60.svg" alt="Body Battery 60 · 08:42:37 · BB 60 · stress 27 · HR 62"><figcaption>Body Battery 60 · 08:42:37 · BB 60 · stress 27 · HR 62</figcaption></figure>
+<figure><img src="360/mint/aod.svg" alt="AOD at 08:42"><figcaption>AOD at 08:42</figcaption></figure>
+<figure><img src="360/mint/aod-0808.svg" alt="AOD at 08:08"><figcaption>AOD at 08:08</figcaption></figure>
+</div></section>
+<section><h2>Store hero</h2><div class="frames">
+<figure><img src="hero.svg" alt="Mint store hero"><figcaption>Mint store hero</figcaption></figure>
+<figure><img src="hero-themes.svg" alt="Six theme faces"><figcaption>Six theme faces</figcaption></figure>
+</div></section>
+<section><h2>Long-press targets</h2><div class="frames">
+<figure><img src="targets.svg" alt="416 px Mint with all five long-press targets"><figcaption>416 px Mint with all five long-press targets</figcaption></figure>
+<figure><img src="360/targets.svg" alt="360 px Mint with all five long-press targets"><figcaption>360 px Mint with all five long-press targets</figcaption></figure>
+</div></section>
+<section><h2>Design spec</h2>
+<h3>Constants</h3>
+<div class="table"><table><thead><tr><th scope="col">Constant</th><th scope="col">416</th><th scope="col">360</th><th scope="col">Scaling</th><th scope="col">Reason</th></tr></thead><tbody>
+<tr><td>size</td><td>416</td><td>360</td><td>Scale</td><td>The Forerunner 265 is the round master.</td></tr>
+<tr><td>center</td><td>208</td><td>180</td><td>Scale</td><td>Align the well and the time on the face axis.</td></tr>
+<tr><td>disc radius</td><td>208</td><td>180</td><td>Scale</td><td>Use the whole round screen.</td></tr>
+<tr><td>well radius</td><td>184</td><td>159</td><td>Scale</td><td>Leave a ring for the goal ticks.</td></tr>
+<tr><td>lip radius</td><td>186</td><td>161</td><td>Scale</td><td>Place the lip just outside the water.</td></tr>
+<tr><td>lip pen</td><td>3</td><td>3</td><td>Keep</td><td>Define the edge of the well.</td></tr>
+<tr><td>time size</td><td>168</td><td>145</td><td>Scale</td><td>Keep the time dominant.</td></tr>
+<tr><td>time baseline</td><td>264</td><td>228</td><td>Scale</td><td>Set the time above the readouts.</td></tr>
+<tr><td>pool full y</td><td>276</td><td>239</td><td>Scale</td><td>Keep a full pool below the time.</td></tr>
+<tr><td>pool empty y</td><td>388</td><td>336</td><td>Scale</td><td>Keep the lowest pool near the bottom of the well.</td></tr>
+<tr><td>waterline pen</td><td>3</td><td>3</td><td>Keep</td><td>Give the awake waterline a crisp edge.</td></tr>
+<tr><td>waterline gap</td><td>6</td><td>6</td><td>Keep</td><td>Clear the readout and bubbles on either side.</td></tr>
+<tr><td>waterline min piece</td><td>24</td><td>21</td><td>Scale</td><td>Omit short pieces between gaps.</td></tr>
+<tr><td>waterline bubble guard</td><td>3</td><td>3</td><td>Keep</td><td>Open a gap just beyond a bubble tangent.</td></tr>
+<tr><td>level step</td><td>2</td><td>2</td><td>Keep</td><td>Avoid tiny changes between adjacent BB levels.</td></tr>
+<tr><td>bb red end</td><td>14</td><td>14</td><td>Keep</td><td>Start the critical Body Battery warning.</td></tr>
+<tr><td>bb orange end</td><td>24</td><td>24</td><td>Keep</td><td>Start the low Body Battery warning.</td></tr>
+<tr><td>percent max</td><td>100</td><td>100</td><td>Keep</td><td>Use the same range for percentage metrics.</td></tr>
+<tr><td>stress thresholds</td><td>[50, 75]</td><td>[50, 75]</td><td>Keep</td><td>Separate the two stress warnings.</td></tr>
+<tr><td>tick count</td><td>15</td><td>15</td><td>Keep</td><td>Mirror steps and weekly intensity minutes.</td></tr>
+<tr><td>steps angles</td><td>[292, 348]</td><td>[292, 348]</td><td>Keep</td><td>Fill the left arc toward twelve.</td></tr>
+<tr><td>im angles</td><td>[68, 12]</td><td>[68, 12]</td><td>Keep</td><td>Fill the right arc toward twelve.</td></tr>
+<tr><td>unlit tick radii</td><td>[192, 200]</td><td>[166, 173]</td><td>Scale</td><td>Leave space around the unlit ticks.</td></tr>
+<tr><td>lit tick radii</td><td>[190, 202]</td><td>[164, 175]</td><td>Scale</td><td>Use longer ticks as a progress cue.</td></tr>
+<tr><td>tick pen</td><td>4</td><td>4</td><td>Keep</td><td>Keep goal ticks readable even when unlit.</td></tr>
+<tr><td>turn</td><td>360</td><td>360</td><td>Keep</td><td>Measure arcs clockwise from twelve.</td></tr>
+<tr><td>goal baseline</td><td>126</td><td>109</td><td>Scale</td><td>Put numbers at their goal arcs&#x27; feet.</td></tr>
+<tr><td>steps x</td><td>70</td><td>61</td><td>Scale</td><td>Anchor the left-aligned steps number.</td></tr>
+<tr><td>im x</td><td>346</td><td>299</td><td>Scale</td><td>Anchor the right-aligned intensity number.</td></tr>
+<tr><td>goal icon gap</td><td>13</td><td>11</td><td>Scale</td><td>Clear the goal numbers&#x27; advances.</td></tr>
+<tr><td>goal icon y</td><td>117</td><td>101</td><td>Scale</td><td>Align the icons with the goal number ink.</td></tr>
+<tr><td>foot separation</td><td>[8, 5]</td><td>[7, 4]</td><td>Scale</td><td>Stagger the two footprints.</td></tr>
+<tr><td>foot sole diameter</td><td>[7, 11]</td><td>[6, 10]</td><td>Scale</td><td>Make room for a separate heel.</td></tr>
+<tr><td>foot heel radius</td><td>2</td><td>2</td><td>Scale</td><td>Keep the heel secondary to the sole.</td></tr>
+<tr><td>foot heel drop</td><td>8</td><td>7</td><td>Scale</td><td>Separate the heel from the sole.</td></tr>
+<tr><td>chevron offset</td><td>4</td><td>3</td><td>Scale</td><td>Separate the two intensity marks.</td></tr>
+<tr><td>chevron half size</td><td>[6, 3]</td><td>[5, 3]</td><td>Scale</td><td>Keep the intensity icon compact.</td></tr>
+<tr><td>icon pen</td><td>2</td><td>2</td><td>Keep</td><td>Keep small line icons readable.</td></tr>
+<tr><td>date baseline</td><td>86</td><td>74</td><td>Scale</td><td>Separate the date from battery and goals.</td></tr>
+<tr><td>date tracking</td><td>2</td><td>2</td><td>Keep</td><td>Set the date apart from the metrics.</td></tr>
+<tr><td>date gap</td><td>8</td><td>7</td><td>Scale</td><td>Separate the weekday and numeric date.</td></tr>
+<tr><td>date width limit</td><td>200</td><td>173</td><td>Scale</td><td>Keep the date within the well chord.</td></tr>
+<tr><td>text size</td><td>24</td><td>21</td><td>Scale</td><td>Share one bitmap among date and secondary values.</td></tr>
+<tr><td>small size</td><td>19</td><td>16</td><td>Scale</td><td>Share one bitmap between battery and seconds.</td></tr>
+<tr><td>seconds x</td><td>360</td><td>312</td><td>Scale</td><td>Hang seconds beside the minutes.</td></tr>
+<tr><td>seconds baseline</td><td>166</td><td>144</td><td>Scale</td><td>Align seconds with the minutes&#x27; cap line.</td></tr>
+<tr><td>battery y</td><td>44</td><td>38</td><td>Scale</td><td>Keep the battery above the date.</td></tr>
+<tr><td>battery text gap</td><td>4</td><td>3</td><td>Scale</td><td>Clear the battery nub.</td></tr>
+<tr><td>battery baseline</td><td>50</td><td>43</td><td>Scale</td><td>Align battery text with its icon.</td></tr>
+<tr><td>battery size</td><td>[18, 9]</td><td>[16, 8]</td><td>Scale</td><td>Keep the battery icon small.</td></tr>
+<tr><td>battery nub</td><td>[2, 4]</td><td>[2, 3]</td><td>Scale</td><td>Make the battery silhouette recognizable.</td></tr>
+<tr><td>battery corner</td><td>2</td><td>2</td><td>Scale</td><td>Soften the battery outline.</td></tr>
+<tr><td>battery pen</td><td>2</td><td>2</td><td>Keep</td><td>Keep the battery outline secondary.</td></tr>
+<tr><td>battery fill inset</td><td>2</td><td>2</td><td>Scale</td><td>Clear the battery outline with the fill.</td></tr>
+<tr><td>battery min fill</td><td>1</td><td>1</td><td>Keep</td><td>Keep a sliver for a known low reading.</td></tr>
+<tr><td>battery red end</td><td>10</td><td>10</td><td>Keep</td><td>Start the critical battery warning.</td></tr>
+<tr><td>battery orange end</td><td>20</td><td>20</td><td>Keep</td><td>Start the low battery warning.</td></tr>
+<tr><td>battery dash count</td><td>2</td><td>2</td><td>Keep</td><td>Show missing battery without another glyph.</td></tr>
+<tr><td>battery dash size</td><td>[5, 2]</td><td>[4, 2]</td><td>Scale</td><td>Match the missing-data mark to the small number.</td></tr>
+<tr><td>battery dash gap</td><td>1</td><td>1</td><td>Keep</td><td>Separate the missing battery marks.</td></tr>
+<tr><td>battery dash rise</td><td>6</td><td>5</td><td>Scale</td><td>Align the missing battery marks to the text.</td></tr>
+<tr><td>hr center</td><td>[118, 304]</td><td>[102, 263]</td><td>Scale</td><td>Leave the center position for Body Battery.</td></tr>
+<tr><td>stress center</td><td>[298, 304]</td><td>[258, 263]</td><td>Scale</td><td>Mirror the heart-rate bubble.</td></tr>
+<tr><td>bubble radius</td><td>32</td><td>28</td><td>Scale</td><td>Keep ink and rings clear of the water.</td></tr>
+<tr><td>bubble ring radius</td><td>28</td><td>24</td><td>Scale</td><td>Leave a dark moat around the gauge.</td></tr>
+<tr><td>bubble ring pen</td><td>3</td><td>3</td><td>Keep</td><td>Use the same pen for track and progress.</td></tr>
+<tr><td>stress fill radius</td><td>26</td><td>23</td><td>Scale</td><td>Keep a visible moat around the filled warning.</td></tr>
+<tr><td>bubble icon rise</td><td>10</td><td>9</td><td>Scale</td><td>Keep bubble icons above the numbers.</td></tr>
+<tr><td>bubble baseline drop</td><td>17</td><td>15</td><td>Scale</td><td>Leave a gap between icon and number.</td></tr>
+<tr><td>heart half size</td><td>6</td><td>5</td><td>Scale</td><td>Keep the heart smaller than its readout.</td></tr>
+<tr><td>heart lobe</td><td>[0.48, -0.18, 0.52]</td><td>[0.48, -0.18, 0.52]</td><td>Keep</td><td>Join the lobes to the heart tip.</td></tr>
+<tr><td>heart tip</td><td>[[-0.98, -0.05], [0.98, -0.05], [0, 0.95]]</td><td>[[-0.98, -0.05], [0.98, -0.05], [0, 0.95]]</td><td>Keep</td><td>Join the tip under both lobes.</td></tr>
+<tr><td>stress icon width</td><td>20</td><td>17</td><td>Scale</td><td>Fit the stress icon inside its bubble.</td></tr>
+<tr><td>stress icon amplitude</td><td>2</td><td>2</td><td>Scale</td><td>Keep the stress icon legible.</td></tr>
+<tr><td>stress icon half cycles</td><td>3</td><td>3</td><td>Keep</td><td>Draw one and a half cycles in the stress icon.</td></tr>
+<tr><td>stress icon segments</td><td>12</td><td>12</td><td>Keep</td><td>Keep the stress icon rounded.</td></tr>
+<tr><td>bb center x</td><td>208</td><td>180</td><td>Scale</td><td>Keep the bolt and number together at center.</td></tr>
+<tr><td>bb baseline drop</td><td>14</td><td>12</td><td>Scale</td><td>Align the readout with the bolt.</td></tr>
+<tr><td>bb size</td><td>40</td><td>35</td><td>Scale</td><td>Give Body Battery the largest metric readout.</td></tr>
+<tr><td>bb capsule height</td><td>44</td><td>38</td><td>Scale</td><td>Protect the low reading from the waterline.</td></tr>
+<tr><td>bb capsule padding</td><td>10</td><td>9</td><td>Scale</td><td>Give the warning readout breathing room.</td></tr>
+<tr><td>bolt half size</td><td>12</td><td>10</td><td>Scale</td><td>Bring the bolt closer to the readout cap height.</td></tr>
+<tr><td>bolt cell</td><td>12</td><td>10</td><td>Scale</td><td>Reserve space for the bolt before the value.</td></tr>
+<tr><td>bolt gap</td><td>4</td><td>3</td><td>Scale</td><td>Keep the bolt clear of the value.</td></tr>
+<tr><td>bolt center inset</td><td>5</td><td>4</td><td>Scale</td><td>Center the bolt in its visible cell.</td></tr>
+<tr><td>bolt vertices</td><td>[[0.25, -1], [-0.7, 0.12], [-0.02, 0.12], [-0.25, 1], [0.7, -0.15], [0.02, -0.15]]</td><td>[[0.25, -1], [-0.7, 0.12], [-0.02, 0.12], [-0.25, 1], [0.7, -0.15], [0.02, -0.15]]</td><td>Keep</td><td>Make a recognizable six-point bolt.</td></tr>
+<tr><td>aod shift radius</td><td>4</td><td>4</td><td>Keep</td><td>Keep the shift inside the burn-in square.</td></tr>
+<tr><td>aod ink luma</td><td>0.38</td><td>0.38</td><td>Keep</td><td>Keep AOD below six percent over the visible disc.</td></tr>
+<tr><td>aod max multiplier</td><td>0.75</td><td>0.75</td><td>Keep</td><td>Cap dimming for potentially darker accents.</td></tr>
+<tr><td>luma weights</td><td>[0.2126, 0.7152, 0.0722]</td><td>[0.2126, 0.7152, 0.0722]</td><td>Keep</td><td>Use the approved screen-luma formula.</td></tr>
+<tr><td>target padding</td><td>12</td><td>12</td><td>Keep</td><td>Keep touch padding in pixels at both sizes.</td></tr>
+<tr><td>bb target</td><td>[208, 344]</td><td>[180, 298]</td><td>Scale</td><td>Keep the Body Battery touch area inside the well.</td></tr>
+<tr><td>steps target</td><td>[112, 118]</td><td>[97, 102]</td><td>Scale</td><td>Cover the steps number inside the well.</td></tr>
+<tr><td>im target</td><td>[304, 118]</td><td>[263, 102]</td><td>Scale</td><td>Cover intensity minutes inside the well.</td></tr>
+<tr><td>target pen</td><td>2</td><td>2</td><td>Keep</td><td>Show the touch boundary over the black outline.</td></tr>
+<tr><td>target backing pen</td><td>4</td><td>4</td><td>Keep</td><td>Keep the boundary readable over the water.</td></tr>
+<tr><td>target badge radius</td><td>9</td><td>8</td><td>Scale</td><td>Keep the target numbers compact.</td></tr>
+<tr><td>target badge size</td><td>14</td><td>12</td><td>Scale</td><td>Make the target numbers readable.</td></tr>
+<tr><td>target badge angles</td><td>[0, 0, 225, 135, 180]</td><td>[0, 0, 225, 135, 180]</td><td>Keep</td><td>Place badges clear of the readouts.</td></tr>
+<tr><td>target legend height</td><td>84</td><td>73</td><td>Scale</td><td>Leave room for the legend below the face.</td></tr>
+<tr><td>target legend baselines</td><td>[29, 56]</td><td>[25, 48]</td><td>Scale</td><td>Separate the legend&#x27;s two rows.</td></tr>
+<tr><td>target legend size</td><td>17</td><td>15</td><td>Scale</td><td>Keep target names readable.</td></tr>
+<tr><td>hero size</td><td>500</td><td>500</td><td>Keep</td><td>Fit the store hero canvas.</td></tr>
+<tr><td>hero face size</td><td>440</td><td>440</td><td>Keep</td><td>Make the Mint face legible at thumbnail size.</td></tr>
+<tr><td>hero grid columns</td><td>3</td><td>3</td><td>Keep</td><td>Show the six themes in two rows.</td></tr>
+<tr><td>hero grid rows</td><td>2</td><td>2</td><td>Keep</td><td>Keep all six theme faces large enough to compare.</td></tr>
+<tr><td>hero grid gap</td><td>10</td><td>10</td><td>Keep</td><td>Separate the theme faces.</td></tr>
+</tbody></table></div>
+<h3>Themes and derived colors</h3>
+<div class="table"><table><thead><tr><th scope="col">Theme</th><th scope="col">Role</th><th scope="col">Multiplier</th><th scope="col">Color</th><th scope="col">Accent contrast</th><th scope="col">White contrast</th></tr></thead><tbody>
+<tr><td>Mint</td><td>accent</td><td>1.000000</td><td><span class="swatch" style="background:#8EE3B8"></span>#8EE3B8</td><td></td><td></td></tr>
+<tr><td>Mint</td><td>background</td><td>0.200000</td><td><span class="swatch" style="background:#1C2D25"></span>#1C2D25</td><td></td><td></td></tr>
+<tr><td>Mint</td><td>well</td><td>0.070000</td><td><span class="swatch" style="background:#0A100D"></span>#0A100D</td><td></td><td></td></tr>
+<tr><td>Mint</td><td>pool</td><td>0.360000</td><td><span class="swatch" style="background:#335242"></span>#335242</td><td>5.70:1</td><td>8.65:1</td></tr>
+<tr><td>Mint</td><td>lip</td><td>0.450000</td><td><span class="swatch" style="background:#406653"></span>#406653</td><td></td><td></td></tr>
+<tr><td>Mint</td><td>track</td><td>0.550000</td><td><span class="swatch" style="background:#4E7D65"></span>#4E7D65</td><td></td><td></td></tr>
+<tr><td>Mint</td><td>seconds</td><td>0.750000</td><td><span class="swatch" style="background:#6BAA8A"></span>#6BAA8A</td><td></td><td></td></tr>
+<tr><td>Mint</td><td>aod</td><td>0.470790</td><td><span class="swatch" style="background:#436B57"></span>#436B57</td><td></td><td></td></tr>
+<tr><td>Volt</td><td>accent</td><td>1.000000</td><td><span class="swatch" style="background:#D4F26A"></span>#D4F26A</td><td></td><td></td></tr>
+<tr><td>Volt</td><td>background</td><td>0.200000</td><td><span class="swatch" style="background:#2A3015"></span>#2A3015</td><td></td><td></td></tr>
+<tr><td>Volt</td><td>well</td><td>0.070000</td><td><span class="swatch" style="background:#0F1107"></span>#0F1107</td><td></td><td></td></tr>
+<tr><td>Volt</td><td>pool</td><td>0.300000</td><td><span class="swatch" style="background:#404920"></span>#404920</td><td>7.62:1</td><td>9.58:1</td></tr>
+<tr><td>Volt</td><td>lip</td><td>0.450000</td><td><span class="swatch" style="background:#5F6D30"></span>#5F6D30</td><td></td><td></td></tr>
+<tr><td>Volt</td><td>track</td><td>0.550000</td><td><span class="swatch" style="background:#75853A"></span>#75853A</td><td></td><td></td></tr>
+<tr><td>Volt</td><td>seconds</td><td>0.750000</td><td><span class="swatch" style="background:#9FB650"></span>#9FB650</td><td></td><td></td></tr>
+<tr><td>Volt</td><td>aod</td><td>0.429136</td><td><span class="swatch" style="background:#5B682D"></span>#5B682D</td><td></td><td></td></tr>
+<tr><td>Aqua</td><td>accent</td><td>1.000000</td><td><span class="swatch" style="background:#66E0F0"></span>#66E0F0</td><td></td><td></td></tr>
+<tr><td>Aqua</td><td>background</td><td>0.200000</td><td><span class="swatch" style="background:#142D30"></span>#142D30</td><td></td><td></td></tr>
+<tr><td>Aqua</td><td>well</td><td>0.070000</td><td><span class="swatch" style="background:#071011"></span>#071011</td><td></td><td></td></tr>
+<tr><td>Aqua</td><td>pool</td><td>0.360000</td><td><span class="swatch" style="background:#255156"></span>#255156</td><td>5.64:1</td><td>8.79:1</td></tr>
+<tr><td>Aqua</td><td>lip</td><td>0.450000</td><td><span class="swatch" style="background:#2E656C"></span>#2E656C</td><td></td><td></td></tr>
+<tr><td>Aqua</td><td>track</td><td>0.550000</td><td><span class="swatch" style="background:#387B84"></span>#387B84</td><td></td><td></td></tr>
+<tr><td>Aqua</td><td>seconds</td><td>0.750000</td><td><span class="swatch" style="background:#4DA8B4"></span>#4DA8B4</td><td></td><td></td></tr>
+<tr><td>Aqua</td><td>aod</td><td>0.486402</td><td><span class="swatch" style="background:#326D75"></span>#326D75</td><td></td><td></td></tr>
+<tr><td>Glacier</td><td>accent</td><td>1.000000</td><td><span class="swatch" style="background:#8CCFFF"></span>#8CCFFF</td><td></td><td></td></tr>
+<tr><td>Glacier</td><td>background</td><td>0.200000</td><td><span class="swatch" style="background:#1C2933"></span>#1C2933</td><td></td><td></td></tr>
+<tr><td>Glacier</td><td>well</td><td>0.070000</td><td><span class="swatch" style="background:#0A0E12"></span>#0A0E12</td><td></td><td></td></tr>
+<tr><td>Glacier</td><td>pool</td><td>0.360000</td><td><span class="swatch" style="background:#324B5C"></span>#324B5C</td><td>5.44:1</td><td>9.14:1</td></tr>
+<tr><td>Glacier</td><td>lip</td><td>0.450000</td><td><span class="swatch" style="background:#3F5D73"></span>#3F5D73</td><td></td><td></td></tr>
+<tr><td>Glacier</td><td>track</td><td>0.550000</td><td><span class="swatch" style="background:#4D728C"></span>#4D728C</td><td></td><td></td></tr>
+<tr><td>Glacier</td><td>seconds</td><td>0.750000</td><td><span class="swatch" style="background:#699BBF"></span>#699BBF</td><td></td><td></td></tr>
+<tr><td>Glacier</td><td>aod</td><td>0.493830</td><td><span class="swatch" style="background:#45667E"></span>#45667E</td><td></td><td></td></tr>
+<tr><td>Lavender</td><td>accent</td><td>1.000000</td><td><span class="swatch" style="background:#B9A8FF"></span>#B9A8FF</td><td></td><td></td></tr>
+<tr><td>Lavender</td><td>background</td><td>0.200000</td><td><span class="swatch" style="background:#252233"></span>#252233</td><td></td><td></td></tr>
+<tr><td>Lavender</td><td>well</td><td>0.008000</td><td><span class="swatch" style="background:#010102"></span>#010102</td><td></td><td></td></tr>
+<tr><td>Lavender</td><td>pool</td><td>0.360000</td><td><span class="swatch" style="background:#433C5C"></span>#433C5C</td><td>4.96:1</td><td>10.30:1</td></tr>
+<tr><td>Lavender</td><td>lip</td><td>0.450000</td><td><span class="swatch" style="background:#534C73"></span>#534C73</td><td></td><td></td></tr>
+<tr><td>Lavender</td><td>track</td><td>0.550000</td><td><span class="swatch" style="background:#665C8C"></span>#665C8C</td><td></td><td></td></tr>
+<tr><td>Lavender</td><td>seconds</td><td>0.750000</td><td><span class="swatch" style="background:#8B7EBF"></span>#8B7EBF</td><td></td><td></td></tr>
+<tr><td>Lavender</td><td>aod</td><td>0.544701</td><td><span class="swatch" style="background:#655C8B"></span>#655C8B</td><td></td><td></td></tr>
+<tr><td>Platinum</td><td>accent</td><td>1.000000</td><td><span class="swatch" style="background:#D5DBE0"></span>#D5DBE0</td><td></td><td></td></tr>
+<tr><td>Platinum</td><td>background</td><td>0.200000</td><td><span class="swatch" style="background:#2B2C2D"></span>#2B2C2D</td><td></td><td></td></tr>
+<tr><td>Platinum</td><td>well</td><td>0.070000</td><td><span class="swatch" style="background:#0F0F10"></span>#0F0F10</td><td></td><td></td></tr>
+<tr><td>Platinum</td><td>pool</td><td>0.360000</td><td><span class="swatch" style="background:#4D4F51"></span>#4D4F51</td><td>5.89:1</td><td>8.23:1</td></tr>
+<tr><td>Platinum</td><td>lip</td><td>0.450000</td><td><span class="swatch" style="background:#606365"></span>#606365</td><td></td><td></td></tr>
+<tr><td>Platinum</td><td>track</td><td>0.550000</td><td><span class="swatch" style="background:#75787B"></span>#75787B</td><td></td><td></td></tr>
+<tr><td>Platinum</td><td>seconds</td><td>0.750000</td><td><span class="swatch" style="background:#A0A4A8"></span>#A0A4A8</td><td></td><td></td></tr>
+<tr><td>Platinum</td><td>aod</td><td>0.444321</td><td><span class="swatch" style="background:#5F6164"></span>#5F6164</td><td></td><td></td></tr>
+</tbody></table></div>
+<h3>Fixed colors</h3>
+<div class="table"><table><thead><tr><th scope="col">Role</th><th scope="col">Color</th></tr></thead><tbody>
+<tr><td>black</td><td><span class="swatch" style="background:#000000"></span>#000000</td></tr>
+<tr><td>ink</td><td><span class="swatch" style="background:#000000"></span>#000000</td></tr>
+<tr><td>white</td><td><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</td></tr>
+<tr><td>gray</td><td><span class="swatch" style="background:#8C8C8C"></span>#8C8C8C</td></tr>
+<tr><td>orange</td><td><span class="swatch" style="background:#FF8A3D"></span>#FF8A3D</td></tr>
+<tr><td>red</td><td><span class="swatch" style="background:#FF4D4D"></span>#FF4D4D</td></tr>
+<tr><td>targets</td><td><span class="swatch" style="background:#FFE4A3"></span>#FFE4A3</td></tr>
+<tr><td>HR zone 1</td><td><span class="swatch" style="background:#B4B4B4"></span>#B4B4B4</td></tr>
+<tr><td>HR zone 2</td><td><span class="swatch" style="background:#4DA6FF"></span>#4DA6FF</td></tr>
+<tr><td>HR zone 3</td><td><span class="swatch" style="background:#4CD964"></span>#4CD964</td></tr>
+<tr><td>HR zone 4</td><td><span class="swatch" style="background:#FF8A3D"></span>#FF8A3D</td></tr>
+<tr><td>HR zone 5</td><td><span class="swatch" style="background:#FF4D4D"></span>#FF4D4D</td></tr>
+</tbody></table></div>
+<h3>Time geometry</h3>
+<div class="table"><table><thead><tr><th scope="col">Size</th><th scope="col">Ink box (left, top, right, bottom)</th><th scope="col">Digit cell</th><th scope="col">Colon cell</th></tr></thead><tbody>
+<tr><td>416</td><td>[59.348, 147.072, 356.82, 265.344]</td><td>68</td><td>34</td></tr>
+<tr><td>360</td><td>[52.9075, 127.08, 307.2375, 229.16]</td><td>58</td><td>29</td></tr>
+</tbody></table></div>
+<details><summary>Body Battery pool and waterline</summary>
+<p>y = 2 * half_up((388 - BB * 1.12) / 2) at 416 px before snapping. Scale the empty and full endpoints before interpolation at 360 px.</p>
+<p>Line ends at a bubble break stay at least 6 px from the circle. The line band stays at least 3 px from E and B. A break around the capsule leaves 6 px on each side. Draw only the pool at BB ≤ 14.</p>
+<div class="table"><table><thead><tr><th scope="col">Size</th><th scope="col">Readout centre</th><th scope="col">Capsule (left, top, right, bottom)</th><th scope="col">Minimum line piece</th></tr></thead><tbody>
+<tr><td>416</td><td>[208, 358.0]</td><td>[166, 336, 250, 380]</td><td>24</td></tr>
+<tr><td>360</td><td>[180, 310.0]</td><td>[143, 291, 217, 329]</td><td>21</td></tr>
+</tbody></table></div>
+<div class="table"><table><thead><tr><th scope="col">Size</th><th scope="col">Edge</th><th scope="col">Edge y</th><th scope="col">BB range</th><th scope="col">Snapped y</th></tr></thead><tbody>
+<tr><td>416</td><td>E</td><td>336</td><td>[42, 46]</td><td>342</td></tr>
+<tr><td>416</td><td>E</td><td>336</td><td>[47, 50]</td><td>330</td></tr>
+<tr><td>416</td><td>B</td><td>380</td><td>[3, 7]</td><td>386</td></tr>
+<tr><td>416</td><td>B</td><td>380</td><td>[8, 11]</td><td>374</td></tr>
+<tr><td>360</td><td>E</td><td>291</td><td>[43, 46]</td><td>296</td></tr>
+<tr><td>360</td><td>E</td><td>291</td><td>[47, 50]</td><td>286</td></tr>
+<tr><td>360</td><td>B</td><td>329</td><td>[4, 7]</td><td>334</td></tr>
+<tr><td>360</td><td>B</td><td>329</td><td>[8, 11]</td><td>324</td></tr>
+</tbody></table></div>
+<div class="table"><table><thead><tr><th scope="col">BB</th><th scope="col">416</th><th scope="col">360</th></tr></thead><tbody>
+<tr><td>0</td><td>388</td><td>336</td></tr>
+<tr><td>1</td><td>386</td><td>336</td></tr>
+<tr><td>2</td><td>386</td><td>334</td></tr>
+<tr><td>3</td><td>386</td><td>334</td></tr>
+<tr><td>4</td><td>386</td><td>334</td></tr>
+<tr><td>5</td><td>386</td><td>334</td></tr>
+<tr><td>6</td><td>386</td><td>334</td></tr>
+<tr><td>7</td><td>386</td><td>334</td></tr>
+<tr><td>8</td><td>374</td><td>324</td></tr>
+<tr><td>9</td><td>374</td><td>324</td></tr>
+<tr><td>10</td><td>374</td><td>324</td></tr>
+<tr><td>11</td><td>374</td><td>324</td></tr>
+<tr><td>12</td><td>374</td><td>324</td></tr>
+<tr><td>13</td><td>374</td><td>324</td></tr>
+<tr><td>14</td><td>372</td><td>322</td></tr>
+<tr><td>15</td><td>372</td><td>322</td></tr>
+<tr><td>16</td><td>370</td><td>320</td></tr>
+<tr><td>17</td><td>368</td><td>320</td></tr>
+<tr><td>18</td><td>368</td><td>318</td></tr>
+<tr><td>19</td><td>366</td><td>318</td></tr>
+<tr><td>20</td><td>366</td><td>316</td></tr>
+<tr><td>21</td><td>364</td><td>316</td></tr>
+<tr><td>22</td><td>364</td><td>314</td></tr>
+<tr><td>23</td><td>362</td><td>314</td></tr>
+<tr><td>24</td><td>362</td><td>312</td></tr>
+<tr><td>25</td><td>360</td><td>312</td></tr>
+<tr><td>26</td><td>358</td><td>310</td></tr>
+<tr><td>27</td><td>358</td><td>310</td></tr>
+<tr><td>28</td><td>356</td><td>308</td></tr>
+<tr><td>29</td><td>356</td><td>308</td></tr>
+<tr><td>30</td><td>354</td><td>306</td></tr>
+<tr><td>31</td><td>354</td><td>306</td></tr>
+<tr><td>32</td><td>352</td><td>304</td></tr>
+<tr><td>33</td><td>352</td><td>304</td></tr>
+<tr><td>34</td><td>350</td><td>304</td></tr>
+<tr><td>35</td><td>348</td><td>302</td></tr>
+<tr><td>36</td><td>348</td><td>302</td></tr>
+<tr><td>37</td><td>346</td><td>300</td></tr>
+<tr><td>38</td><td>346</td><td>300</td></tr>
+<tr><td>39</td><td>344</td><td>298</td></tr>
+<tr><td>40</td><td>344</td><td>298</td></tr>
+<tr><td>41</td><td>342</td><td>296</td></tr>
+<tr><td>42</td><td>342</td><td>296</td></tr>
+<tr><td>43</td><td>342</td><td>296</td></tr>
+<tr><td>44</td><td>342</td><td>296</td></tr>
+<tr><td>45</td><td>342</td><td>296</td></tr>
+<tr><td>46</td><td>342</td><td>296</td></tr>
+<tr><td>47</td><td>330</td><td>286</td></tr>
+<tr><td>48</td><td>330</td><td>286</td></tr>
+<tr><td>49</td><td>330</td><td>286</td></tr>
+<tr><td>50</td><td>330</td><td>286</td></tr>
+<tr><td>51</td><td>330</td><td>286</td></tr>
+<tr><td>52</td><td>330</td><td>286</td></tr>
+<tr><td>53</td><td>328</td><td>284</td></tr>
+<tr><td>54</td><td>328</td><td>284</td></tr>
+<tr><td>55</td><td>326</td><td>282</td></tr>
+<tr><td>56</td><td>326</td><td>282</td></tr>
+<tr><td>57</td><td>324</td><td>280</td></tr>
+<tr><td>58</td><td>324</td><td>280</td></tr>
+<tr><td>59</td><td>322</td><td>278</td></tr>
+<tr><td>60</td><td>320</td><td>278</td></tr>
+<tr><td>61</td><td>320</td><td>276</td></tr>
+<tr><td>62</td><td>318</td><td>276</td></tr>
+<tr><td>63</td><td>318</td><td>274</td></tr>
+<tr><td>64</td><td>316</td><td>274</td></tr>
+<tr><td>65</td><td>316</td><td>272</td></tr>
+<tr><td>66</td><td>314</td><td>272</td></tr>
+<tr><td>67</td><td>312</td><td>272</td></tr>
+<tr><td>68</td><td>312</td><td>270</td></tr>
+<tr><td>69</td><td>310</td><td>270</td></tr>
+<tr><td>70</td><td>310</td><td>268</td></tr>
+<tr><td>71</td><td>308</td><td>268</td></tr>
+<tr><td>72</td><td>308</td><td>266</td></tr>
+<tr><td>73</td><td>306</td><td>266</td></tr>
+<tr><td>74</td><td>306</td><td>264</td></tr>
+<tr><td>75</td><td>304</td><td>264</td></tr>
+<tr><td>76</td><td>302</td><td>262</td></tr>
+<tr><td>77</td><td>302</td><td>262</td></tr>
+<tr><td>78</td><td>300</td><td>260</td></tr>
+<tr><td>79</td><td>300</td><td>260</td></tr>
+<tr><td>80</td><td>298</td><td>258</td></tr>
+<tr><td>81</td><td>298</td><td>258</td></tr>
+<tr><td>82</td><td>296</td><td>256</td></tr>
+<tr><td>83</td><td>296</td><td>256</td></tr>
+<tr><td>84</td><td>294</td><td>254</td></tr>
+<tr><td>85</td><td>292</td><td>254</td></tr>
+<tr><td>86</td><td>292</td><td>252</td></tr>
+<tr><td>87</td><td>290</td><td>252</td></tr>
+<tr><td>88</td><td>290</td><td>250</td></tr>
+<tr><td>89</td><td>288</td><td>250</td></tr>
+<tr><td>90</td><td>288</td><td>248</td></tr>
+<tr><td>91</td><td>286</td><td>248</td></tr>
+<tr><td>92</td><td>284</td><td>246</td></tr>
+<tr><td>93</td><td>284</td><td>246</td></tr>
+<tr><td>94</td><td>282</td><td>244</td></tr>
+<tr><td>95</td><td>282</td><td>244</td></tr>
+<tr><td>96</td><td>280</td><td>242</td></tr>
+<tr><td>97</td><td>280</td><td>242</td></tr>
+<tr><td>98</td><td>278</td><td>240</td></tr>
+<tr><td>99</td><td>278</td><td>240</td></tr>
+<tr><td>100</td><td>276</td><td>240</td></tr>
+</tbody></table></div>
+</details>
+<h3>Bitmap fonts</h3>
+<div class="table"><table><thead><tr><th scope="col">Bitmap</th><th scope="col">Family</th><th scope="col">Weight</th><th scope="col">416</th><th scope="col">360</th><th scope="col">Glyphs</th></tr></thead><tbody>
+<tr><td>Time</td><td>Saira Extra Condensed</td><td>600</td><td>168</td><td>145</td><td>0 1 2 3 4 5 6 7 8 9 :</td></tr>
+<tr><td>Body Battery</td><td>Saira Semi Condensed</td><td>600</td><td>40</td><td>35</td><td>0 1 2 3 4 5 6 7 8 9 -</td></tr>
+<tr><td>Text</td><td>Saira Semi Condensed</td><td>600</td><td>24</td><td>21</td><td>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z 0 1 2 3 4 5 6 7 8 9 . / -</td></tr>
+<tr><td>Small</td><td>Saira Semi Condensed</td><td>600</td><td>19</td><td>16</td><td>0 1 2 3 4 5 6 7 8 9 %</td></tr>
+</tbody></table></div>
+<h3>Long-press targets</h3>
+<div class="table"><table><thead><tr><th scope="col">Size</th><th scope="col">Target</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">Radius</th><th scope="col">Diameter</th></tr></thead><tbody>
+<tr><td>416</td><td>Steps</td><td>112</td><td>118</td><td>44</td><td>88</td></tr>
+<tr><td>416</td><td>Intensity minutes</td><td>304</td><td>118</td><td>44</td><td>88</td></tr>
+<tr><td>416</td><td>Heart rate</td><td>118</td><td>304</td><td>44</td><td>88</td></tr>
+<tr><td>416</td><td>Stress</td><td>298</td><td>304</td><td>44</td><td>88</td></tr>
+<tr><td>416</td><td>Body Battery</td><td>208</td><td>344</td><td>44</td><td>88</td></tr>
+<tr><td>360</td><td>Steps</td><td>97</td><td>102</td><td>40</td><td>80</td></tr>
+<tr><td>360</td><td>Intensity minutes</td><td>263</td><td>102</td><td>40</td><td>80</td></tr>
+<tr><td>360</td><td>Heart rate</td><td>102</td><td>263</td><td>40</td><td>80</td></tr>
+<tr><td>360</td><td>Stress</td><td>258</td><td>263</td><td>40</td><td>80</td></tr>
+<tr><td>360</td><td>Body Battery</td><td>180</td><td>298</td><td>40</td><td>80</td></tr>
+</tbody></table></div>
+<details><summary>AOD offsets</summary>
+<div class="table"><table><thead><tr><th scope="col">Minute</th><th scope="col">X</th><th scope="col">Y</th></tr></thead><tbody>
+<tr><td>0</td><td>-4</td><td>0</td></tr>
+<tr><td>1</td><td>-4</td><td>1</td></tr>
+<tr><td>2</td><td>-3</td><td>1</td></tr>
+<tr><td>3</td><td>-3</td><td>2</td></tr>
+<tr><td>4</td><td>-2</td><td>2</td></tr>
+<tr><td>5</td><td>-2</td><td>3</td></tr>
+<tr><td>6</td><td>-1</td><td>3</td></tr>
+<tr><td>7</td><td>-1</td><td>4</td></tr>
+<tr><td>8</td><td>0</td><td>4</td></tr>
+<tr><td>9</td><td>0</td><td>3</td></tr>
+<tr><td>10</td><td>1</td><td>3</td></tr>
+<tr><td>11</td><td>1</td><td>2</td></tr>
+<tr><td>12</td><td>2</td><td>2</td></tr>
+<tr><td>13</td><td>2</td><td>1</td></tr>
+<tr><td>14</td><td>3</td><td>1</td></tr>
+<tr><td>15</td><td>3</td><td>0</td></tr>
+<tr><td>16</td><td>4</td><td>0</td></tr>
+<tr><td>17</td><td>4</td><td>-1</td></tr>
+<tr><td>18</td><td>3</td><td>-1</td></tr>
+<tr><td>19</td><td>3</td><td>-2</td></tr>
+<tr><td>20</td><td>2</td><td>-2</td></tr>
+<tr><td>21</td><td>2</td><td>-3</td></tr>
+<tr><td>22</td><td>1</td><td>-3</td></tr>
+<tr><td>23</td><td>1</td><td>-4</td></tr>
+<tr><td>24</td><td>0</td><td>-4</td></tr>
+<tr><td>25</td><td>0</td><td>-3</td></tr>
+<tr><td>26</td><td>-1</td><td>-3</td></tr>
+<tr><td>27</td><td>-1</td><td>-2</td></tr>
+<tr><td>28</td><td>-2</td><td>-2</td></tr>
+<tr><td>29</td><td>-2</td><td>-1</td></tr>
+<tr><td>30</td><td>-3</td><td>-1</td></tr>
+<tr><td>31</td><td>-3</td><td>0</td></tr>
+</tbody></table></div>
+</details>
+</section></body></html>

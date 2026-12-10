@@ -1,0 +1,3006 @@
+{
+  "constants": {
+    "size": {
+      "416": 416,
+      "360": 360,
+      "scales": true,
+      "comment": "The Forerunner 265 is the round master."
+    },
+    "center": {
+      "416": 208,
+      "360": 180,
+      "scales": true,
+      "comment": "Align the well and the time on the face axis."
+    },
+    "disc_radius": {
+      "416": 208,
+      "360": 180,
+      "scales": true,
+      "comment": "Use the whole round screen."
+    },
+    "well_radius": {
+      "416": 184,
+      "360": 159,
+      "scales": true,
+      "comment": "Leave a ring for the goal ticks."
+    },
+    "lip_radius": {
+      "416": 186,
+      "360": 161,
+      "scales": true,
+      "comment": "Place the lip just outside the water."
+    },
+    "lip_pen": {
+      "416": 3,
+      "360": 3,
+      "scales": false,
+      "comment": "Define the edge of the well."
+    },
+    "time_size": {
+      "416": 168,
+      "360": 145,
+      "scales": true,
+      "comment": "Keep the time dominant."
+    },
+    "time_baseline": {
+      "416": 264,
+      "360": 228,
+      "scales": true,
+      "comment": "Set the time above the readouts."
+    },
+    "pool_full_y": {
+      "416": 276,
+      "360": 239,
+      "scales": true,
+      "comment": "Keep a full pool below the time."
+    },
+    "pool_empty_y": {
+      "416": 388,
+      "360": 336,
+      "scales": true,
+      "comment": "Keep the lowest pool near the bottom of the well."
+    },
+    "waterline_pen": {
+      "416": 3,
+      "360": 3,
+      "scales": false,
+      "comment": "Give the awake waterline a crisp edge."
+    },
+    "waterline_gap": {
+      "416": 6,
+      "360": 6,
+      "scales": false,
+      "comment": "Clear the readout and bubbles on either side."
+    },
+    "waterline_min_piece": {
+      "416": 24,
+      "360": 21,
+      "scales": true,
+      "comment": "Omit short pieces between gaps."
+    },
+    "waterline_bubble_guard": {
+      "416": 3,
+      "360": 3,
+      "scales": false,
+      "comment": "Open a gap just beyond a bubble tangent."
+    },
+    "level_step": {
+      "416": 2,
+      "360": 2,
+      "scales": false,
+      "comment": "Avoid tiny changes between adjacent BB levels."
+    },
+    "bb_red_end": {
+      "416": 14,
+      "360": 14,
+      "scales": false,
+      "comment": "Start the critical Body Battery warning."
+    },
+    "bb_orange_end": {
+      "416": 24,
+      "360": 24,
+      "scales": false,
+      "comment": "Start the low Body Battery warning."
+    },
+    "percent_max": {
+      "416": 100,
+      "360": 100,
+      "scales": false,
+      "comment": "Use the same range for percentage metrics."
+    },
+    "stress_thresholds": {
+      "416": [
+        50,
+        75
+      ],
+      "360": [
+        50,
+        75
+      ],
+      "scales": false,
+      "comment": "Separate the two stress warnings."
+    },
+    "tick_count": {
+      "416": 15,
+      "360": 15,
+      "scales": false,
+      "comment": "Mirror steps and weekly intensity minutes."
+    },
+    "steps_angles": {
+      "416": [
+        292,
+        348
+      ],
+      "360": [
+        292,
+        348
+      ],
+      "scales": false,
+      "comment": "Fill the left arc toward twelve."
+    },
+    "im_angles": {
+      "416": [
+        68,
+        12
+      ],
+      "360": [
+        68,
+        12
+      ],
+      "scales": false,
+      "comment": "Fill the right arc toward twelve."
+    },
+    "unlit_tick_radii": {
+      "416": [
+        192,
+        200
+      ],
+      "360": [
+        166,
+        173
+      ],
+      "scales": true,
+      "comment": "Leave space around the unlit ticks."
+    },
+    "lit_tick_radii": {
+      "416": [
+        190,
+        202
+      ],
+      "360": [
+        164,
+        175
+      ],
+      "scales": true,
+      "comment": "Use longer ticks as a progress cue."
+    },
+    "tick_pen": {
+      "416": 4,
+      "360": 4,
+      "scales": false,
+      "comment": "Keep goal ticks readable even when unlit."
+    },
+    "turn": {
+      "416": 360,
+      "360": 360,
+      "scales": false,
+      "comment": "Measure arcs clockwise from twelve."
+    },
+    "goal_baseline": {
+      "416": 126,
+      "360": 109,
+      "scales": true,
+      "comment": "Put numbers at their goal arcs' feet."
+    },
+    "steps_x": {
+      "416": 70,
+      "360": 61,
+      "scales": true,
+      "comment": "Anchor the left-aligned steps number."
+    },
+    "im_x": {
+      "416": 346,
+      "360": 299,
+      "scales": true,
+      "comment": "Anchor the right-aligned intensity number."
+    },
+    "goal_icon_gap": {
+      "416": 13,
+      "360": 11,
+      "scales": true,
+      "comment": "Clear the goal numbers' advances."
+    },
+    "goal_icon_y": {
+      "416": 117,
+      "360": 101,
+      "scales": true,
+      "comment": "Align the icons with the goal number ink."
+    },
+    "foot_separation": {
+      "416": [
+        8,
+        5
+      ],
+      "360": [
+        7,
+        4
+      ],
+      "scales": true,
+      "comment": "Stagger the two footprints."
+    },
+    "foot_sole_diameter": {
+      "416": [
+        7,
+        11
+      ],
+      "360": [
+        6,
+        10
+      ],
+      "scales": true,
+      "comment": "Make room for a separate heel."
+    },
+    "foot_heel_radius": {
+      "416": 2,
+      "360": 2,
+      "scales": true,
+      "comment": "Keep the heel secondary to the sole."
+    },
+    "foot_heel_drop": {
+      "416": 8,
+      "360": 7,
+      "scales": true,
+      "comment": "Separate the heel from the sole."
+    },
+    "chevron_offset": {
+      "416": 4,
+      "360": 3,
+      "scales": true,
+      "comment": "Separate the two intensity marks."
+    },
+    "chevron_half_size": {
+      "416": [
+        6,
+        3
+      ],
+      "360": [
+        5,
+        3
+      ],
+      "scales": true,
+      "comment": "Keep the intensity icon compact."
+    },
+    "icon_pen": {
+      "416": 2,
+      "360": 2,
+      "scales": false,
+      "comment": "Keep small line icons readable."
+    },
+    "date_baseline": {
+      "416": 86,
+      "360": 74,
+      "scales": true,
+      "comment": "Separate the date from battery and goals."
+    },
+    "date_tracking": {
+      "416": 2,
+      "360": 2,
+      "scales": false,
+      "comment": "Set the date apart from the metrics."
+    },
+    "date_gap": {
+      "416": 8,
+      "360": 7,
+      "scales": true,
+      "comment": "Separate the weekday and numeric date."
+    },
+    "date_width_limit": {
+      "416": 200,
+      "360": 173,
+      "scales": true,
+      "comment": "Keep the date within the well chord."
+    },
+    "text_size": {
+      "416": 24,
+      "360": 21,
+      "scales": true,
+      "comment": "Share one bitmap among date and secondary values."
+    },
+    "small_size": {
+      "416": 19,
+      "360": 16,
+      "scales": true,
+      "comment": "Share one bitmap between battery and seconds."
+    },
+    "seconds_x": {
+      "416": 360,
+      "360": 312,
+      "scales": true,
+      "comment": "Hang seconds beside the minutes."
+    },
+    "seconds_baseline": {
+      "416": 166,
+      "360": 144,
+      "scales": true,
+      "comment": "Align seconds with the minutes' cap line."
+    },
+    "battery_y": {
+      "416": 44,
+      "360": 38,
+      "scales": true,
+      "comment": "Keep the battery above the date."
+    },
+    "battery_text_gap": {
+      "416": 4,
+      "360": 3,
+      "scales": true,
+      "comment": "Clear the battery nub."
+    },
+    "battery_baseline": {
+      "416": 50,
+      "360": 43,
+      "scales": true,
+      "comment": "Align battery text with its icon."
+    },
+    "battery_size": {
+      "416": [
+        18,
+        9
+      ],
+      "360": [
+        16,
+        8
+      ],
+      "scales": true,
+      "comment": "Keep the battery icon small."
+    },
+    "battery_nub": {
+      "416": [
+        2,
+        4
+      ],
+      "360": [
+        2,
+        3
+      ],
+      "scales": true,
+      "comment": "Make the battery silhouette recognizable."
+    },
+    "battery_corner": {
+      "416": 2,
+      "360": 2,
+      "scales": true,
+      "comment": "Soften the battery outline."
+    },
+    "battery_pen": {
+      "416": 2,
+      "360": 2,
+      "scales": false,
+      "comment": "Keep the battery outline secondary."
+    },
+    "battery_fill_inset": {
+      "416": 2,
+      "360": 2,
+      "scales": true,
+      "comment": "Clear the battery outline with the fill."
+    },
+    "battery_min_fill": {
+      "416": 1,
+      "360": 1,
+      "scales": false,
+      "comment": "Keep a sliver for a known low reading."
+    },
+    "battery_red_end": {
+      "416": 10,
+      "360": 10,
+      "scales": false,
+      "comment": "Start the critical battery warning."
+    },
+    "battery_orange_end": {
+      "416": 20,
+      "360": 20,
+      "scales": false,
+      "comment": "Start the low battery warning."
+    },
+    "battery_dash_count": {
+      "416": 2,
+      "360": 2,
+      "scales": false,
+      "comment": "Show missing battery without another glyph."
+    },
+    "battery_dash_size": {
+      "416": [
+        5,
+        2
+      ],
+      "360": [
+        4,
+        2
+      ],
+      "scales": true,
+      "comment": "Match the missing-data mark to the small number."
+    },
+    "battery_dash_gap": {
+      "416": 1,
+      "360": 1,
+      "scales": false,
+      "comment": "Separate the missing battery marks."
+    },
+    "battery_dash_rise": {
+      "416": 6,
+      "360": 5,
+      "scales": true,
+      "comment": "Align the missing battery marks to the text."
+    },
+    "hr_center": {
+      "416": [
+        118,
+        304
+      ],
+      "360": [
+        102,
+        263
+      ],
+      "scales": true,
+      "comment": "Leave the center position for Body Battery."
+    },
+    "stress_center": {
+      "416": [
+        298,
+        304
+      ],
+      "360": [
+        258,
+        263
+      ],
+      "scales": true,
+      "comment": "Mirror the heart-rate bubble."
+    },
+    "bubble_radius": {
+      "416": 32,
+      "360": 28,
+      "scales": true,
+      "comment": "Keep ink and rings clear of the water."
+    },
+    "bubble_ring_radius": {
+      "416": 28,
+      "360": 24,
+      "scales": true,
+      "comment": "Leave a dark moat around the gauge."
+    },
+    "bubble_ring_pen": {
+      "416": 3,
+      "360": 3,
+      "scales": false,
+      "comment": "Use the same pen for track and progress."
+    },
+    "stress_fill_radius": {
+      "416": 26,
+      "360": 23,
+      "scales": true,
+      "comment": "Keep a visible moat around the filled warning."
+    },
+    "bubble_icon_rise": {
+      "416": 10,
+      "360": 9,
+      "scales": true,
+      "comment": "Keep bubble icons above the numbers."
+    },
+    "bubble_baseline_drop": {
+      "416": 17,
+      "360": 15,
+      "scales": true,
+      "comment": "Leave a gap between icon and number."
+    },
+    "heart_half_size": {
+      "416": 6,
+      "360": 5,
+      "scales": true,
+      "comment": "Keep the heart smaller than its readout."
+    },
+    "heart_lobe": {
+      "416": [
+        0.48,
+        -0.18,
+        0.52
+      ],
+      "360": [
+        0.48,
+        -0.18,
+        0.52
+      ],
+      "scales": false,
+      "comment": "Join the lobes to the heart tip."
+    },
+    "heart_tip": {
+      "416": [
+        [
+          -0.98,
+          -0.05
+        ],
+        [
+          0.98,
+          -0.05
+        ],
+        [
+          0,
+          0.95
+        ]
+      ],
+      "360": [
+        [
+          -0.98,
+          -0.05
+        ],
+        [
+          0.98,
+          -0.05
+        ],
+        [
+          0,
+          0.95
+        ]
+      ],
+      "scales": false,
+      "comment": "Join the tip under both lobes."
+    },
+    "stress_icon_width": {
+      "416": 20,
+      "360": 17,
+      "scales": true,
+      "comment": "Fit the stress icon inside its bubble."
+    },
+    "stress_icon_amplitude": {
+      "416": 2,
+      "360": 2,
+      "scales": true,
+      "comment": "Keep the stress icon legible."
+    },
+    "stress_icon_half_cycles": {
+      "416": 3,
+      "360": 3,
+      "scales": false,
+      "comment": "Draw one and a half cycles in the stress icon."
+    },
+    "stress_icon_segments": {
+      "416": 12,
+      "360": 12,
+      "scales": false,
+      "comment": "Keep the stress icon rounded."
+    },
+    "bb_center_x": {
+      "416": 208,
+      "360": 180,
+      "scales": true,
+      "comment": "Keep the bolt and number together at center."
+    },
+    "bb_baseline_drop": {
+      "416": 14,
+      "360": 12,
+      "scales": true,
+      "comment": "Align the readout with the bolt."
+    },
+    "bb_size": {
+      "416": 40,
+      "360": 35,
+      "scales": true,
+      "comment": "Give Body Battery the largest metric readout."
+    },
+    "bb_capsule_height": {
+      "416": 44,
+      "360": 38,
+      "scales": true,
+      "comment": "Protect the low reading from the waterline."
+    },
+    "bb_capsule_padding": {
+      "416": 10,
+      "360": 9,
+      "scales": true,
+      "comment": "Give the warning readout breathing room."
+    },
+    "bolt_half_size": {
+      "416": 12,
+      "360": 10,
+      "scales": true,
+      "comment": "Bring the bolt closer to the readout cap height."
+    },
+    "bolt_cell": {
+      "416": 12,
+      "360": 10,
+      "scales": true,
+      "comment": "Reserve space for the bolt before the value."
+    },
+    "bolt_gap": {
+      "416": 4,
+      "360": 3,
+      "scales": true,
+      "comment": "Keep the bolt clear of the value."
+    },
+    "bolt_center_inset": {
+      "416": 5,
+      "360": 4,
+      "scales": true,
+      "comment": "Center the bolt in its visible cell."
+    },
+    "bolt_vertices": {
+      "416": [
+        [
+          0.25,
+          -1
+        ],
+        [
+          -0.7,
+          0.12
+        ],
+        [
+          -0.02,
+          0.12
+        ],
+        [
+          -0.25,
+          1
+        ],
+        [
+          0.7,
+          -0.15
+        ],
+        [
+          0.02,
+          -0.15
+        ]
+      ],
+      "360": [
+        [
+          0.25,
+          -1
+        ],
+        [
+          -0.7,
+          0.12
+        ],
+        [
+          -0.02,
+          0.12
+        ],
+        [
+          -0.25,
+          1
+        ],
+        [
+          0.7,
+          -0.15
+        ],
+        [
+          0.02,
+          -0.15
+        ]
+      ],
+      "scales": false,
+      "comment": "Make a recognizable six-point bolt."
+    },
+    "aod_shift_radius": {
+      "416": 4,
+      "360": 4,
+      "scales": false,
+      "comment": "Keep the shift inside the burn-in square."
+    },
+    "aod_ink_luma": {
+      "416": 0.38,
+      "360": 0.38,
+      "scales": false,
+      "comment": "Keep AOD below six percent over the visible disc."
+    },
+    "aod_max_multiplier": {
+      "416": 0.75,
+      "360": 0.75,
+      "scales": false,
+      "comment": "Cap dimming for potentially darker accents."
+    },
+    "luma_weights": {
+      "416": [
+        0.2126,
+        0.7152,
+        0.0722
+      ],
+      "360": [
+        0.2126,
+        0.7152,
+        0.0722
+      ],
+      "scales": false,
+      "comment": "Use the approved screen-luma formula."
+    },
+    "target_padding": {
+      "416": 12,
+      "360": 12,
+      "scales": false,
+      "comment": "Keep touch padding in pixels at both sizes."
+    },
+    "bb_target": {
+      "416": [
+        208,
+        344
+      ],
+      "360": [
+        180,
+        298
+      ],
+      "scales": true,
+      "comment": "Keep the Body Battery touch area inside the well."
+    },
+    "steps_target": {
+      "416": [
+        112,
+        118
+      ],
+      "360": [
+        97,
+        102
+      ],
+      "scales": true,
+      "comment": "Cover the steps number inside the well."
+    },
+    "im_target": {
+      "416": [
+        304,
+        118
+      ],
+      "360": [
+        263,
+        102
+      ],
+      "scales": true,
+      "comment": "Cover intensity minutes inside the well."
+    },
+    "target_pen": {
+      "416": 2,
+      "360": 2,
+      "scales": false,
+      "comment": "Show the touch boundary over the black outline."
+    },
+    "target_backing_pen": {
+      "416": 4,
+      "360": 4,
+      "scales": false,
+      "comment": "Keep the boundary readable over the water."
+    },
+    "target_badge_radius": {
+      "416": 9,
+      "360": 8,
+      "scales": true,
+      "comment": "Keep the target numbers compact."
+    },
+    "target_badge_size": {
+      "416": 14,
+      "360": 12,
+      "scales": true,
+      "comment": "Make the target numbers readable."
+    },
+    "target_badge_angles": {
+      "416": [
+        0,
+        0,
+        225,
+        135,
+        180
+      ],
+      "360": [
+        0,
+        0,
+        225,
+        135,
+        180
+      ],
+      "scales": false,
+      "comment": "Place badges clear of the readouts."
+    },
+    "target_legend_height": {
+      "416": 84,
+      "360": 73,
+      "scales": true,
+      "comment": "Leave room for the legend below the face."
+    },
+    "target_legend_baselines": {
+      "416": [
+        29,
+        56
+      ],
+      "360": [
+        25,
+        48
+      ],
+      "scales": true,
+      "comment": "Separate the legend's two rows."
+    },
+    "target_legend_size": {
+      "416": 17,
+      "360": 15,
+      "scales": true,
+      "comment": "Keep target names readable."
+    },
+    "hero_size": {
+      "416": 500,
+      "360": 500,
+      "scales": false,
+      "comment": "Fit the store hero canvas."
+    },
+    "hero_face_size": {
+      "416": 440,
+      "360": 440,
+      "scales": false,
+      "comment": "Make the Mint face legible at thumbnail size."
+    },
+    "hero_grid_columns": {
+      "416": 3,
+      "360": 3,
+      "scales": false,
+      "comment": "Show the six themes in two rows."
+    },
+    "hero_grid_rows": {
+      "416": 2,
+      "360": 2,
+      "scales": false,
+      "comment": "Keep all six theme faces large enough to compare."
+    },
+    "hero_grid_gap": {
+      "416": 10,
+      "360": 10,
+      "scales": false,
+      "comment": "Separate the theme faces."
+    }
+  },
+  "themes": {
+    "Mint": {
+      "accent": {
+        "multiplier": 1.0,
+        "color": "#8EE3B8"
+      },
+      "background": {
+        "multiplier": 0.2,
+        "color": "#1C2D25"
+      },
+      "well": {
+        "multiplier": 0.07,
+        "color": "#0A100D"
+      },
+      "pool": {
+        "multiplier": 0.36,
+        "color": "#335242",
+        "contrast": {
+          "accent": 5.6999,
+          "white": 8.655
+        }
+      },
+      "lip": {
+        "multiplier": 0.45,
+        "color": "#406653"
+      },
+      "track": {
+        "multiplier": 0.55,
+        "color": "#4E7D65"
+      },
+      "seconds": {
+        "multiplier": 0.75,
+        "color": "#6BAA8A"
+      },
+      "aod": {
+        "multiplier": 0.4707896634218295,
+        "color": "#436B57"
+      }
+    },
+    "Volt": {
+      "accent": {
+        "multiplier": 1.0,
+        "color": "#D4F26A"
+      },
+      "background": {
+        "multiplier": 0.2,
+        "color": "#2A3015"
+      },
+      "well": {
+        "multiplier": 0.07,
+        "color": "#0F1107"
+      },
+      "pool": {
+        "multiplier": 0.3,
+        "color": "#404920",
+        "contrast": {
+          "accent": 7.6229,
+          "white": 9.5809
+        }
+      },
+      "lip": {
+        "multiplier": 0.45,
+        "color": "#5F6D30"
+      },
+      "track": {
+        "multiplier": 0.55,
+        "color": "#75853A"
+      },
+      "seconds": {
+        "multiplier": 0.75,
+        "color": "#9FB650"
+      },
+      "aod": {
+        "multiplier": 0.42913551116283766,
+        "color": "#5B682D"
+      }
+    },
+    "Aqua": {
+      "accent": {
+        "multiplier": 1.0,
+        "color": "#66E0F0"
+      },
+      "background": {
+        "multiplier": 0.2,
+        "color": "#142D30"
+      },
+      "well": {
+        "multiplier": 0.07,
+        "color": "#071011"
+      },
+      "pool": {
+        "multiplier": 0.36,
+        "color": "#255156",
+        "contrast": {
+          "accent": 5.6424,
+          "white": 8.7866
+        }
+      },
+      "lip": {
+        "multiplier": 0.45,
+        "color": "#2E656C"
+      },
+      "track": {
+        "multiplier": 0.55,
+        "color": "#387B84"
+      },
+      "seconds": {
+        "multiplier": 0.75,
+        "color": "#4DA8B4"
+      },
+      "aod": {
+        "multiplier": 0.48640183115983493,
+        "color": "#326D75"
+      }
+    },
+    "Glacier": {
+      "accent": {
+        "multiplier": 1.0,
+        "color": "#8CCFFF"
+      },
+      "background": {
+        "multiplier": 0.2,
+        "color": "#1C2933"
+      },
+      "well": {
+        "multiplier": 0.07,
+        "color": "#0A0E12"
+      },
+      "pool": {
+        "multiplier": 0.36,
+        "color": "#324B5C",
+        "contrast": {
+          "accent": 5.436,
+          "white": 9.144
+        }
+      },
+      "lip": {
+        "multiplier": 0.45,
+        "color": "#3F5D73"
+      },
+      "track": {
+        "multiplier": 0.55,
+        "color": "#4D728C"
+      },
+      "seconds": {
+        "multiplier": 0.75,
+        "color": "#699BBF"
+      },
+      "aod": {
+        "multiplier": 0.49382992884568144,
+        "color": "#45667E"
+      }
+    },
+    "Lavender": {
+      "accent": {
+        "multiplier": 1.0,
+        "color": "#B9A8FF"
+      },
+      "background": {
+        "multiplier": 0.2,
+        "color": "#252233"
+      },
+      "well": {
+        "multiplier": 0.008,
+        "color": "#010102"
+      },
+      "pool": {
+        "multiplier": 0.36,
+        "color": "#433C5C",
+        "contrast": {
+          "accent": 4.956,
+          "white": 10.2964
+        }
+      },
+      "lip": {
+        "multiplier": 0.45,
+        "color": "#534C73"
+      },
+      "track": {
+        "multiplier": 0.55,
+        "color": "#665C8C"
+      },
+      "seconds": {
+        "multiplier": 0.75,
+        "color": "#8B7EBF"
+      },
+      "aod": {
+        "multiplier": 0.5447014990814838,
+        "color": "#655C8B"
+      }
+    },
+    "Platinum": {
+      "accent": {
+        "multiplier": 1.0,
+        "color": "#D5DBE0"
+      },
+      "background": {
+        "multiplier": 0.2,
+        "color": "#2B2C2D"
+      },
+      "well": {
+        "multiplier": 0.07,
+        "color": "#0F0F10"
+      },
+      "pool": {
+        "multiplier": 0.36,
+        "color": "#4D4F51",
+        "contrast": {
+          "accent": 5.8909,
+          "white": 8.2264
+        }
+      },
+      "lip": {
+        "multiplier": 0.45,
+        "color": "#606365"
+      },
+      "track": {
+        "multiplier": 0.55,
+        "color": "#75787B"
+      },
+      "seconds": {
+        "multiplier": 0.75,
+        "color": "#A0A4A8"
+      },
+      "aod": {
+        "multiplier": 0.44432135301125153,
+        "color": "#5F6164"
+      }
+    }
+  },
+  "fixed_colors": {
+    "black": "#000000",
+    "ink": "#000000",
+    "white": "#FFFFFF",
+    "gray": "#8C8C8C",
+    "orange": "#FF8A3D",
+    "red": "#FF4D4D",
+    "targets": "#FFE4A3"
+  },
+  "hr_zone_colors": {
+    "1": "#B4B4B4",
+    "2": "#4DA6FF",
+    "3": "#4CD964",
+    "4": "#FF8A3D",
+    "5": "#FF4D4D"
+  },
+  "pool": {
+    "formula": "y = 2 * half_up((388 - BB * 1.12) / 2) at 416 px before snapping. Scale the empty and full endpoints before interpolation at 360 px.",
+    "levels": {
+      "416": [
+        388,
+        386,
+        386,
+        386,
+        386,
+        386,
+        386,
+        386,
+        374,
+        374,
+        374,
+        374,
+        374,
+        374,
+        372,
+        372,
+        370,
+        368,
+        368,
+        366,
+        366,
+        364,
+        364,
+        362,
+        362,
+        360,
+        358,
+        358,
+        356,
+        356,
+        354,
+        354,
+        352,
+        352,
+        350,
+        348,
+        348,
+        346,
+        346,
+        344,
+        344,
+        342,
+        342,
+        342,
+        342,
+        342,
+        342,
+        330,
+        330,
+        330,
+        330,
+        330,
+        330,
+        328,
+        328,
+        326,
+        326,
+        324,
+        324,
+        322,
+        320,
+        320,
+        318,
+        318,
+        316,
+        316,
+        314,
+        312,
+        312,
+        310,
+        310,
+        308,
+        308,
+        306,
+        306,
+        304,
+        302,
+        302,
+        300,
+        300,
+        298,
+        298,
+        296,
+        296,
+        294,
+        292,
+        292,
+        290,
+        290,
+        288,
+        288,
+        286,
+        284,
+        284,
+        282,
+        282,
+        280,
+        280,
+        278,
+        278,
+        276
+      ],
+      "360": [
+        336,
+        336,
+        334,
+        334,
+        334,
+        334,
+        334,
+        334,
+        324,
+        324,
+        324,
+        324,
+        324,
+        324,
+        322,
+        322,
+        320,
+        320,
+        318,
+        318,
+        316,
+        316,
+        314,
+        314,
+        312,
+        312,
+        310,
+        310,
+        308,
+        308,
+        306,
+        306,
+        304,
+        304,
+        304,
+        302,
+        302,
+        300,
+        300,
+        298,
+        298,
+        296,
+        296,
+        296,
+        296,
+        296,
+        296,
+        286,
+        286,
+        286,
+        286,
+        286,
+        286,
+        284,
+        284,
+        282,
+        282,
+        280,
+        280,
+        278,
+        278,
+        276,
+        276,
+        274,
+        274,
+        272,
+        272,
+        272,
+        270,
+        270,
+        268,
+        268,
+        266,
+        266,
+        264,
+        264,
+        262,
+        262,
+        260,
+        260,
+        258,
+        258,
+        256,
+        256,
+        254,
+        254,
+        252,
+        252,
+        250,
+        250,
+        248,
+        248,
+        246,
+        246,
+        244,
+        244,
+        242,
+        242,
+        240,
+        240,
+        240
+      ]
+    }
+  },
+  "snap": {
+    "416": {
+      "E": {
+        "edge_y": 336,
+        "ranges": [
+          {
+            "bb": [
+              42,
+              46
+            ],
+            "y": 342
+          },
+          {
+            "bb": [
+              47,
+              50
+            ],
+            "y": 330
+          }
+        ]
+      },
+      "B": {
+        "edge_y": 380,
+        "ranges": [
+          {
+            "bb": [
+              3,
+              7
+            ],
+            "y": 386
+          },
+          {
+            "bb": [
+              8,
+              11
+            ],
+            "y": 374
+          }
+        ]
+      }
+    },
+    "360": {
+      "E": {
+        "edge_y": 291,
+        "ranges": [
+          {
+            "bb": [
+              43,
+              46
+            ],
+            "y": 296
+          },
+          {
+            "bb": [
+              47,
+              50
+            ],
+            "y": 286
+          }
+        ]
+      },
+      "B": {
+        "edge_y": 329,
+        "ranges": [
+          {
+            "bb": [
+              4,
+              7
+            ],
+            "y": 334
+          },
+          {
+            "bb": [
+              8,
+              11
+            ],
+            "y": 324
+          }
+        ]
+      }
+    }
+  },
+  "waterline": {
+    "pen": 3,
+    "edge_clearance": 3,
+    "bubble_guard": 3,
+    "gap_clearance": 6,
+    "minimum_piece": {
+      "416": 24,
+      "360": 21
+    },
+    "l2": "Draw only the pool at BB \u2264 14.",
+    "clearance_rule": "Line ends at a bubble break stay at least 6 px from the circle. The line band stays at least 3 px from E and B. A break around the capsule leaves 6 px on each side."
+  },
+  "bb_readout": {
+    "416": {
+      "center": [
+        208,
+        358.0
+      ],
+      "capsule_box": {
+        "left": 166,
+        "top": 336,
+        "right": 250,
+        "bottom": 380
+      }
+    },
+    "360": {
+      "center": [
+        180,
+        310.0
+      ],
+      "capsule_box": {
+        "left": 143,
+        "top": 291,
+        "right": 217,
+        "bottom": 329
+      }
+    }
+  },
+  "time_geometry": {
+    "416": {
+      "ink_box": {
+        "left": 59.348,
+        "top": 147.072,
+        "right": 356.82,
+        "bottom": 265.344
+      },
+      "digit_cell_width": 68,
+      "colon_cell_width": 34,
+      "seconds_ink_box": {
+        "left": 361.007,
+        "top": 152.776,
+        "right": 380.824,
+        "bottom": 166.152
+      }
+    },
+    "360": {
+      "ink_box": {
+        "left": 52.9075,
+        "top": 127.08,
+        "right": 307.2375,
+        "bottom": 229.16
+      },
+      "digit_cell_width": 58,
+      "colon_cell_width": 29,
+      "seconds_ink_box": {
+        "left": 312.848,
+        "top": 132.864,
+        "right": 329.536,
+        "bottom": 144.128
+      }
+    }
+  },
+  "fonts": {
+    "Time": {
+      "family": "Saira Extra Condensed",
+      "weight": 600,
+      "file": "SairaExtraCondensed-SemiBold.ttf",
+      "sizes": {
+        "416": 168,
+        "360": 145
+      },
+      "glyphs": "0123456789:"
+    },
+    "Body Battery": {
+      "family": "Saira Semi Condensed",
+      "weight": 600,
+      "file": "SairaSemiCondensed-SemiBold.ttf",
+      "sizes": {
+        "416": 40,
+        "360": 35
+      },
+      "glyphs": "0123456789-"
+    },
+    "Text": {
+      "family": "Saira Semi Condensed",
+      "weight": 600,
+      "file": "SairaSemiCondensed-SemiBold.ttf",
+      "sizes": {
+        "416": 24,
+        "360": 21
+      },
+      "glyphs": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./-"
+    },
+    "Small": {
+      "family": "Saira Semi Condensed",
+      "weight": 600,
+      "file": "SairaSemiCondensed-SemiBold.ttf",
+      "sizes": {
+        "416": 19,
+        "360": 16
+      },
+      "glyphs": "0123456789%"
+    }
+  },
+  "targets": {
+    "416": {
+      "Steps": {
+        "x": 112,
+        "y": 118,
+        "radius": 44
+      },
+      "Intensity minutes": {
+        "x": 304,
+        "y": 118,
+        "radius": 44
+      },
+      "Heart rate": {
+        "x": 118,
+        "y": 304,
+        "radius": 44
+      },
+      "Stress": {
+        "x": 298,
+        "y": 304,
+        "radius": 44
+      },
+      "Body Battery": {
+        "x": 208,
+        "y": 344,
+        "radius": 44
+      }
+    },
+    "360": {
+      "Steps": {
+        "x": 97,
+        "y": 102,
+        "radius": 40
+      },
+      "Intensity minutes": {
+        "x": 263,
+        "y": 102,
+        "radius": 40
+      },
+      "Heart rate": {
+        "x": 102,
+        "y": 263,
+        "radius": 40
+      },
+      "Stress": {
+        "x": 258,
+        "y": 263,
+        "radius": 40
+      },
+      "Body Battery": {
+        "x": 180,
+        "y": 298,
+        "radius": 40
+      }
+    }
+  },
+  "aod_offsets": [
+    [
+      -4,
+      0
+    ],
+    [
+      -4,
+      1
+    ],
+    [
+      -3,
+      1
+    ],
+    [
+      -3,
+      2
+    ],
+    [
+      -2,
+      2
+    ],
+    [
+      -2,
+      3
+    ],
+    [
+      -1,
+      3
+    ],
+    [
+      -1,
+      4
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      -1
+    ],
+    [
+      3,
+      -1
+    ],
+    [
+      3,
+      -2
+    ],
+    [
+      2,
+      -2
+    ],
+    [
+      2,
+      -3
+    ],
+    [
+      1,
+      -3
+    ],
+    [
+      1,
+      -4
+    ],
+    [
+      0,
+      -4
+    ],
+    [
+      0,
+      -3
+    ],
+    [
+      -1,
+      -3
+    ],
+    [
+      -1,
+      -2
+    ],
+    [
+      -2,
+      -2
+    ],
+    [
+      -2,
+      -1
+    ],
+    [
+      -3,
+      -1
+    ],
+    [
+      -3,
+      0
+    ]
+  ],
+  "aod_luminance_metric": "mean gamma luma over the screen disc",
+  "rules": {
+    "thresholds": {
+      "bb_red_end": 14,
+      "bb_orange_end": 24,
+      "stress_thresholds": [
+        50,
+        75
+      ],
+      "battery_red_end": 10,
+      "battery_orange_end": 20
+    },
+    "body_battery": "Body Battery leads. From 15 through 24, use an orange waterline and an orange-outlined capsule. Through 14, use a solid red capsule with black ink. Above 24, use the accent for the line and readout.",
+    "stress": "Stress stays in its own bubble. Use an orange arc and icon at 51\u201375, and a solid red bubble with black ink at 76\u2013100.",
+    "battery": "Red through 10 percent, orange from 11 through 20, gray above 20.",
+    "goals": "Light floor(15 \u00d7 value / goal) ticks up to 15. Use the accent for the icon at 15.",
+    "heart_rate": "Use gray for zone 0.",
+    "contrast": "Use black ink on solid warning fills. Lavender uses a lower well multiplier to reach 10:1 for accent on the well. The pool requires at least 4.5:1 for accent and 7:1 for white.",
+    "contrast_exemptions": {
+      "warning_red_fill": {
+        "foreground": "ink",
+        "background": "red",
+        "reason": "The maintainer approved black on solid warning red outside the 10:1 rule."
+      }
+    },
+    "missing": {
+      "bb": "Skip the pool and waterline. Draw a gray bolt and white dashes.",
+      "stress": "Use an empty stress track, gray icon, and dashes.",
+      "hr": "Empty heart rate track, gray icon, and dashes.",
+      "steps_im": "Show dashes for missing values. Keep ticks unlit for missing values or goals. Show only the number when a goal is missing.",
+      "battery": "Draw an empty outline and two gray dashes."
+    },
+    "aod_offset_index": "(hours \u00d7 60 + minutes) mod 32",
+    "aod": "AOD shows only the whole filled time and date. AOD ink is accent multiplied by min(0.75, 0.38 / luma(accent)). Mean luminance over the screen disc must be at most 6% at 08:08 and 08:42 on all six themes at both sizes.",
+    "pool": "Keep the pool below the whole time. Snap the rounded level in 2 px steps away from E or B to the nearest safe level on the side of the unrounded level. The pool edge follows the snapped level. Tint it with accent \u00d7 0.36, or \u00d7 0.30 for Volt.",
+    "waterline": "Use flat, integer rectangles mirrored around the face centre. Body Battery sets the level and warning colour. Draw pieces at least 24 px long at 416 px and 21 px at 360 px. Through BB 14 the pool edge alone shows the level.",
+    "bb_readout": "Keep the integer, mirror-symmetric capsule box under the bubbles in every state. The shared top edge is E, and the bottom edge is B.",
+    "draw_calls": "Counts are for the watch primitives. The static layer holds all unlit ticks, the minute layer redraws lit ticks, and the second layer updates seconds and heart rate. Clip counts include restoring the full clip. Buffer copies are separate."
+  },
+  "draw_calls": {
+    "416/mint/normal.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/normal-noseconds.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/mint/warn-orange.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/mint/warn-red.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 25,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 47
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/mint/bb-0.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-6.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-10.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-15.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-20.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-30.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 54
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-42.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 54
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-48.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-56.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-75.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 5,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 55
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-90.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 5,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 55
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/bb-100.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 5,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 55
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/stress-65.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/stress-90.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 52
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/missing.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawCircle": 1,
+        "drawLine": 5,
+        "drawRoundedRectangle": 1,
+        "drawText": 7,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "total": 23
+      },
+      "second": {
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/mint/goal-reached.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 46,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 69
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/widest.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 46,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 5,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 70
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/mint/aod.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    },
+    "416/mint/aod-0808.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    },
+    "416/volt/normal.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/volt/warn-orange.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/volt/warn-red.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 25,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 47
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/volt/aod-0808.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    },
+    "416/aqua/normal.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/aqua/warn-orange.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/aqua/warn-red.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 25,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 47
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/aqua/aod-0808.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    },
+    "416/glacier/normal.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/glacier/warn-orange.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/glacier/warn-red.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 25,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 47
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/glacier/aod-0808.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    },
+    "416/lavender/normal.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/lavender/warn-orange.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/lavender/warn-red.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 25,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 47
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/lavender/aod-0808.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    },
+    "416/platinum/normal.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "416/platinum/warn-orange.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/platinum/warn-red.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 25,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 47
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "416/platinum/aod-0808.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    },
+    "360/mint/normal.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "360/mint/warn-orange.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 2,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 4,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 56
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "360/mint/warn-red.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 25,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 2,
+        "fillRoundedRectangle": 3,
+        "setClip": 2,
+        "total": 47
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 1,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 7
+      }
+    },
+    "360/mint/widest.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawLine": 46,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 5,
+        "fillPolygon": 1,
+        "fillRectangle": 5,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 70
+      },
+      "second": {
+        "drawCircle": 2,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "360/mint/bb-60.svg": {
+      "static": {
+        "drawCircle": 1,
+        "drawLine": 30,
+        "fillCircle": 2,
+        "total": 33
+      },
+      "minute": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawLine": 30,
+        "drawRoundedRectangle": 1,
+        "drawText": 8,
+        "fillCircle": 4,
+        "fillPolygon": 1,
+        "fillRectangle": 3,
+        "fillRoundedRectangle": 2,
+        "setClip": 2,
+        "total": 53
+      },
+      "second": {
+        "drawArc": 1,
+        "drawCircle": 1,
+        "drawText": 2,
+        "fillCircle": 3,
+        "fillPolygon": 1,
+        "total": 8
+      }
+    },
+    "360/mint/aod.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    },
+    "360/mint/aod-0808.svg": {
+      "static": {
+        "fillRectangle": 1,
+        "total": 1
+      },
+      "minute": {
+        "drawText": 3,
+        "total": 3
+      },
+      "second": {
+        "total": 0
+      }
+    }
+  }
+}
