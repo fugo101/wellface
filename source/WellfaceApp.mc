@@ -14,7 +14,7 @@ class WellfaceApp extends Application.AppBase {
 
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         // The delegate reads the face config the view owns.
-        var view = new WellfaceView();
-        return [view, new WellfaceDelegate(view)];
+        var view = new V1.WellfaceView();
+        return [view, new V1.WellfaceDelegate(view)];
     }
 }

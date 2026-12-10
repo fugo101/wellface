@@ -59,7 +59,7 @@ jobs:
       - name: Python unit tests (tools/layoutgen/)
         # The layout evaluator's and the layout generator's tests. They also
         # load every source-round-<W>x<H>/Layout.mc and the shared
-        # source/Layout.mc strictly: an untagged literal, an inline number in
+        # source/v1/Layout.mc strictly: an untagged literal, an inline number in
         # a formula or a size constant left in the shared file fails here.
         run: python3 -I -m unittest discover -s tools/layoutgen -p 'test_*.py'
       - name: Generated files are up to date

@@ -2,8 +2,8 @@
 
 Usage: sheet.py <out dir> <device> <sheet.png> [--crop L,T,R,B] [--width N]
 Reads <out dir>/<device>/<theme>/frame1.png (high power) and frame12.png
-(Always On) for every theme of source/Theme.mc, as scripts/capture.sh --gate
-lays them out, and writes one PNG: the themes in source/Theme.mc's order,
+(Always On) for every theme of source/v1/Theme.mc, as scripts/capture.sh --gate
+lays them out, and writes one PNG: the themes in source/v1/Theme.mc's order,
 five to a row, each theme's high-power capture above its Always On capture,
 each tile labelled with its theme and scenario. A missing capture leaves its
 tile empty, with "missing" in its label.
@@ -28,7 +28,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-THEME_FILE = Path(__file__).resolve().parents[2] / "source" / "Theme.mc"
+THEME_FILE = Path(__file__).resolve().parents[2] / "source" / "v1" / "Theme.mc"
 SCENARIOS = (("frame1", "high power"), ("frame12", "Always On"))
 COLUMNS = 5
 # Rows cut off the top (title bar) and bottom (status bar) without --crop,
@@ -39,7 +39,7 @@ PAD = 8
 
 
 def themes() -> list[str]:
-    names = re.findall(r'^    const [A-Z]+ = "([a-z]+)";$', THEME_FILE.read_text(), re.M)
+    names = re.findall(r'^[ \t]*const [A-Z]+ = "([a-z]+)";$', THEME_FILE.read_text(), re.M)
     if not names:
         sys.exit(f"no theme names found in {THEME_FILE}")
     return names

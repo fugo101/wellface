@@ -1,7 +1,7 @@
 """Reads the constants of a size's Layout.mc, with their scaling tags.
 
 Each screen size has its own source-round-<W>x<H>/Layout.mc holding every
-numeric constant (decision M12); the shared source/Layout.mc holds the
+numeric constant (decision M12); the shared source/v1/Layout.mc holds the
 types and functions and, as constants, only arrays of enum names.
 size_layout() and load_size() find and load a size's file.
 

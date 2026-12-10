@@ -21,7 +21,7 @@ font_sizes(): the master's sizes (tools/fontgen/roles.py) at 416x416,
 scaled half up by W/416 at any other size, then that size's `[fonts]`
 overrides. The icon size and the time font's cells and digit height come
 from the size's source-round-<W>x<H>/Layout.mc (ICON_SIZE,
-TIME_DIGIT_ADVANCE, TIME_COLON_ADVANCE, TIME_DIGIT_HEIGHT), read through
+V1_TIME_DIGIT_ADVANCE, V1_TIME_COLON_ADVANCE, V1_TIME_DIGIT_HEIGHT), read through
 tools/layoutgen/layoutmc.py, so the layout and the fonts share one source:
 every digit and the colon are forced into those cells, the icons are drawn
 from the design's 24-unit grid at ICON_SIZE, and the checks below hold at
@@ -278,17 +278,17 @@ def font_specs(layout: dict, sizes: dict[str, int]) -> list[FontSpec]:
     return [
         # The time, filled, in both normal mode and Always On (Q12) (Q8/Q16:
         # 86 px on the master). The source digits are proportional; the
-        # design gives every digit a TIME_DIGIT_ADVANCE cell and the colon a
-        # TIME_COLON_ADVANCE one, both forced, so "08:42" is Layout's
-        # TIME_WIDTH. TIME_DIGIT_HEIGHT is the size's own (scaled once, by
+        # design gives every digit a V1_TIME_DIGIT_ADVANCE cell and the colon a
+        # V1_TIME_COLON_ADVANCE one, both forced, so "08:42" is Layout's
+        # V1_TIME_WIDTH. V1_TIME_DIGIT_HEIGHT is the size's own (scaled once, by
         # layoutgen), checked against the rendered "0".
         FontSpec("Time", "time", "TIME", "big-shoulders-display-800", sizes["Time"],
-                 DIGITS + ":", tabular_advance=layout["TIME_DIGIT_ADVANCE"],
-                 cells={":": layout["TIME_COLON_ADVANCE"]},
-                 digit_height=layout["TIME_DIGIT_HEIGHT"],
-                 advances={"0": layout["TIME_DIGIT_ADVANCE"], ":": layout["TIME_COLON_ADVANCE"]},
-                 constants={"digit_height": "TIME_DIGIT_HEIGHT", "digits": "TIME_DIGIT_ADVANCE",
-                            ":": "TIME_COLON_ADVANCE"}),
+                 DIGITS + ":", tabular_advance=layout["V1_TIME_DIGIT_ADVANCE"],
+                 cells={":": layout["V1_TIME_COLON_ADVANCE"]},
+                 digit_height=layout["V1_TIME_DIGIT_HEIGHT"],
+                 advances={"0": layout["V1_TIME_DIGIT_ADVANCE"], ":": layout["V1_TIME_COLON_ADVANCE"]},
+                 constants={"digit_height": "V1_TIME_DIGIT_HEIGHT", "digits": "V1_TIME_DIGIT_ADVANCE",
+                            ":": "V1_TIME_COLON_ADVANCE"}),
         # The date, for example "THU 12/11" (Q38): letter spacing 2 px at
         # every size (M14).
         FontSpec("Date", "date", "DATE", "manrope-800", sizes["Date"],
