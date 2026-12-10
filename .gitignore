@@ -33,3 +33,6 @@ __pycache__/
 CLAUDE.local.md
 .scratch/
 spikes/
+
+# Saira fonts for the Wellface 2 design generator (scripts/get-design-fonts.sh)
+design/wellface-2/fonts/

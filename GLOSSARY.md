@@ -159,3 +159,39 @@ _Avoid_: Annotation, unit
 **Override**:
 A value for one screen size that replaces what scaling gives, with its reason, in that size's override file (`tools/layoutgen/overrides/round-<W>x<H>.toml`).
 _Avoid_: Patch, adjustment, tweak
+
+## Wellface 2
+
+Terms for the Wellface 2 design (Q56–Q75), which is not built yet. A term below that shares a name with an earlier one replaces it for Wellface 2 only.
+
+**Well (Wellface 2)**:
+The single dark round area that holds the time, pool and readouts. It takes the place of the current face's separate wells around individual elements.
+_Avoid_: Pool, background
+
+**Lip**:
+The thin edge around the well and Wellface 2's counterpart of the well rim.
+_Avoid_: Waterline, border
+
+**Pool**:
+The tinted fill in the lower part of the well. Its height shows Body Battery, and its tint comes from the theme.
+_Avoid_: Well, gauge, water
+
+**Waterline**:
+The flat line at the top of the pool that marks the Body Battery level. The pool edge carries the level by itself during the red Body Battery warning.
+_Avoid_: Surface, wave, lip
+
+**Bubble**:
+One of the dark round areas for heart rate and stress, with its icon, number and arc or warning fill.
+_Avoid_: Well, field, gauge
+
+**Goal arc**:
+One of the two runs of ticks in the upper half that show progress toward the watch's steps or weekly intensity-minutes goal.
+_Avoid_: Bezel ring, gauge
+
+**Capsule**:
+The rounded warning shape around the Body Battery readout. Its box is reserved under the bubbles even when the shape is hidden.
+_Avoid_: Date pill, bubble
+
+**Readout**:
+The Body Battery number beneath the bubbles, shown with a bolt in the same place at every level.
+_Avoid_: Center field, gauge

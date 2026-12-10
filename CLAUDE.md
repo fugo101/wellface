@@ -14,7 +14,7 @@ Read `docs/decisions.md` before coding. Reach for the others when their topic co
 
 | Doc | What it holds |
 |---|---|
-| `docs/decisions.md` | Every agreed decision (Q1–Q55). Only the maintainer changes one, in the same PR as the change that needs it; ask in the issue first |
+| `docs/decisions.md` | Every agreed decision (Q1–Q75). Only the maintainer changes one, in the same PR as the change that needs it; ask in the issue first |
 | `docs/spec.md` | The face as built: layout, fields, themes, refresh plan, Always On, testing |
 | `GLOSSARY.md` | The project vocabulary: fields are named by position, the metric decides how a field is drawn |
 | `docs/research/connect-iq-platform.md` | Verified Connect IQ platform facts for the FR265, with sources and open questions |
@@ -27,6 +27,8 @@ Read `docs/decisions.md` before coding. Reach for the others when their topic co
 
 ### The design file
 `design/claude-design/FR265 Watch Face.dc.html` is the final design. Coordinates, colors, fonts and the spec table live in its `buildG` function and `spec` array. Read the source; rendering it is unnecessary. `design/claude-design/` is the extracted Claude Design handoff bundle. When Claude Design exports a new bundle, extract it on macOS with `ditto -x -k` (`unzip` fails on non-ASCII file names inside) and copy `garmin-forerunner-265-watch-face/project/*` over this folder. The `.zip` is gitignored. `support.js` is Claude Design's generated runtime, not the project's work: leave it as exported.
+
+`design/wellface-2/` holds the unbuilt Wellface 2 design (Q56–Q75), with `generate.py` to write the frames and `spec.json` and `check.py` to verify them (run `scripts/get-design-fonts.sh` first, then use `.venv/bin/python` for both scripts).
 
 ## Device and platform (verified)
 - FR265: Connect IQ API **5.2**, round 416×416 AMOLED. Store: deviceTypeId 272, partNumber `006-B4257-00`.
