@@ -10,7 +10,7 @@ The spike code lives on the throwaway branch `spike/wellface-2` and is never mer
 |---|---|
 | Baseline B0 recorded | **Met.** B0 is commit `5fd3b5a`, the face before Wellface 2. Every later PR rebuilds B0 and compares against it in the same simulator session |
 | B0 measured with `scripts/timing-sim.sh`, 5 loads × 2, fr265 and fr265s, median and p90 | **Met, with one gap.** Three runs of 5 loads per device ([B0 baseline](#b0-baseline)). `update-frame` has only 3–4 readings per device. `scripts/timing-sim.sh` never hides and shows the view, so there is no `show` reading (the first frame after a show) |
-| The prototype meets the Q74 rule for every kind | **Not met.** The per-second update passes on the FR265 and fails on the FR265S. The minute-layer rebuild, the update at a new minute, AOD and the cost per wake fail on both devices. The wake fails on the FR265S. See [Failing kinds and options](#failing-kinds-and-options). **The plan stops here for a maintainer decision:** W2-12 (#35) does not start until the maintainer picks a way forward for each failing kind |
+| The prototype meets the Q74 rule for every kind | **Not met as designed; met for `normal` after the maintainer's levers.** As replayed, the per-second update passes on the FR265 and fails on the FR265S, and the minute-layer rebuild, the update at a new minute, AOD and the cost per wake fail on both devices. A per-role bench found the cost in anti-aliased lines drawn into the buffer. The maintainer chose to move the lit ticks to the static layer and to draw the icons as icon-font glyphs, and to accept the AOD cost of the 168 px time. With those changes `normal` meets the rule; `widest` still does not on the once-a-minute kinds. See [Failing kinds and decisions](#failing-kinds-and-decisions) |
 | Simulator heat map at 08:08 (and the 24 h peak) under 6%, 6 themes × 2 sizes | **Met at 08:08**: 3.71–4.05% Luminance Usage in the simulator, 5.12–5.31% mean gamma luma over the screen disc. **24 h peak not measured**: the spike replays one fixed 08:08 frame with no burn-in shift, so the 24-Hour Simulation would not show a real day |
 | Both full-screen buffers plus the Saira fonts allocate on fr265 and fr265s; pool bytes per font role recorded | **Allocation met**: both buffers and the four Saira fonts load on both devices, and "no room for the" never printed. **Pool bytes per font role not measured**: the fill probe reads only what is left, and View Memory → Graphics Pool cannot be read by script. The font page sizes are recorded instead |
 | `setClip` inside a buffer clips the pool as in `bb-100.svg` | **Met** (checked by eye) |
@@ -135,9 +135,9 @@ In the simulator the heart rate changes nearly every second, so nearly every B0 
 - **p90 of the spike's `update` is 105–114 ms**, against 49–60 ms for B0. The extra comes from the updates that rebuild the minute layer, which fall inside `update`. p90 is not gated.
 - The simulator profiler's average `onUpdate` time, a mix of high power and AOD over a single run per build, is information only: fr265 B0 20,966 µs against the spike's 16,454 µs, and fr265s 16,108 µs against 19,850 µs.
 
-## Failing kinds and options
+## Failing kinds and decisions
 
-The spike does not meet Q74. The plan stops here for a maintainer decision: W2-12 (#35) does not start until the maintainer has chosen a way forward for each failing kind below. The numbers are optimistic (no FaceModel), so real code will not close any gap by itself.
+As replayed, the spike does not meet Q74. The table lists the options that were put to the maintainer; [Per-role cost](#per-role-cost) and [The slow-roles check](#the-slow-roles-check) below record what was measured next and what the maintainer chose (#24, 2026-12-11).
 
 | Failing kind | By how much | Options |
 |---|---|---|
@@ -147,6 +147,51 @@ The spike does not meet Q74. The plan stops here for a maintainer decision: W2-1
 | `aod` | about +5 ms on both (11.5–13 against 6–8 ms) | **A1.** Accept: AOD runs once a minute, and Q67 fixes the awake time font for AOD, so the larger glyph area is by design. This needs a Q74 decision. **A2.** A lighter AOD time, which changes Q67. **A3.** Find out first whether the time or the date costs the extra (as in M1) |
 | `update` on the FR265S | +11.8% (normal, 2 ms at 1 ms resolution) / +17.6% (widest) | **U1.** Run extra rounds, as the run plan allows for a kind within a few points of 10%; the rerun alone gave normal +5.6% and widest +11.1%. **U2.** Look at the second tier at 360 px (the minute-layer copy and the heart-rate bubble). **U3.** Decide with the real code in W2-14 (#37), since the replay leaves FaceModel out |
 | `wake` on the FR265S | +74% / +56% | **W1.** Run extra rounds to narrow the wide B0 band (14–40 ms). Every spike run (41–60 ms) was above it. **W2.** Reuse the minute-tier levers, since the wake draws the stale frame |
+
+### Per-role cost
+
+The bench build (`SPIKE_BENCH=1`, spike branch) replays one role of a tier 20 times per update, once the minute layer is built, and prints the total. Median of 3 loads, fr265 `normal`, minute tier drawn into the minute buffer (84.75 ms for the whole tier; per-role figures are noisy and do not add up exactly):
+
+| Role | Calls | ms | Share |
+|---|---|---|---|
+| lit ticks | 14 lines | 30.8 | 36% |
+| stress icon | 12 lines | 18.9 | 22% |
+| time digits (168 px) | 1 text | 13.8 | 16% |
+| steps and intensity-minutes icons | 8 | 11.5 | 13% |
+| everything else (pool, bubbles, readouts, date) | 18 | about 10 | 13% |
+
+- An anti-aliased line drawn into a buffer costs about 1.5–2 ms; a text call costs under 1 ms, except the 168 px time.
+- `widest` has 30 lit-tick lines (73 ms of its 131 ms).
+- The same tier drawn on the screen costs about a quarter as much (22 ms), with the time digits the largest part.
+- In AOD the 168 px time is 84% of the minute tier, and the full-screen background rectangle of the static tier costs 4–6 ms.
+- The fr265s shows the same order.
+
+### The slow-roles check
+
+The exporter's `SPIKE_SLOW_ROLES` moves roles from the minute tier to the static tier. With the lit ticks and the three icons moved, the minute tier keeps 19 calls (`normal`) and 20 (`widest`). Timed on the fr265 only, as the run plan says: B0, `normal`, `widest`, B0, then `widest`, B0, `widest`, `normal`. Medians pooled over the runs (B0 3 runs, `normal` 2, `widest` 3); the session was noisier than the first one (B0's `minute` per-run medians 43, 49 and 65 ms):
+
+| Kind | B0 | `normal` | `widest` |
+|---|---|---|---|
+| `minute` | 53.5 | 50.5 (−6%) | 71.5 (+34%) |
+| `update+minute` | 80.5 | 69.5 (−14%) | 103 (+28%) |
+| `perWake` | 400 | 266.5 (−33%) | 365 (−9%) |
+| `update` | 26 | 30 (+15%) | 30 (+15%) |
+| `aod` | 8 | 19 | 14 |
+
+- With the moved roles, `normal` meets the rule on every once-a-minute kind.
+- `widest` stays about 30% over B0 on `minute` and `update+minute`. Two of its three runs were above B0's band. Its minute tier has only one call more than `normal`'s, so the difference comes from what those calls draw (wider text, three waterline pieces, the stress fill); the bench could not separate it from the noise.
+- The per-second path did not change in this check, yet `update` reads +15% against B0's 22–27 ms per-run spread. At 1 ms resolution the plain 10% median rule for `update` is at the noise floor of a session like this one.
+- AOD did not change in this check either. Its run-to-run spread (13–21 ms) is wider than the difference it is gated on.
+
+### Decisions (#24, 2026-12-11)
+
+- **Minute tier.** The look stays as designed; the drawing changes.
+  - The lit ticks move to the static layer, rebuilt only when the number of lit ticks changes, a few dozen times a day.
+  - The steps, intensity-minutes and stress icons become icon-font glyphs, one text call each.
+  - The 10% rule stays.
+  - W2-12 (#35) builds it this way.
+- **AOD.** The extra cost of the 168 px time that Q67 requires is accepted. Cheap wins come first, for example clearing the screen instead of a full-screen rectangle. AOD is then gated against the spike's own AOD figure plus 10%, not against B0.
+- **Still open.** `widest`'s once-a-minute kinds (about +30%) and the noise floor of the per-second rule. Real code is measured against B0 in W2-14 (#37); if `widest` still fails there, the maintainer chooses the next lever with those numbers.
 
 ## Always On luminance (Q67)
 
