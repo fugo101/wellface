@@ -9,6 +9,7 @@ import Toybox.WatchUi;
 class Renderer {
     private var _fonts as Fonts;
     private var _dateFont as FontResource? = null;
+    private var _iconFont as FontResource? = null;
     // Keeping each get() result locks it against eviction from the pool.
     private var _staticBitmap as BufferedBitmap? = null;
     private var _minuteBitmap as BufferedBitmap? = null;
@@ -19,13 +20,8 @@ class Renderer {
 
     public var forceFullRepaint as Boolean = false;
     private var _loggedFallback as Boolean = false;
-    private var _everyMinute as Number;
-    private var _everySecond as Number;
-
-    function initialize(fonts as Fonts, config as ResolvedFaceConfig) {
+    function initialize(fonts as Fonts) {
         _fonts = fonts;
-        _everyMinute = RefreshPlan.everyMinuteParts(config);
-        _everySecond = RefreshPlan.everySecondParts(config);
     }
 
     // On wake or show, display the first stale frame before rebuilding. A
@@ -50,7 +46,10 @@ class Renderer {
         }
 
         if (forceFullRepaint) {
-            logFallback("minute layer (forced)");
+            if (!_loggedFallback) {
+                _loggedFallback = true;
+                System.println("wellface: full repaint (forced)");
+            }
             paintStatic(dc, frame, TIMING_STATIC);
             paintMinute(dc, frame);
             paintSecond(dc, frame);
@@ -161,19 +160,45 @@ class Renderer {
 
     private function paintMinute(dc as Dc, frame as Frame) as Void {
         beginTier(1);
-        if ((_everyMinute & PART_TIME) != 0) {
-            drawText(dc, frame.time);
+        var pool = frame.pool;
+        if (pool != null) {
+            var clip = pool.clip;
+            dc.setClip(clip.x, clip.y, clip.width, clip.height);
+            drawCircle(dc, pool.circle);
+            dc.clearClip();
+            countDraws(2);
         }
-        if ((_everyMinute & PART_DATE) != 0) {
-            drawText(dc, frame.weekday);
-            drawText(dc, frame.date);
+        drawRects(dc, frame.waterline);
+        drawText(dc, frame.time);
+        drawIcon(dc, frame.topReadout.icon);
+        drawRect(dc, frame.topReadout.fill);
+        drawRects(dc, frame.topReadout.dashes);
+        drawText(dc, frame.topReadout.number);
+        drawText(dc, frame.weekday);
+        drawText(dc, frame.date);
+        drawGoal(dc, frame.leftArc);
+        drawGoal(dc, frame.rightArc);
+        if ((frame.secondBubbleParts & PART_HR) == 0) {
+            drawBubble(dc, frame.leftBubble);
         }
+        if ((frame.secondBubbleParts & PART_STRESS) == 0) {
+            drawBubble(dc, frame.rightBubble);
+        }
+        var readout = frame.bbReadout;
+        drawRect(dc, readout.capsuleFill);
+        drawRect(dc, readout.capsuleOutline);
+        drawIcon(dc, readout.bolt);
+        drawText(dc, readout.number);
     }
 
     private function paintSecond(dc as Dc, frame as Frame) as Void {
         beginTier(2);
-        if ((_everySecond & PART_SECONDS) != 0) {
-            drawText(dc, frame.seconds);
+        drawText(dc, frame.seconds);
+        if ((frame.secondBubbleParts & PART_HR) != 0) {
+            drawBubble(dc, frame.leftBubble);
+        }
+        if ((frame.secondBubbleParts & PART_STRESS) != 0) {
+            drawBubble(dc, frame.rightBubble);
         }
     }
 
@@ -200,6 +225,67 @@ class Renderer {
         } else {
             dc.setPenWidth(circle.pen);
             dc.drawCircle(circle.x, circle.y, circle.radius);
+        }
+        countDraws(1);
+    }
+
+    private function drawRects(dc as Dc, parts as Array<RectPart>) as Void {
+        for (var i = 0; i < parts.size(); i++) {
+            drawRect(dc, parts[i]);
+        }
+    }
+
+    private function drawRect(dc as Dc, part as RectPart?) as Void {
+        if (part == null) {
+            return;
+        }
+        dc.setColor(part.color, Graphics.COLOR_TRANSPARENT);
+        if (part.pen > 0) {
+            dc.setPenWidth(part.pen);
+            dc.drawRoundedRectangle(part.x, part.y, part.width, part.height, part.corner);
+        } else if (part.corner > 0) {
+            dc.fillRoundedRectangle(part.x, part.y, part.width, part.height, part.corner);
+        } else {
+            dc.fillRectangle(part.x, part.y, part.width, part.height);
+        }
+        countDraws(1);
+    }
+
+    private function drawGoal(dc as Dc, part as GoalArcPart) as Void {
+        drawText(dc, part.number);
+        drawIcon(dc, part.icon);
+    }
+
+    private function drawBubble(dc as Dc, part as BubblePart) as Void {
+        drawCircle(dc, part.moat);
+        var fill = part.fill;
+        if (fill != null) {
+            drawCircle(dc, fill);
+        }
+        var track = part.track;
+        if (track != null) {
+            drawCircle(dc, track);
+            if (part.sweep > 0) {
+                drawProgress(dc, track, part.sweep, part.progressColor);
+            }
+        }
+        drawIcon(dc, part.icon);
+        drawText(dc, part.number);
+    }
+
+    private function drawProgress(dc as Dc, track as CirclePart, sweep as Number, color as Number)
+            as Void {
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        // The track has already set the pen. Connect IQ measures angles
+        // counterclockwise from three o'clock, in degrees.
+        if (sweep == 3600) {
+            dc.drawCircle(track.x, track.y, track.radius);
+        } else {
+            var end = 90.0 - sweep / 10.0;
+            if (end < 0) {
+                end += 360.0;
+            }
+            dc.drawArc(track.x, track.y, track.radius, Graphics.ARC_CLOCKWISE, 90, end);
         }
         countDraws(1);
     }
@@ -238,6 +324,32 @@ class Renderer {
         }
         return font;
     }
+
+    private function drawIcon(dc as Dc, part as IconPart?) as Void {
+        if (part == null) {
+            return;
+        }
+        var font = _iconFont;
+        if (font == null) {
+            font = WatchUi.loadResource(Wellface2Fonts.ICON_RESOURCE) as FontResource;
+            _iconFont = font;
+        }
+        dc.setColor(part.color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(part.x, part.y - Wellface2Fonts.ICON_ANCHOR_Y, font, ICON_GLYPHS[part.kind],
+            Graphics.TEXT_JUSTIFY_CENTER);
+        countDraws(1);
+    }
+
+    // Indexed in IconKind order. Cache the one-character strings for HR updates.
+    private const ICON_GLYPHS = [
+        Wellface2Fonts.FOOTPRINT.toChar().toString(),
+        Wellface2Fonts.CHEVRON.toChar().toString(),
+        Wellface2Fonts.BOLT.toChar().toString(),
+        Wellface2Fonts.HEART.toChar().toString(),
+        Wellface2Fonts.STRESS.toChar().toString(),
+        Wellface2Fonts.STRESS_FLAT.toChar().toString(),
+        Wellface2Fonts.BATTERY.toChar().toString()
+    ] as Array<String>;
 
     // Counts the last paint of each tier, including clears and excluding
     // bitmap copies. A cached tier retains the tally from its last paint.

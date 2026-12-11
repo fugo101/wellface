@@ -19,9 +19,12 @@ class Wellface2CaptureView extends WatchUi.WatchFace {
     function initialize() {
         WatchFace.initialize();
         _config = FaceModel.resolve(new FaceConfig(CaptureScenario.THEME));
-        _renderer = new Renderer(new Fonts(), _config);
+        _renderer = new Renderer(new Fonts());
         _renderer.forceFullRepaint = CaptureScenario.FULL_REPAINT;
         _snapshot = CaptureScenario.snapshot();
+        if (CaptureScenario.BB != null) {
+            _snapshot.bb = CaptureScenario.BB;
+        }
         if (CaptureScenario.TIMED) {
             _aodFrame = FaceModel.computeAod(CatalogSnapshots.aod_0808(), _config);
         } else if (CaptureScenario.NAME.equals("aod") || CaptureScenario.NAME.equals("aod-0808")) {
@@ -43,7 +46,7 @@ class Wellface2CaptureView extends WatchUi.WatchFace {
                 _step = 1;
                 WatchUi.requestUpdate();
             } else {
-                ready();
+                ready(aod);
             }
         } else {
             paintCapture(dc);
@@ -53,14 +56,17 @@ class Wellface2CaptureView extends WatchUi.WatchFace {
     private function paintCapture(dc as Dc) as Void {
         var frame = _frame;
         if (frame == null) {
-            // First build the buffers for the previous second. The final
-            // second is painted over the cached minute layer.
+            // Build the buffers with different seconds and heart-rate data.
+            // The final second and bubble are painted over the minute layer.
             var second = _snapshot.second;
+            var hr = _snapshot.hr;
             if (second != null) {
                 _snapshot.second = (second + 59) % 60;
             }
+            _snapshot.hr = null;
             frame = FaceModel.compute(_snapshot, _config);
             _snapshot.second = second;
+            _snapshot.hr = hr;
             _frame = frame;
             _renderer.paint(dc, frame, RefreshPlan.staticLayerChanged(null, frame), true);
         } else if (_step == 0) {
@@ -73,12 +79,13 @@ class Wellface2CaptureView extends WatchUi.WatchFace {
             }
             _settling++;
         } else if (_step == 1) {
-            frame = FaceModel.update(frame, _snapshot, _config, CHANGE_SECOND);
-            _renderer.paint(dc, frame, false, RefreshPlan.minuteLayerChanged(CHANGE_SECOND, _config));
+            var changes = CHANGE_SECOND | CHANGE_PER_SECOND;
+            frame = FaceModel.update(frame, _snapshot, _config, changes);
+            _renderer.paint(dc, frame, false, RefreshPlan.minuteLayerChanged(changes, _config));
             _step = 2;
         } else {
             _renderer.paint(dc, frame, false, false);
-            ready();
+            ready(frame);
             return;
         }
         WatchUi.requestUpdate();
@@ -139,20 +146,23 @@ class Wellface2CaptureView extends WatchUi.WatchFace {
         }
     }
 
-    private function ready() as Void {
+    private function ready(frame as Frame or AodFrame) as Void {
         if (!_ready) {
             _ready = true;
-            reportCounts();
+            reportCounts(frame);
             System.println("capture: ready " + CaptureScenario.THEME + " " + CaptureScenario.NAME);
         }
     }
 
     (:capture)
-    private function reportCounts() as Void {
+    private function reportCounts(frame as Frame or AodFrame) as Void {
         _renderer.printDrawCounts();
+        var budget = FaceModel.drawBudget(frame);
+        System.println("capture: budget static=" + budget.staticCalls + " minute="
+            + budget.minuteCalls + " second=" + budget.secondCalls);
     }
 
     (:nocapture)
-    private function reportCounts() as Void {
+    private function reportCounts(frame as Frame or AodFrame) as Void {
     }
 }

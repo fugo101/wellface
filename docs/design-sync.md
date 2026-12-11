@@ -1,6 +1,6 @@
 # Design sync: where the built face differs from the final design
 
-The final design is `design/claude-design/FR265 Watch Face.dc.html` (Claude Design). This file lists where the face on the watch still differs from it, so the design can be brought up to date. When a change departs from the design, add a row under "Open differences"; when the design catches up, move it to "Resolved". The Wellface 2 design (issue #21) is in `design/wellface-2/`, with its generator and frames, and is not built yet; its differences have their own section, "Wellface 2", below.
+The final design is `design/claude-design/FR265 Watch Face.dc.html` (Claude Design). This file lists where the face on the watch still differs from it, so the design can be brought up to date. When a change departs from the design, add a row under "Open differences"; when the design catches up, move it to "Resolved". The Wellface 2 design (issue #21) is in `design/wellface-2/`, with its generator and frames. The capture build's differences have their own section, "Wellface 2", below.
 
 ## Open differences
 
@@ -29,15 +29,17 @@ Where Wellface 2 as built differs from `design/wellface-2/generate.py`. The gold
 |---|---|---|---|
 | Battery percentage `78%` | Starts at x 203 (203.19): the group of outline, nub and text is centered on the outline's ink and the text's vector ink right edge | Starts at x 204 (203.5), centered on the bitmap glyphs' ink right edge; the outline and nub move with it. Every frame with the sample battery of 78% | W2-06 (#29) |
 | Body Battery `42` | Starts at x 194 (194.16): the bolt and number centered as one group on x 208 with the vector advance | Starts at x 195 (194.5) with the bitmap advance (`4` 22 px and `2` 21 px); the bolt moves with it. Frame `bb-42` | W2-06 (#29) |
-| Body Battery bolt | Filled polygon | The model supplies one glyph with the design's anchor and paint. Glyph rendering is tracked in #35 | W2-10 (#33), #24 |
+| Body Battery bolt | Filled polygon | One tinted bitmap glyph at the model's anchor. The supersampled glyph coverage can differ at the edges of the polygon | W2-10 (#33), W2-13 (#36), Q74 |
 | Wellface 2 time ink | Fractional Saira outlines on fixed cells | Bitmap coverage rounds the ink edges to whole pixels. The 360 px atlas includes a faint outer column on the right of `4`, extending the centered outline envelope by about 1.3 px. Both sizes keep the design's cell advances | W2-05 (#28) |
-| Icons | Footprint, double chevron, stress wave and Body Battery bolt drawn as SVG shapes | Supersampled bitmap coverage at each supported size. The glyph map gives each icon one draw call at its model anchor. W2-13 adds icon painting | W2-12 (#35), #24 |
+| Icons | Footprint, double chevron and stress wave drawn as SVG shapes | Supersampled bitmap coverage at each supported size. The glyph map gives each icon one tinted text call at its model anchor | W2-12 (#35), W2-13 (#36), Q74 |
 | Bubble and battery icons | The heart uses two lobes and a tip. Missing stress uses a flat line. The battery uses a rounded outline and a nub | Each is one supersampled bitmap glyph at the design anchor. The battery's variable fill and missing-label dashes are still rectangles | W2-11 (#34) |
 | Draw tiers | The design counts lit ticks as minute calls, icons as their constituent shapes, and the awake static tier starts with the background disc | The renderer model moves lit ticks to static, counts one text call per icon and includes the awake clear. The raw and adjusted totals are both exported | W2-11 (#34), Q74 |
 | Footprint position after `1.147` and `100.000` | At 416 px, anchors are x 131 and x 166. At 360 px, anchors are x 114 and x 145 | Bitmap advances put the anchors at x 130 and x 167 at 416 px, and x 113 and x 144 at 360 px. Number anchors stay at the design positions | W2-08 (#31) |
 | Goal tick endpoints | SVG endpoints have fractional coordinates | Model endpoints for the unlit and lit ticks are rounded to whole pixels for `drawLine` | W2-08 (#31), W2-12 (#35) |
 | Date text | The SVG uses Saira outline advances and 2 px tracking | The bitmap uses whole-pixel advances and the same 2 px tracking. Both pieces start at the model's integer anchors | W2-12 (#35) |
-| W2-12 capture content | Complete high-power design | This capture draws the disc, well, lip, goal ticks, time, seconds and date. The pool, bubbles, battery and readouts arrive in W2-13 | W2-12 (#35) |
+| Body Battery capsule | SVG rounded corners and centered outline stroke | Connect IQ rasterizes the same model box and corner radius with its rounded-rectangle primitives. Edge coverage at the corners and outline may differ | W2-13 (#36) |
+| Bubble progress endpoints | SVG path follows the exact fractional sweep from twelve | `drawArc` truncates angles to whole degrees after conversion to Connect IQ's three-o'clock origin. An endpoint can differ by less than one degree. Full turns draw as circles | W2-13 (#36), Connect IQ platform notes |
+| Shape edges | SVG rasterization of circles, strokes and clipped pool | Connect IQ rasterizes these primitives and antialiases their edges. The pool clip starts at the snapped integer level and the waterline uses the model's integer rectangles. Review edge coverage alongside the SVGs | W2-13 (#36) |
 
 ## Resolved
 

@@ -30,12 +30,14 @@
 #   status bar excluded).
 #   --w2 <frame>: capture a Wellface 2 catalog frame and write its draw
 #   counts beside its PNG as <frame>.draws. The default theme is mint.
+#   --w2 all: capture every design frame for the device, plus the 360
+#   snap-boundary cases (also selectable as --w2 snap-bb-<BB>).
 #   --build-only: write PRGs to the same paths instead of taking captures.
 #   --timing: build a Wellface 2 PRG for scripts/timing-sim.sh.
 #   CAPTURE_FULL_REPAINT=1 forces the renderer's full repaint (its fallback
 #   when the graphics pool has no room) instead of the per-second path, for
-#   every capture of the run; a capture other than frame12 (Always On) whose
-#   log lacks the forced full repaint line stops that device (exit 2).
+#   every capture of the run; an awake capture whose log lacks the forced
+#   full repaint line stops that device (exit 2).
 #   Each capture waits for the line "capture: ready <theme> <scenario>",
 #   which the capture face prints once its final frame is painted, in the log
 #   of the monkeydo that loaded it, then 1 s more for the window to show the
@@ -89,7 +91,6 @@ W2=false
 W2_FRAME=""
 BUILD_ONLY=false
 TIMED=false
-SNAPSHOT=normal
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --gate) GATE=1; shift ;;
@@ -110,7 +111,7 @@ else
     caffeinate -di -w $$ &
 fi
 if [[ "$TIMED" == true ]]; then
-    if [[ "$BUILD_ONLY" != true || "$W2" != true || "$W2_FRAME" == aod* ]]; then
+    if [[ "$BUILD_ONLY" != true || "$W2" != true || "$W2_FRAME" == aod* || "$W2_FRAME" == all ]]; then
         die "--timing needs --build-only and an awake Wellface 2 frame"
     fi
     [[ "${CAPTURE_FULL_REPAINT:-}" != 1 ]] || die "--timing needs the buffer ladder"
@@ -132,18 +133,24 @@ THEMES="$(sed -n 's/^[[:blank:]]*const [A-Z][A-Z]* = "\([a-z][a-z]*\)";$/\1/p' "
 is_theme() { grep -qx "$1" <<<"$THEMES"; }
 if [[ "$W2" == true ]]; then
     [[ $GATE -eq 0 ]] || die "--gate is for the V1 captures"
-    SNAPSHOT="${W2_FRAME//-/_}"
-    if ! grep -qF "    function $SNAPSHOT() as Snapshot {" "$ROOT/catalog/CatalogSnapshots.mc"; then
+    FORCED_LINE="wellface: full repaint (forced)"
+    if [[ "$W2_FRAME" == all || "$W2_FRAME" == snap-bb-* ]]; then
+        [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to this Wellface 2 set"
+        if [[ "$W2_FRAME" == snap-bb-* ]]; then
+            export CIQ_DEVICE="${CIQ_DEVICE:-fr265s}"
+        fi
+    elif ! grep -qF "    function ${W2_FRAME//-/_}() as Snapshot {" "$ROOT/catalog/CatalogSnapshots.mc"; then
         die "unknown Wellface 2 frame: $W2_FRAME"
     fi
     THEMES="$(sed -n 's/.*name.equals("\([a-z][a-z]*\)").*/\1/p' "$ROOT/source/Theme.mc")"$'\nmint'
     SCENARIOS=("$W2_FRAME")
 fi
 
-# The captures of a run, as two parallel lists.
+# The captures of a run, with an optional Body Battery override.
 CAP_THEMES=()
 CAP_SCENARIOS=()
-add_capture() { CAP_THEMES+=("$1"); CAP_SCENARIOS+=("$2"); }
+CAP_BB=()
+add_capture() { CAP_THEMES+=("$1"); CAP_SCENARIOS+=("$2"); CAP_BB+=("${3:-null}"); }
 if [[ $GATE -eq 1 ]]; then
     [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to --gate, which captures every theme"
     is_theme "$GATE_THEME" || die "no theme \"$GATE_THEME\" in source/v1/Theme.mc"
@@ -157,6 +164,20 @@ else
     is_theme "$THEME" || die "unknown theme \"$THEME\" in CAPTURE_THEME (theme names are lowercase)"
     for scenario in "${SCENARIOS[@]}"; do add_capture "$THEME" "$scenario"; done
 fi
+
+prepare_device() {
+    if [[ "$W2_FRAME" != all && "$W2_FRAME" != snap-bb-* ]]; then
+        return 0
+    fi
+    local list theme scenario bb
+    list="$(python3 -I "$ROOT/tools/capture/scenarios.py" "$DEVICE" "$W2_FRAME")"
+    CAP_THEMES=()
+    CAP_SCENARIOS=()
+    CAP_BB=()
+    while read -r theme scenario bb; do
+        add_capture "$theme" "$scenario" "$bb"
+    done <<<"$list"
+}
 
 FULL_REPAINT=false
 [[ "${CAPTURE_FULL_REPAINT:-}" == "1" ]] && FULL_REPAINT=true
@@ -179,8 +200,12 @@ if ! grep -q "<iq:application id=\"$CAPTURE_APP_ID\"" "$SCENARIO_DIR/manifest.xm
     die "could not write the capture face's manifest from manifest.xml"
 fi
 
-# build_capture <theme> <scenario> <file.prg>: the capture face for $DEVICE.
+# build_capture <theme> <scenario> <file.prg> <bb>: the capture face for $DEVICE.
 build_capture() {
+    local snapshot=normal
+    if [[ "$W2" == true && "$4" == null ]]; then
+        snapshot="${2//-/_}"
+    fi
     cat >"$SCENARIO_DIR/Scenario.mc" <<EOF
 module CaptureScenario {
     const NAME = "$2";
@@ -188,10 +213,12 @@ module CaptureScenario {
     const FULL_REPAINT = $FULL_REPAINT;
     const WELLFACE2 = $W2;
     const TIMED = $TIMED;
+    (:wellface2)
+    const BB = $4;
 
     (:wellface2)
     function snapshot() as Snapshot {
-        return CatalogSnapshots.$SNAPSHOT();
+        return CatalogSnapshots.$snapshot();
     }
 }
 EOF
@@ -206,11 +233,12 @@ EOF
 
 build_device() {
     local i theme prg
+    prepare_device
     for ((i = 0; i < ${#CAP_THEMES[@]}; i++)); do
         theme="${CAP_THEMES[$i]}"
         prg="$OUT/$DEVICE/$theme/${CAP_SCENARIOS[$i]}.prg"
         mkdir -p "$OUT/$DEVICE/$theme"
-        build_capture "$theme" "${CAP_SCENARIOS[$i]}" "$prg"
+        build_capture "$theme" "${CAP_SCENARIOS[$i]}" "$prg" "${CAP_BB[$i]}"
         echo "built $prg"
     done
 }
@@ -271,9 +299,13 @@ shoot() {
             && ! grep -qxF "$FORCED_LINE" "$log"; then
         err="CAPTURE_FULL_REPAINT=1, but the capture face did not log \"$FORCED_LINE\""
     fi
-    if [[ -z "$err" && "$W2" == true ]] \
-            && ! grep -xE 'capture: draws static=[0-9]+ minute=[0-9]+ second=[0-9]+' "$log" >"${5:-/dev/null}"; then
-        err="the Wellface 2 capture did not log its draw counts"
+    if [[ -z "$err" && "$W2" == true ]]; then
+        if grep -qF 'wellface: no room for the ' "$log"; then
+            err="the Wellface 2 renderer fell back after a graphics pool allocation failed"
+        elif ! grep -xE 'capture: (draws|budget) static=[0-9]+ minute=[0-9]+ second=[0-9]+' \
+                "$log" >"${5:-/dev/null}"; then
+            err="the Wellface 2 capture did not log its draw counts"
+        fi
     fi
     [[ -z "$err" ]] || show_log=1
     # monkeydo is stopped before any error, so it never stays attached to the
@@ -351,6 +383,7 @@ capture_device() {
     local prg="$BIN/$DEVICE/capture.prg" i theme scenario png warmup cmp status=0
     local size="" got restarts=0
     local names=()
+    prepare_device
     mkdir -p "$BIN/$DEVICE"
     start_capture_sim
     i=0
@@ -358,7 +391,7 @@ capture_device() {
         theme="${CAP_THEMES[$i]}"
         scenario="${CAP_SCENARIOS[$i]}"
         png="$OUT/$DEVICE/$theme/$scenario.png"
-        build_capture "$theme" "$scenario" "$prg"
+        build_capture "$theme" "$scenario" "$prg" "${CAP_BB[$i]}"
         mkdir -p "$OUT/$DEVICE/$theme"   # after the build, so a failed build leaves no folder
         if [[ $i -eq 0 ]]; then
             # Warm-up: the same build loaded and captured once, thrown away.
