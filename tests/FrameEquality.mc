@@ -8,6 +8,21 @@ import Toybox.Lang;
 // records to its section here.
 (:test)
 module FrameEquality {
+    function staticSection(layer as StaticLayer) as Dictionary<String, String> {
+        var parts = {
+            "ring-background" => circle(layer.background),
+            "well" => circle(layer.well),
+            "lip" => circle(layer.lip)
+        } as Dictionary<String, String>;
+        for (var i = 0; i < layer.leftTicks.size(); i++) {
+            parts["steps-ticks-" + i] = line(layer.leftTicks[i]);
+        }
+        for (var i = 0; i < layer.rightTicks.size(); i++) {
+            parts["im-ticks-" + i] = line(layer.rightTicks[i]);
+        }
+        return parts;
+    }
+
     // The clock section of a frame: its records by part name.
     function clockSection(f as Frame) as Dictionary<String, String> {
         return {
@@ -15,6 +30,17 @@ module FrameEquality {
             "seconds" => text(f.seconds),
             "weekday" => text(f.weekday),
             "date" => text(f.date)
+        } as Dictionary<String, String>;
+    }
+
+    function goalSection(f as Frame) as Dictionary<String, String> {
+        return {
+            "steps" => text(f.leftArc.number),
+            "steps-icon" => icon(f.leftArc.icon),
+            "steps-lit" => count(f.litTicks.left),
+            "im" => text(f.rightArc.number),
+            "im-icon" => icon(f.rightArc.icon),
+            "im-lit" => count(f.litTicks.right)
         } as Dictionary<String, String>;
     }
 
@@ -29,16 +55,32 @@ module FrameEquality {
     }
 
     function framesEqual(a as Frame, b as Frame) as Boolean {
-        return describeFrame(a).equals(describeFrame(b));
+        return describeFrame(a).equals(describeFrame(b))
+            && sectionsEqual(staticSection(a.staticLayer), staticSection(b.staticLayer));
+    }
+
+    function sectionsEqual(a as Dictionary<String, String>, b as Dictionary<String, String>)
+            as Boolean {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        var keys = a.keys();
+        for (var i = 0; i < keys.size(); i++) {
+            var record = b[keys[i]];
+            if (record == null || !record.equals(a[keys[i]])) {
+                return false;
+            }
+        }
+        return true;
     }
 
     function aodFramesEqual(a as AodFrame, b as AodFrame) as Boolean {
         return describeAod(a).equals(describeAod(b));
     }
 
-    // Every section of a frame, in one string.
+    // The frame's changing sections, in one string for comparison and diagnostics.
     function describeFrame(f as Frame) as String {
-        return describe(clockSection(f));
+        return describe(clockSection(f)) + "|" + describe(goalSection(f));
     }
 
     function describeAod(f as AodFrame) as String {
@@ -48,7 +90,8 @@ module FrameEquality {
     // A section's records as "part=record" joined by "|", in a fixed part
     // order.
     function describe(section as Dictionary<String, String>) as String {
-        var parts = ["time", "seconds", "weekday", "date", "offset"] as Array<String>;
+        var parts = ["time", "seconds", "weekday", "date", "offset",
+            "steps", "steps-icon", "steps-lit", "im", "im-icon", "im-lit"] as Array<String>;
         var out = "";
         for (var i = 0; i < parts.size(); i++) {
             var record = section[parts[i]];
@@ -73,6 +116,28 @@ module FrameEquality {
     // P(x,y).
     function point(x as Number, y as Number) as String {
         return "P(" + x + "," + y + ")";
+    }
+
+    function circle(part as CirclePart) as String {
+        return "C(" + part.x + "," + part.y + "," + part.radius + "," + part.pen + ","
+            + part.color.format("%06X") + ")";
+    }
+
+    function line(part as LinePart) as String {
+        return "L(" + part.x1 + "," + part.y1 + "," + part.x2 + "," + part.y2 + ","
+            + part.pen + "," + part.color.format("%06X") + ")";
+    }
+
+    function icon(part as IconPart?) as String {
+        if (part == null) {
+            return "none";
+        }
+        var kind = part.kind == ICON_FOOTPRINT ? "footprint" : "chevron";
+        return "I(" + kind + "," + part.x + "," + part.y + "," + part.color.format("%06X") + ")";
+    }
+
+    function count(value as Number) as String {
+        return "N(" + value + ")";
     }
 
     function justify(side as Graphics.TextJustification) as String {

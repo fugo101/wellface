@@ -32,5 +32,7 @@ enum FramePart {
     // The date: the weekday and the dd/mm, placed as one group.
     PART_DATE = 4,
     // The whole Always On frame: its time, date and burn-in shift.
-    PART_AOD = 8
+    PART_AOD = 8,
+    // The lit-tick counts for both goal arcs in the static buffer.
+    PART_LIT_TICKS = 16
 }

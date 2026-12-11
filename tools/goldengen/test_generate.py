@@ -112,6 +112,42 @@ class Sections(unittest.TestCase):
         self.assertIsNone(clock["seconds"])
         self.assertEqual(clock["time"], "T(208,73,C,Time,0,8EE3B8,08:42)")
 
+    def test_static_layer_of_the_default_frame(self):
+        # The two fills and the 3 px lip share the center (208, 208).
+        # The first left tick is at 292 degrees; the last right tick is at
+        # 12 degrees. Their endpoints use radii 192 and 200, rounded half up.
+        static = exporter.static_section(self.catalog["416/mint/normal.svg"], self.fonts)
+        self.assertEqual(len(static), 33)
+        self.assertEqual(static["ring-background"], "C(208,208,208,0,1C2D25)")
+        self.assertEqual(static["well"], "C(208,208,184,0,0A100D)")
+        self.assertEqual(static["lip"], "C(208,208,186,3,406653)")
+        self.assertEqual(static["steps-ticks-0"], "L(30,136,23,133,4,4E7D65)")
+        self.assertEqual(static["im-ticks-14"], "L(248,20,250,12,4,4E7D65)")
+
+    def test_goals_of_the_default_frame(self):
+        # The Text base is 27. In the bitmap, 1.147 advances 8+6+8+13+12,
+        # and 95 advances 14+13. Leave 13 px for the icon gap (y 117).
+        # 1147 / 3110 lights 5 ticks and 95 / 150 lights 9, both in progress.
+        goals = exporter.goal_section(self.catalog["416/mint/normal.svg"], self.fonts)
+        self.assertEqual(goals, {
+            "steps": "T(70,99,L,Text,0,FFFFFF,1.147)",
+            "steps-icon": "I(footprint,130,117,8C8C8C)",
+            "steps-lit": "N(5)",
+            "im": "T(346,99,R,Text,0,FFFFFF,95)",
+            "im-icon": "I(chevron,306,117,8C8C8C)",
+            "im-lit": "N(9)",
+        })
+
+    def test_goal_presence_controls_icon_presence_even_when_value_is_missing(self):
+        snapshot = replace(design.Snapshot(), steps=None, im_goal=0)
+        goals = exporter.goal_section(snapshot, self.fonts)
+        self.assertEqual(goals["steps"], "T(70,99,L,Text,0,FFFFFF,--)")
+        self.assertEqual(goals["steps-icon"], "I(footprint,99,117,8C8C8C)")
+        self.assertEqual(goals["steps-lit"], "N(0)")
+        self.assertEqual(goals["im"], "T(346,99,R,Text,0,FFFFFF,95)")
+        self.assertIsNone(goals["im-icon"])
+        self.assertEqual(goals["im-lit"], "N(0)")
+
     def test_always_on_at_0808_shifts_time_and_date_by_the_path(self):
         # Minute 8 x 60 + 8 = 488, 488 mod 32 = 8: offset (0, 4) in the
         # spec's path. Mint AOD ink: accent x 0.38 / luma(accent) = 436B57.
@@ -133,9 +169,12 @@ class Sections(unittest.TestCase):
             awake += section == "clock"
             aod += section == "aod"
             self.assertIn(exporter.grammar.function_name(section, path), names)
+            if section == "clock":
+                self.assertIn(exporter.grammar.function_name("static", path), names)
+                self.assertIn(exporter.grammar.function_name("goal", path), names)
         # Mint: 21 awake frames and 2 AOD frames; five other themes: 3 and 1.
         self.assertEqual((awake, aod), (21 + 5 * 3, 2 + 5))
-        self.assertEqual(len(names), awake + aod)
+        self.assertEqual(len(names), 3 * awake + aod)
 
 
 @unittest.skipUnless(HAVE_DESIGN, "no design fonts: run scripts/get-design-fonts.sh")

@@ -133,9 +133,12 @@ def _check_cells(text, font):
                          f"{centers}, the design at {list(text.xs)}: run scripts/gen-fonts.sh")
 
 
-def _texts(snapshot, fonts: dict, roles) -> dict:
+def _drawing(snapshot, fonts: dict):
     with bitmap_measure(fonts):
-        art = design.face_drawing(snapshot)
+        return design.face_drawing(snapshot)
+
+
+def _texts(art, roles) -> dict:
     texts = {}
     for text in art.texts:
         if text.role in roles:
@@ -151,18 +154,68 @@ AOD_PARTS = ("time", "weekday", "date")
 
 def clock_section(snapshot, fonts: dict) -> dict:
     """The awake time, seconds (none without a second) and date."""
-    texts = _texts(snapshot, fonts, CLOCK_PARTS)
+    texts = _texts(_drawing(snapshot, fonts), CLOCK_PARTS)
     return {part: text_part(texts[part], fonts) if part in texts else None
             for part in CLOCK_PARTS}
 
 
 def aod_section(snapshot, fonts: dict) -> dict:
     """The Always On time and date, already shifted, and the shift itself."""
-    texts = _texts(snapshot, fonts, AOD_PARTS)
+    texts = _texts(_drawing(snapshot, fonts), AOD_PARTS)
     hours, minutes = map(int, snapshot.time.split(":"))
     return {
         **{part: text_part(texts[part], fonts) for part in AOD_PARTS},
         "offset": grammar.point(*design.aod_offset(hours * 60 + minutes)),
+    }
+
+
+def static_section(snapshot, fonts: dict) -> dict:
+    """The disc, well, lip and unlit ticks, in order within each arc."""
+    art = _drawing(snapshot, fonts)
+    g = design.layout(snapshot.size)
+    parts = {}
+    tick_indices = {"steps-ticks": 0, "im-ticks": 0}
+    for shape in art.shapes:
+        if shape.role in ("ring-background", "well", "lip"):
+            (x, y), = shape.points
+            pen = g.lip_pen if shape.role == "lip" else 0
+            parts[shape.role] = grammar.circle(
+                design.half_up(x), design.half_up(y), design.half_up(shape.radius - pen / 2),
+                pen, shape.paint,
+            )
+        elif shape.role in tick_indices:
+            (x1, y1), (x2, y2) = shape.points
+            part = f"{shape.role}-{tick_indices[shape.role]}"
+            parts[part] = grammar.line(
+                *(design.half_up(p) for p in (x1, y1, x2, y2, 2 * shape.radius)), shape.paint,
+            )
+            tick_indices[shape.role] += 1
+    return parts
+
+
+def icon_part(art, role: str, kind: str) -> str | None:
+    """Reduce an icon's primitives to one glyph with their common paint."""
+    paints = {shape.paint for shape in art.shapes if shape.role == role}
+    if not paints:
+        return None
+    if len(paints) != 1 or None in paints or role not in art.icon_anchors:
+        raise SystemExit(f"{role}: expected one paint and a design anchor for the glyph")
+    x, y = art.icon_anchors[role]
+    return grammar.icon(kind, design.half_up(x), design.half_up(y), paints.pop())
+
+
+def goal_section(snapshot, fonts: dict) -> dict:
+    """The numbers and glyphs, and the lit-tick count in each arc."""
+    art = _drawing(snapshot, fonts)
+    texts = _texts(art, ("steps", "im"))
+    count = design.layout(snapshot.size).tick_count
+    return {
+        "steps": text_part(texts["steps"], fonts),
+        "steps-icon": icon_part(art, "steps-icon", "footprint"),
+        "steps-lit": grammar.count(design.goal_ticks(snapshot.steps, snapshot.steps_goal, count)),
+        "im": text_part(texts["im"], fonts),
+        "im-icon": icon_part(art, "im-icon", "chevron"),
+        "im-lit": grammar.count(design.goal_ticks(snapshot.im, snapshot.im_goal, count)),
     }
 
 
@@ -172,6 +225,8 @@ def aod_section(snapshot, fonts: dict) -> dict:
 SECTIONS = (
     ("clock", lambda snapshot: snapshot.mode == "awake", clock_section),
     ("aod", lambda snapshot: snapshot.mode == "aod", aod_section),
+    ("static", lambda snapshot: snapshot.mode == "awake", static_section),
+    ("goal", lambda snapshot: snapshot.mode == "awake", goal_section),
 )
 
 
