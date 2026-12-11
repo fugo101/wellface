@@ -20,7 +20,8 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Connect IQ SDK 9.3.0 needs Ubuntu 22.04 (its simulator fails on 24.04;
+    # Connect IQ SDK 9.3.0 needed Ubuntu 22.04 (its simulator failed on 24.04;
+    # 9.3.1's release notes say its simulator runs on 24.04, not yet tried here;
     # the hosted ubuntu-22.04 runner label retires in 2027-04), so the job runs
     # in a container. The digest pins the tag; Dependabot does not update it.
     container:
@@ -35,8 +36,8 @@ jobs:
     env:
       # Garmin's SDK zip is downloaded from Garmin on every run and never
       # committed, cached or republished (Connect IQ developer agreement).
-      SDK_ZIP: connectiq-sdk-lin-9.3.0-2026-10-20-95888f262.zip
-      SDK_SHA256: 1653cc98edd70029670a3e3fcd4ad6e746974a8b758a7b736a4e11506dfd8bc8
+      SDK_ZIP: connectiq-sdk-lin-9.3.1-2026-12-07-7ab200325.zip
+      SDK_SHA256: 3547bb543c276a1bdf9a5c28638ebec83cb473cd92174994c2e08297882488f4
       # Unofficial CLI that downloads the device files through Garmin's SDK
       # Manager API (lindell/connect-iq-sdk-manager-cli, Apache-2.0).
       CLI_VERSION: 0.8.4
