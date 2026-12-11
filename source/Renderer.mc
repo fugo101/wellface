@@ -22,10 +22,10 @@ class Renderer {
     private var _everyMinute as Number;
     private var _everySecond as Number;
 
-    function initialize(fonts as Fonts) {
+    function initialize(fonts as Fonts, config as ResolvedFaceConfig) {
         _fonts = fonts;
-        _everyMinute = RefreshPlan.everyMinuteParts();
-        _everySecond = RefreshPlan.everySecondParts();
+        _everyMinute = RefreshPlan.everyMinuteParts(config);
+        _everySecond = RefreshPlan.everySecondParts(config);
     }
 
     // On wake or show, display the first stale frame before rebuilding. A

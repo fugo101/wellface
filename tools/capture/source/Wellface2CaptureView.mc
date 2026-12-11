@@ -19,7 +19,7 @@ class Wellface2CaptureView extends WatchUi.WatchFace {
     function initialize() {
         WatchFace.initialize();
         _config = FaceModel.resolve(new FaceConfig(CaptureScenario.THEME));
-        _renderer = new Renderer(new Fonts());
+        _renderer = new Renderer(new Fonts(), _config);
         _renderer.forceFullRepaint = CaptureScenario.FULL_REPAINT;
         _snapshot = CaptureScenario.snapshot();
         if (CaptureScenario.TIMED) {
@@ -74,7 +74,7 @@ class Wellface2CaptureView extends WatchUi.WatchFace {
             _settling++;
         } else if (_step == 1) {
             frame = FaceModel.update(frame, _snapshot, _config, CHANGE_SECOND);
-            _renderer.paint(dc, frame, false, RefreshPlan.minuteLayerChanged(CHANGE_SECOND));
+            _renderer.paint(dc, frame, false, RefreshPlan.minuteLayerChanged(CHANGE_SECOND, _config));
             _step = 2;
         } else {
             _renderer.paint(dc, frame, false, false);
@@ -110,7 +110,7 @@ class Wellface2CaptureView extends WatchUi.WatchFace {
             _frame = frame;
             _wake = false;
             _renderer.paint(dc, frame, RefreshPlan.staticLayerChanged(before, frame),
-                RefreshPlan.minuteLayerChanged(changes));
+                RefreshPlan.minuteLayerChanged(changes, _config));
         } else {
             frame = FaceModel.update(frame, _snapshot, _config, changes);
             _renderer.paint(dc, frame, false, false);

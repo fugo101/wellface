@@ -237,6 +237,10 @@ class Frame {
     public var pool as PoolPart? = null;
     public var waterline as Array<RectPart> = [] as Array<RectPart>;
     public var bbReadout as BbReadoutPart;
+    public var leftBubble as BubblePart;
+    public var rightBubble as BubblePart;
+    public var secondBubbleParts as Number;
+    public var topReadout as BatteryPart = new BatteryPart();
     // HH:MM as one string in the Time font, centered on the face: the
     // font's fixed digit and colon cells place each glyph.
     public var time as TextPart = new TextPart(FONT_TIME, Graphics.TEXT_JUSTIFY_CENTER, 0);
@@ -249,9 +253,16 @@ class Frame {
     public var date as TextPart =
         new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, Layout.DATE_TRACKING);
 
-    function initialize(staticLayer as StaticLayer, bbReadout as BbReadoutPart) {
+    function initialize(staticLayer as StaticLayer, bbReadout as BbReadoutPart,
+            config as ResolvedFaceConfig) {
         self.staticLayer = staticLayer;
         self.bbReadout = bbReadout;
+        var theme = config.theme;
+        var leftIcon = Metrics.bubbleIcon(FaceConfigs.DEFAULT_METRICS[FIELD_LEFT_BUBBLE]) as IconKind;
+        var rightIcon = Metrics.bubbleIcon(FaceConfigs.DEFAULT_METRICS[FIELD_RIGHT_BUBBLE]) as IconKind;
+        leftBubble = new BubblePart(Layout.HR_CENTER_X, Layout.HR_CENTER_Y, leftIcon, theme);
+        rightBubble = new BubblePart(Layout.STRESS_CENTER_X, Layout.STRESS_CENTER_Y, rightIcon, theme);
+        secondBubbleParts = RefreshPlan.secondBubbleParts(config);
     }
 }
 
@@ -346,8 +357,16 @@ module FaceModel {
     function readPlan(config as ResolvedFaceConfig, inAod as Boolean) as ReadPlan {
         var plan = new ReadPlan(inAod);
         if (!inAod) {
+            plan.readBattery = Metrics.isWatchBattery(config.metricOf(FIELD_TOP_READOUT));
             for (var field = 0; field < FaceConfigs.DEFAULT_METRICS.size(); field++) {
                 var metric = config.metricOf(field as Field);
+                if (field == FIELD_TOP_READOUT || Metrics.isWatchBattery(metric)) {
+                    continue;
+                }
+                if ((field == FIELD_LEFT_BUBBLE || field == FIELD_RIGHT_BUBBLE)
+                        && Metrics.bubbleIcon(metric) == null) {
+                    continue;
+                }
                 var reads = Metrics.readsEverySecond(metric) ? plan.everySecond : plan.everyMinute;
                 if (reads.indexOf(metric) < 0) {
                     reads.add(metric);
@@ -390,11 +409,73 @@ module FaceModel {
         return update(null, snapshot, config, CHANGE_ALL);
     }
 
+    (:wellface2)
+    function drawBudget(frame as Frame or AodFrame) as DrawBudget {
+        // One text call for time and one for each of the two tracked date parts.
+        var clock = textCalls(frame.time) + textCalls(frame.weekday) + textCalls(frame.date);
+        if (frame instanceof AodFrame) {
+            return new DrawBudget(1, clock, 0);
+        }
+        var layer = frame.staticLayer;
+        // Clear and three circles, then every unlit tick and the currently lit ticks.
+        var staticCalls = 4 + layer.leftTicks.size() + layer.rightTicks.size()
+            + frame.litTicks.left + frame.litTicks.right;
+        var minuteCalls = clock + textCalls(frame.leftArc.number) + textCalls(frame.rightArc.number)
+            + iconCalls(frame.leftArc.icon) + iconCalls(frame.rightArc.icon)
+            + textCalls(frame.bbReadout.number) + iconCalls(frame.bbReadout.bolt)
+            + rectCalls(frame.bbReadout.capsuleFill) + rectCalls(frame.bbReadout.capsuleOutline)
+            + frame.waterline.size();
+        if (frame.pool != null) {
+            minuteCalls += 3; // Set clip, fill the circle, restore clip.
+        }
+        var battery = frame.topReadout;
+        minuteCalls += iconCalls(battery.icon) + textCalls(battery.number)
+            + rectCalls(battery.fill) + battery.dashes.size();
+
+        var left = bubbleCalls(frame.leftBubble);
+        var right = bubbleCalls(frame.rightBubble);
+        var secondBubbles = frame.secondBubbleParts;
+        var secondCalls = textCalls(frame.seconds);
+        if ((secondBubbles & PART_HR) != 0) {
+            secondCalls += left;
+        } else {
+            minuteCalls += left;
+        }
+        if ((secondBubbles & PART_STRESS) != 0) {
+            secondCalls += right;
+        } else {
+            minuteCalls += right;
+        }
+        return new DrawBudget(staticCalls, minuteCalls, secondCalls);
+    }
+
+    (:wellface2)
+    function textCalls(part as TextPart) as Number {
+        return part.text.length() > 0 ? 1 : 0;
+    }
+
+    (:wellface2)
+    function iconCalls(part as IconPart?) as Number {
+        return part == null ? 0 : 1;
+    }
+
+    (:wellface2)
+    function rectCalls(part as RectPart?) as Number {
+        return part == null ? 0 : 1;
+    }
+
+    (:wellface2)
+    function bubbleCalls(bubble as BubblePart) as Number {
+        // The moat, optional circles and progress, and the glyph and number.
+        return 1 + (bubble.track == null ? 0 : 1) + (bubble.fill == null ? 0 : 1)
+            + (bubble.sweep > 0 ? 1 : 0) + iconCalls(bubble.icon) + textCalls(bubble.number);
+    }
+
     // The high-power frame for a snapshot and a resolved face config,
     // recomputing only what `changes` (ChangeKind bits) can change: the
     // clock sets the time and the date, the second sets the seconds, and
-    // minute data sets the goal arcs and their lit counts, and the pool,
-    // waterline and readout.
+    // minute data sets the goals, pool, waterline and battery. The bubbles
+    // follow the cadence of their mapped metrics.
     // `previous` is updated in place and returned; without one, a new frame
     // is computed in full. The result equals compute(snapshot, config)
     // provided `changes` covers every change since `previous` was computed
@@ -409,10 +490,10 @@ module FaceModel {
         }
         var frame = previous;
         if (frame == null) {
-            frame = newFrame(config.theme);
+            frame = newFrame(config);
             changes = CHANGE_ALL;
         }
-        var parts = RefreshPlan.invalidated(changes);
+        var parts = RefreshPlan.invalidatedForBubbles(changes, frame.secondBubbleParts);
         if ((parts & PART_TIME) != 0) {
             frame.time.text = timeText(snapshot);
         }
@@ -436,7 +517,117 @@ module FaceModel {
             var value = Metrics.poolValue(config.metricOf(FIELD_POOL), snapshot);
             setPoolParts(frame, value, config.theme);
         }
+        if ((parts & PART_HR) != 0) {
+            setBubble(frame.leftBubble, config.metricOf(FIELD_LEFT_BUBBLE), snapshot, config.theme);
+        }
+        if ((parts & PART_STRESS) != 0) {
+            setBubble(frame.rightBubble, config.metricOf(FIELD_RIGHT_BUBBLE), snapshot, config.theme);
+        }
+        if ((parts & PART_BATTERY) != 0) {
+            var battery = Metrics.batteryValue(config.metricOf(FIELD_TOP_READOUT), snapshot);
+            setBattery(frame.topReadout, battery, config.theme);
+        }
         return frame;
+    }
+
+    (:wellface2)
+    function setBattery(part as BatteryPart, value as Number?, theme as Theme) as Void {
+        var color = theme.gray;
+        if (value != null && value <= Layout.BATTERY_RED_END) {
+            color = theme.red;
+        } else if (value != null && value <= Layout.BATTERY_ORANGE_END) {
+            color = theme.orange;
+        }
+        var number = part.number;
+        number.text = value == null ? "" : value.format("%d") + "%";
+        number.color = color;
+        var textOffset = Layout.BATTERY_WIDTH + Layout.BATTERY_NUB_WIDTH + Layout.BATTERY_TEXT_GAP;
+        var dashStep = Layout.BATTERY_DASH_WIDTH + Layout.BATTERY_DASH_GAP;
+        var inkRight = Layout.BATTERY_DASH_COUNT * dashStep - Layout.BATTERY_DASH_GAP;
+        if (value != null) {
+            var percentAdvance = FontCatalog.entry(FONT_SMALL).widths['%'] as Number;
+            inkRight = trackedWidth(number.text, FONT_SMALL, 0) - percentAdvance
+                + Wellface2Fonts.SMALL_PERCENT_INK_RIGHT;
+        }
+        // Center from the outside edge of the outline pen to the last pixel
+        // of the label, keeping the quarter-pixel term until the final round.
+        var x = (4 * Layout.CENTER_X - 2 * (textOffset + inkRight) + Layout.BATTERY_PEN + 2) / 4;
+        part.icon.x = x + Layout.BATTERY_WIDTH / 2;
+        part.icon.color = color;
+        number.x = x + textOffset;
+        part.dashes = [] as Array<RectPart>;
+        part.fill = null;
+        if (value == null) {
+            for (var i = 0; i < Layout.BATTERY_DASH_COUNT; i++) {
+                part.dashes.add(new RectPart(number.x + i * dashStep,
+                    Layout.BATTERY_BASELINE_Y - Layout.BATTERY_DASH_RISE,
+                    Layout.BATTERY_DASH_WIDTH, Layout.BATTERY_DASH_HEIGHT, 0, 0, color));
+            }
+        } else {
+            var inset = Layout.BATTERY_FILL_INSET;
+            var percent = Layout.PERCENT_MAX;
+            var fillWidth = ((Layout.BATTERY_WIDTH - 2 * inset) * value + percent / 2) / percent;
+            if (fillWidth < Layout.BATTERY_MIN_FILL) {
+                fillWidth = Layout.BATTERY_MIN_FILL;
+            }
+            part.fill = new RectPart(x + inset, Layout.BATTERY_Y - Layout.BATTERY_HEIGHT / 2 + inset,
+                fillWidth, Layout.BATTERY_HEIGHT - 2 * inset, 0, 0, color);
+        }
+    }
+
+    (:wellface2)
+    function setBubble(bubble as BubblePart, metric as Metric, snapshot as Snapshot,
+            theme as Theme) as Void {
+        var kind = Metrics.bubbleIcon(metric);
+        var value = Metrics.bubbleValue(metric, snapshot);
+        bubble.icon.kind = kind == null ? bubble.defaultIcon : kind;
+        bubble.number.text = formatGoalValue(value);
+        if (bubble.icon.kind == ICON_HEART) {
+            setHeartRate(bubble, value, snapshot.hrZones, theme);
+        } else {
+            setStress(bubble, value, theme);
+        }
+    }
+
+    (:wellface2)
+    function setHeartRate(bubble as BubblePart, value as Number?, bounds as Array<Number>?,
+            theme as Theme) as Void {
+        var zone = 0;
+        if (value != null && bounds != null) {
+            while (zone < bounds.size() && zone < theme.zones.size() && value >= bounds[zone]) {
+                zone++;
+            }
+        }
+        var color = zone == 0 ? theme.gray : theme.zones[zone - 1];
+        bubble.sweep = Layout.TURN * 10 * zone / theme.zones.size();
+        bubble.progressColor = color;
+        bubble.icon.color = color;
+    }
+
+    (:wellface2)
+    function setStress(bubble as BubblePart, value as Number?, theme as Theme) as Void {
+        var critical = value != null && value > Layout.STRESS_THRESHOLDS[1];
+        var color = theme.accent;
+        if (value == null) {
+            bubble.icon.kind = ICON_STRESS_FLAT;
+            color = theme.gray;
+        } else if (value > Layout.STRESS_THRESHOLDS[0]) {
+            color = theme.orange;
+        }
+        if (critical) {
+            bubble.track = null;
+            bubble.fill = bubble.centeredCircle(Layout.STRESS_FILL_RADIUS, 0, theme.red);
+        } else {
+            bubble.fill = null;
+            if (bubble.track == null) {
+                bubble.track = bubble.centeredCircle(Layout.BUBBLE_RING_RADIUS,
+                    Layout.BUBBLE_RING_PEN, theme.track);
+            }
+        }
+        bubble.sweep = value == null || critical ? 0 : Layout.TURN * 10 * value / Layout.PERCENT_MAX;
+        bubble.progressColor = color;
+        bubble.icon.color = critical ? theme.ink : color;
+        bubble.number.color = critical ? theme.ink : theme.white;
     }
 
     function setPoolParts(frame as Frame, value as Number?, theme as Theme) as Void {
@@ -593,8 +784,9 @@ module FaceModel {
     // A new frame with everything set that only the face config decides:
     // the static layer and where the time, seconds and date are anchored,
     // and their colors.
-    function newFrame(theme as Theme) as Frame {
-        var frame = new Frame(new StaticLayer(theme), newBbReadout());
+    function newFrame(config as ResolvedFaceConfig) as Frame {
+        var theme = config.theme;
+        var frame = new Frame(new StaticLayer(theme), newBbReadout(), config);
         frame.time.x = Layout.CENTER_X;
         frame.time.y = lineTop(Layout.TIME_BASELINE_Y, FONT_TIME);
         frame.time.color = theme.accent;
@@ -695,7 +887,7 @@ module FaceModel {
     // config needs a null previous.
     function updateAod(previous as AodFrame?, snapshot as Snapshot,
             config as ResolvedFaceConfig, changes as Number) as AodFrame {
-        if (previous != null && (RefreshPlan.invalidated(changes) & PART_AOD) == 0) {
+        if (previous != null && (changes & CHANGE_CLOCK) == 0) {
             return previous;
         }
         return computeAod(snapshot, config);

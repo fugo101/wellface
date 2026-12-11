@@ -55,6 +55,18 @@ module GoldenTest {
         return pool && waterline && readout;
     }
 
+    function readouts(snapshot as Snapshot, theme as String, logger as Test.Logger,
+            expectedHr as Dictionary<String, String>, expectedStress as Dictionary<String, String>,
+            expectedBattery as Dictionary<String, String>, expectedDraws as Dictionary<String, String>)
+            as Boolean {
+        var frame = FaceModel.compute(snapshot, config(theme));
+        var hr = matches(expectedHr, FrameEquality.bubbleSection(frame.leftBubble), logger);
+        var stress = matches(expectedStress, FrameEquality.bubbleSection(frame.rightBubble), logger);
+        var battery = matches(expectedBattery, FrameEquality.batterySection(frame.topReadout), logger);
+        var draws = DrawBudgetTest.matches(expectedDraws, frame, logger);
+        return hr && stress && battery && draws;
+    }
+
     (:test)
     function long_press(logger as Test.Logger) as Boolean {
         var targets = FaceModel.longPressTargets(config("mint"));

@@ -737,6 +737,7 @@ def draw_battery(art, value, g):
     x = g.center - (text_offset + text_end - g.battery_pen / 2) / 2
     text_x = x + text_offset
     y = cy - height / 2
+    art.icon_anchors["battery-icon"] = (x + width / 2, cy)
     art.rect("battery", x, y, width, height, "none", g.battery_pen, color, g.battery_corner)
     art.rect("battery", x + width, cy - nub_h / 2, nub_w, nub_h, color)
     if value is None:
@@ -769,6 +770,7 @@ def draw_ring(art, role, x, y, g, fraction, color, track):
 
 
 def draw_heart(art, x, y, g, color):
+    art.icon_anchors["hr-icon"] = (x, y)
     size = g.heart_half_size
     dx, dy, radius = (factor * size for factor in g.heart_lobe)
     for cx in (x - dx, x + dx):
@@ -777,6 +779,7 @@ def draw_heart(art, x, y, g, color):
 
 
 def draw_stress_icon(art, x, y, g, missing, color):
+    art.icon_anchors["stress-icon"] = (x, y)
     width = g.stress_icon_width
     start = x - width / 2
     if missing:

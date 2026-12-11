@@ -11,7 +11,8 @@ enum Metric {
     METRIC_INTENSITY_MINUTES,
     METRIC_HEART_RATE,
     METRIC_STRESS,
-    METRIC_BODY_BATTERY
+    METRIC_BODY_BATTERY,
+    METRIC_WATCH_BATTERY
 }
 
 // Glyphs shown beside metric numbers (Q64, Q74).
@@ -19,7 +20,11 @@ enum Metric {
 enum IconKind {
     ICON_FOOTPRINT,
     ICON_CHEVRON,
-    ICON_BOLT
+    ICON_BOLT,
+    ICON_HEART,
+    ICON_STRESS,
+    ICON_STRESS_FLAT,
+    ICON_BATTERY
 }
 
 (:wellface2)
@@ -58,6 +63,34 @@ module Metrics {
     // Body Battery is the only metric with a pool treatment in the design.
     function poolValue(metric as Metric, snapshot as Snapshot) as Number? {
         return metric == METRIC_BODY_BATTERY ? snapshot.bb : null;
+    }
+
+    (:wellface2)
+    function isWatchBattery(metric as Metric) as Boolean {
+        return metric == METRIC_WATCH_BATTERY;
+    }
+
+    (:wellface2)
+    function batteryValue(metric as Metric, snapshot as Snapshot) as Number? {
+        return isWatchBattery(metric) ? snapshot.battery : null;
+    }
+
+    (:wellface2)
+    function bubbleIcon(metric as Metric) as IconKind? {
+        switch (metric) {
+            case METRIC_HEART_RATE: return ICON_HEART;
+            case METRIC_STRESS: return ICON_STRESS;
+        }
+        return null;
+    }
+
+    (:wellface2)
+    function bubbleValue(metric as Metric, snapshot as Snapshot) as Number? {
+        switch (metric) {
+            case METRIC_HEART_RATE: return snapshot.hr;
+            case METRIC_STRESS: return snapshot.stress;
+        }
+        return null;
     }
 
     function goalIcon(metric as Metric) as IconKind? {

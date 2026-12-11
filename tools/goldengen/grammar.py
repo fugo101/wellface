@@ -52,6 +52,12 @@ def circle(x: int, y: int, radius: int, pen: int, paint: str) -> str:
     return f"C({_integer(x)},{_integer(y)},{_integer(radius)},{_integer(pen)},{color(paint)})"
 
 
+def arc(x: int, y: int, radius: int, pen: int, sweep: int, paint: str) -> str:
+    """A(x,y,radius,pen,sweep,color): clockwise from twelve, in tenths of a degree."""
+    geometry = ",".join(map(_integer, (x, y, radius, pen, sweep)))
+    return f"A({geometry},{color(paint)})"
+
+
 def box(x: int, y: int, width: int, height: int) -> str:
     """B(x,y,width,height): the bounds of a clip or reserved area."""
     return "B(" + ",".join(map(_integer, (x, y, width, height))) + ")"
@@ -79,6 +85,11 @@ def icon(kind: str, x: int, y: int, paint: str) -> str:
 def count(value: int) -> str:
     """N(count): the number of lit ticks in an arc."""
     return f"N({_integer(value)})"
+
+
+def draws(static: int, minute: int, second: int) -> str:
+    """D(static,minute,second): the primitive totals for each draw tier."""
+    return "D(" + ",".join(map(_integer, (static, minute, second))) + ")"
 
 
 def hit_target(x: int, y: int, radius: int, complication: int) -> str:

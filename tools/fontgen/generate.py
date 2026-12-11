@@ -406,6 +406,9 @@ WELLFACE2_ICONS = (
     ("CHEVRON", 0xE011),
     ("STRESS", 0xE012),
     ("BOLT", 0xE013),
+    ("HEART", 0xE014),
+    ("STRESS_FLAT", 0xE015),
+    ("BATTERY", 0xE016),
 )
 
 # --- Rendering ------------------------------------------------------------------
@@ -636,19 +639,39 @@ def render_wellface2_icons(layout: dict) -> tuple[list[Glyph], Metrics]:
                 # The SVG uses a miter at the peak and round caps at the ends.
                 draw.polygon([point(-nx, y - h - ny), point(0, y - h - pen * length / (2 * w)),
                               point(nx, y - h - ny)], fill=255)
-        elif name == "STRESS":
+        elif name in ("STRESS", "STRESS_FLAT"):
             width = layout["STRESS_ICON_WIDTH"]
             amplitude = layout["STRESS_ICON_AMPLITUDE"]
             segments = layout["STRESS_ICON_SEGMENTS"]
             cycles = layout["STRESS_ICON_HALF_CYCLES"]
-            points = [point(width * i / segments - width / 2,
-                            -amplitude * math.cos(math.pi * i * cycles / segments))
-                      for i in range(segments + 1)]
+            points = ([point(-width / 2, 0), point(width / 2, 0)] if name == "STRESS_FLAT" else
+                      [point(width * i / segments - width / 2,
+                             -amplitude * math.cos(math.pi * i * cycles / segments))
+                       for i in range(segments + 1)])
             stroke_polyline(draw, points, layout["ICON_PEN"] * ss)
-        else:
+        elif name == "BOLT":
             factor = layout["BOLT_HALF_SIZE"] / 1000
             draw.polygon([point(x * factor, y * factor) for x, y in layout["BOLT_VERTICES_X1000"]],
                          fill=255)
+        elif name == "HEART":
+            factor = layout["HEART_HALF_SIZE"] / 1000
+            dx, dy, radius = (n * factor for n in layout["HEART_LOBE_X1000"])
+            for x in (-dx, dx):
+                draw.ellipse((*point(x - radius, dy - radius), *point(x + radius, dy + radius)),
+                             fill=255)
+            draw.polygon([point(x * factor, y * factor) for x, y in layout["HEART_TIP_X1000"]],
+                         fill=255)
+        elif name == "BATTERY":
+            w, h = layout["BATTERY_WIDTH"] / 2, layout["BATTERY_HEIGHT"] / 2
+            pen = layout["BATTERY_PEN"] / 2
+            corner = layout["BATTERY_CORNER"]
+            draw.rounded_rectangle((*point(-w - pen, -h - pen), *point(w + pen, h + pen)),
+                                   radius=(corner + pen) * ss, fill=255)
+            draw.rounded_rectangle((*point(-w + pen, -h + pen), *point(w - pen, h - pen)),
+                                   radius=(corner - pen) * ss, fill=0)
+            nub = layout["BATTERY_NUB_HEIGHT"] / 2
+            draw.rectangle((*point(w, -nub), *point(w + layout["BATTERY_NUB_WIDTH"], nub)),
+                           fill=255)
 
         image = image.reduce(ss)
         bounds = image.getbbox()
@@ -856,7 +879,7 @@ def write_catalog(path: Path, entries: list[CatalogEntry], icon_size: int,
     path.write_text("\n".join(lines) + "\n")
 
 
-def write_wellface2_extras(out: Path, size: str, layout: dict, text: FontSpec,
+def write_wellface2_extras(out: Path, size: str, layout: dict, text: FontSpec, small: FontSpec,
                            source: SourceFont) -> None:
     font_dir = out / "resources-wellface2" / f"round-{size}"
     font_dir.mkdir(parents=True, exist_ok=True)
@@ -864,6 +887,7 @@ def write_wellface2_extras(out: Path, size: str, layout: dict, text: FontSpec,
                    glyphs=LETTERS + DIGITS + "/", tracking=layout["DATE_TRACKING"])
     date_glyphs, date_metrics = render_font(date, source)
     icon_glyphs, icon_metrics = render_wellface2_icons(layout)
+    (percent,), _ = render_font(replace(small, glyphs="%"), source)
     write_fnt(font_dir, date.file, source.face, date.size, date_glyphs,
               date_metrics, pack(date_glyphs))
     write_fnt(font_dir, "wellface2_icons", "Wellface2-Icons", icon_metrics.line_height,
@@ -883,6 +907,8 @@ def write_wellface2_extras(out: Path, size: str, layout: dict, text: FontSpec,
         f"    const ICON_ANCHOR_Y = {icon_metrics.base};",
         "    const ICON_RESOURCE = Rez.Fonts.Wellface2Icons;",
         "    const DATE_RESOURCE = Rez.Fonts.Wellface2Date;",
+        "    // Right edge of the Small percent glyph's ink from its text position.",
+        f"    const SMALL_PERCENT_INK_RIGHT = {percent.xoffset + percent.image.width};",
         "",
     ]
     lines.extend(f"    const {name} = 0x{code_point:04X};"
@@ -903,7 +929,9 @@ def main(argv: list[str]) -> int:
         raise SystemExit(f"error: {e}") from None
     saira, sources = saira_fonts(layout)
     text = next(spec for spec in saira if spec.resource_id == "Text")
-    write_wellface2_extras(Path(argv[3]) if extras else ROOT, size, layout, text, sources[text.source])
+    small = next(spec for spec in saira if spec.resource_id == "Small")
+    write_wellface2_extras(Path(argv[3]) if extras else ROOT, size, layout, text, small,
+                           sources[text.source])
     if extras:
         return 0
 

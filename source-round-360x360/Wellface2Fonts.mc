@@ -6,9 +6,14 @@ module Wellface2Fonts {
     const ICON_ANCHOR_Y = 15;
     const ICON_RESOURCE = Rez.Fonts.Wellface2Icons;
     const DATE_RESOURCE = Rez.Fonts.Wellface2Date;
+    // Right edge of the Small percent glyph's ink from its text position.
+    const SMALL_PERCENT_INK_RIGHT = 12;
 
     const FOOTPRINT = 0xE010;
     const CHEVRON = 0xE011;
     const STRESS = 0xE012;
     const BOLT = 0xE013;
+    const HEART = 0xE014;
+    const STRESS_FLAT = 0xE015;
+    const BATTERY = 0xE016;
 }

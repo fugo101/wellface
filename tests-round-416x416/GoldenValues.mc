@@ -2,6 +2,7 @@
 // Do not edit by hand: run scripts/gen-golden.sh. The description grammar is
 // in tools/goldengen/README.md.
 import Toybox.Lang;
+import Toybox.Test;
 
 // The Wellface 2 golden values of the 416x416 catalog frames: one
 // function per section and frame, <section>_<theme>_<frame>(), returning the
@@ -4308,6 +4309,1892 @@ module GoldenValues {
         } as Dictionary<String, String>;
     }
 
+    // 416/mint/normal.svg
+    function hr_mint_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal-noseconds.svg
+    function hr_mint_normal_noseconds() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-orange.svg
+    function hr_mint_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF8A3D)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,150)",
+            "progress" => "A(118,304,28,3,2880,FF8A3D)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-red.svg
+    function hr_mint_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF4D4D)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,180)",
+            "progress" => "C(118,304,28,3,FF4D4D)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-0.svg
+    function hr_mint_bb_0() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-6.svg
+    function hr_mint_bb_6() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-10.svg
+    function hr_mint_bb_10() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-15.svg
+    function hr_mint_bb_15() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-20.svg
+    function hr_mint_bb_20() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-30.svg
+    function hr_mint_bb_30() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-42.svg
+    function hr_mint_bb_42() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-48.svg
+    function hr_mint_bb_48() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-56.svg
+    function hr_mint_bb_56() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-75.svg
+    function hr_mint_bb_75() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-90.svg
+    function hr_mint_bb_90() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-100.svg
+    function hr_mint_bb_100() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-65.svg
+    function hr_mint_stress_65() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-90.svg
+    function hr_mint_stress_90() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/missing.svg
+    function hr_mint_missing() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,8C8C8C)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,--)",
+            "progress" => "none",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/goal-reached.svg
+    function hr_mint_goal_reached() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/widest.svg
+    function hr_mint_widest() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF4D4D)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,199)",
+            "progress" => "C(118,304,28,3,FF4D4D)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/normal.svg
+    function hr_volt_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0F1107)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,75853A)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-orange.svg
+    function hr_volt_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF8A3D)",
+            "moat" => "C(118,304,32,0,0F1107)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,150)",
+            "progress" => "A(118,304,28,3,2880,FF8A3D)",
+            "track" => "C(118,304,28,3,75853A)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-red.svg
+    function hr_volt_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF4D4D)",
+            "moat" => "C(118,304,32,0,0F1107)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,180)",
+            "progress" => "C(118,304,28,3,FF4D4D)",
+            "track" => "C(118,304,28,3,75853A)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/normal.svg
+    function hr_aqua_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,071011)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,387B84)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-orange.svg
+    function hr_aqua_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF8A3D)",
+            "moat" => "C(118,304,32,0,071011)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,150)",
+            "progress" => "A(118,304,28,3,2880,FF8A3D)",
+            "track" => "C(118,304,28,3,387B84)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-red.svg
+    function hr_aqua_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF4D4D)",
+            "moat" => "C(118,304,32,0,071011)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,180)",
+            "progress" => "C(118,304,28,3,FF4D4D)",
+            "track" => "C(118,304,28,3,387B84)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/normal.svg
+    function hr_glacier_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A0E12)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4D728C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-orange.svg
+    function hr_glacier_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF8A3D)",
+            "moat" => "C(118,304,32,0,0A0E12)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,150)",
+            "progress" => "A(118,304,28,3,2880,FF8A3D)",
+            "track" => "C(118,304,28,3,4D728C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-red.svg
+    function hr_glacier_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF4D4D)",
+            "moat" => "C(118,304,32,0,0A0E12)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,180)",
+            "progress" => "C(118,304,28,3,FF4D4D)",
+            "track" => "C(118,304,28,3,4D728C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/normal.svg
+    function hr_lavender_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,010102)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,665C8C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-orange.svg
+    function hr_lavender_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF8A3D)",
+            "moat" => "C(118,304,32,0,010102)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,150)",
+            "progress" => "A(118,304,28,3,2880,FF8A3D)",
+            "track" => "C(118,304,28,3,665C8C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-red.svg
+    function hr_lavender_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF4D4D)",
+            "moat" => "C(118,304,32,0,010102)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,180)",
+            "progress" => "C(118,304,28,3,FF4D4D)",
+            "track" => "C(118,304,28,3,665C8C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/normal.svg
+    function hr_platinum_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0F0F10)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,75787B)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-orange.svg
+    function hr_platinum_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF8A3D)",
+            "moat" => "C(118,304,32,0,0F0F10)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,150)",
+            "progress" => "A(118,304,28,3,2880,FF8A3D)",
+            "track" => "C(118,304,28,3,75787B)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-red.svg
+    function hr_platinum_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF4D4D)",
+            "moat" => "C(118,304,32,0,0F0F10)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,180)",
+            "progress" => "C(118,304,28,3,FF4D4D)",
+            "track" => "C(118,304,28,3,75787B)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal.svg
+    function stress_mint_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal-noseconds.svg
+    function stress_mint_normal_noseconds() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-orange.svg
+    function stress_mint_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,60)",
+            "progress" => "A(298,304,28,3,2160,FF8A3D)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-red.svg
+    function stress_mint_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,000000,80)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-0.svg
+    function stress_mint_bb_0() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-6.svg
+    function stress_mint_bb_6() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-10.svg
+    function stress_mint_bb_10() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-15.svg
+    function stress_mint_bb_15() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-20.svg
+    function stress_mint_bb_20() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-30.svg
+    function stress_mint_bb_30() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-42.svg
+    function stress_mint_bb_42() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-48.svg
+    function stress_mint_bb_48() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-56.svg
+    function stress_mint_bb_56() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-75.svg
+    function stress_mint_bb_75() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-90.svg
+    function stress_mint_bb_90() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-100.svg
+    function stress_mint_bb_100() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-65.svg
+    function stress_mint_stress_65() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,65)",
+            "progress" => "A(298,304,28,3,2340,FF8A3D)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-90.svg
+    function stress_mint_stress_90() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,000000,90)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/missing.svg
+    function stress_mint_missing() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress_flat,298,294,8C8C8C)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,--)",
+            "progress" => "none",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/goal-reached.svg
+    function stress_mint_goal_reached() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/widest.svg
+    function stress_mint_widest() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,000000,100)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/normal.svg
+    function stress_volt_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,D4F26A)",
+            "moat" => "C(298,304,32,0,0F1107)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,D4F26A)",
+            "track" => "C(298,304,28,3,75853A)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-orange.svg
+    function stress_volt_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,0F1107)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,60)",
+            "progress" => "A(298,304,28,3,2160,FF8A3D)",
+            "track" => "C(298,304,28,3,75853A)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-red.svg
+    function stress_volt_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,0F1107)",
+            "number" => "T(298,294,C,Text,0,000000,80)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/normal.svg
+    function stress_aqua_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,66E0F0)",
+            "moat" => "C(298,304,32,0,071011)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,66E0F0)",
+            "track" => "C(298,304,28,3,387B84)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-orange.svg
+    function stress_aqua_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,071011)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,60)",
+            "progress" => "A(298,304,28,3,2160,FF8A3D)",
+            "track" => "C(298,304,28,3,387B84)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-red.svg
+    function stress_aqua_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,071011)",
+            "number" => "T(298,294,C,Text,0,000000,80)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/normal.svg
+    function stress_glacier_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8CCFFF)",
+            "moat" => "C(298,304,32,0,0A0E12)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,8CCFFF)",
+            "track" => "C(298,304,28,3,4D728C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-orange.svg
+    function stress_glacier_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,0A0E12)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,60)",
+            "progress" => "A(298,304,28,3,2160,FF8A3D)",
+            "track" => "C(298,304,28,3,4D728C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-red.svg
+    function stress_glacier_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,0A0E12)",
+            "number" => "T(298,294,C,Text,0,000000,80)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/normal.svg
+    function stress_lavender_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,B9A8FF)",
+            "moat" => "C(298,304,32,0,010102)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,B9A8FF)",
+            "track" => "C(298,304,28,3,665C8C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-orange.svg
+    function stress_lavender_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,010102)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,60)",
+            "progress" => "A(298,304,28,3,2160,FF8A3D)",
+            "track" => "C(298,304,28,3,665C8C)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-red.svg
+    function stress_lavender_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,010102)",
+            "number" => "T(298,294,C,Text,0,000000,80)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/normal.svg
+    function stress_platinum_normal() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,D5DBE0)",
+            "moat" => "C(298,304,32,0,0F0F10)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,27)",
+            "progress" => "A(298,304,28,3,972,D5DBE0)",
+            "track" => "C(298,304,28,3,75787B)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-orange.svg
+    function stress_platinum_warn_orange() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,0F0F10)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,60)",
+            "progress" => "A(298,304,28,3,2160,FF8A3D)",
+            "track" => "C(298,304,28,3,75787B)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-red.svg
+    function stress_platinum_warn_red() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,0F0F10)",
+            "number" => "T(298,294,C,Text,0,000000,80)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal.svg
+    function battery_mint_normal() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal-noseconds.svg
+    function battery_mint_normal_noseconds() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-orange.svg
+    function battery_mint_warn_orange() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(183,42,3,5,0,0,FF8A3D)",
+            "icon" => "I(battery,190,44,FF8A3D)",
+            "number" => "T(205,28,L,Small,0,FF8A3D,18%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-red.svg
+    function battery_mint_warn_red() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(186,42,1,5,0,0,FF4D4D)",
+            "icon" => "I(battery,193,44,FF4D4D)",
+            "number" => "T(208,28,L,Small,0,FF4D4D,9%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-0.svg
+    function battery_mint_bb_0() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-6.svg
+    function battery_mint_bb_6() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-10.svg
+    function battery_mint_bb_10() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-15.svg
+    function battery_mint_bb_15() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-20.svg
+    function battery_mint_bb_20() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-30.svg
+    function battery_mint_bb_30() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-42.svg
+    function battery_mint_bb_42() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-48.svg
+    function battery_mint_bb_48() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-56.svg
+    function battery_mint_bb_56() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-75.svg
+    function battery_mint_bb_75() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-90.svg
+    function battery_mint_bb_90() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-100.svg
+    function battery_mint_bb_100() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-65.svg
+    function battery_mint_stress_65() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-90.svg
+    function battery_mint_stress_90() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/missing.svg
+    function battery_mint_missing() as Dictionary<String, String> {
+        return {
+            "dash-0" => "R(215,44,5,2,0,0,8C8C8C)",
+            "dash-1" => "R(221,44,5,2,0,0,8C8C8C)",
+            "fill" => "none",
+            "icon" => "I(battery,200,44,8C8C8C)",
+            "number" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/goal-reached.svg
+    function battery_mint_goal_reached() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/widest.svg
+    function battery_mint_widest() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(177,42,14,5,0,0,8C8C8C)",
+            "icon" => "I(battery,184,44,8C8C8C)",
+            "number" => "T(199,28,L,Small,0,8C8C8C,100%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/normal.svg
+    function battery_volt_normal() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-orange.svg
+    function battery_volt_warn_orange() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(183,42,3,5,0,0,FF8A3D)",
+            "icon" => "I(battery,190,44,FF8A3D)",
+            "number" => "T(205,28,L,Small,0,FF8A3D,18%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-red.svg
+    function battery_volt_warn_red() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(186,42,1,5,0,0,FF4D4D)",
+            "icon" => "I(battery,193,44,FF4D4D)",
+            "number" => "T(208,28,L,Small,0,FF4D4D,9%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/normal.svg
+    function battery_aqua_normal() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-orange.svg
+    function battery_aqua_warn_orange() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(183,42,3,5,0,0,FF8A3D)",
+            "icon" => "I(battery,190,44,FF8A3D)",
+            "number" => "T(205,28,L,Small,0,FF8A3D,18%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-red.svg
+    function battery_aqua_warn_red() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(186,42,1,5,0,0,FF4D4D)",
+            "icon" => "I(battery,193,44,FF4D4D)",
+            "number" => "T(208,28,L,Small,0,FF4D4D,9%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/normal.svg
+    function battery_glacier_normal() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-orange.svg
+    function battery_glacier_warn_orange() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(183,42,3,5,0,0,FF8A3D)",
+            "icon" => "I(battery,190,44,FF8A3D)",
+            "number" => "T(205,28,L,Small,0,FF8A3D,18%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-red.svg
+    function battery_glacier_warn_red() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(186,42,1,5,0,0,FF4D4D)",
+            "icon" => "I(battery,193,44,FF4D4D)",
+            "number" => "T(208,28,L,Small,0,FF4D4D,9%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/normal.svg
+    function battery_lavender_normal() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-orange.svg
+    function battery_lavender_warn_orange() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(183,42,3,5,0,0,FF8A3D)",
+            "icon" => "I(battery,190,44,FF8A3D)",
+            "number" => "T(205,28,L,Small,0,FF8A3D,18%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-red.svg
+    function battery_lavender_warn_red() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(186,42,1,5,0,0,FF4D4D)",
+            "icon" => "I(battery,193,44,FF4D4D)",
+            "number" => "T(208,28,L,Small,0,FF4D4D,9%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/normal.svg
+    function battery_platinum_normal() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(182,42,11,5,0,0,8C8C8C)",
+            "icon" => "I(battery,189,44,8C8C8C)",
+            "number" => "T(204,28,L,Small,0,8C8C8C,78%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-orange.svg
+    function battery_platinum_warn_orange() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(183,42,3,5,0,0,FF8A3D)",
+            "icon" => "I(battery,190,44,FF8A3D)",
+            "number" => "T(205,28,L,Small,0,FF8A3D,18%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-red.svg
+    function battery_platinum_warn_red() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(186,42,1,5,0,0,FF4D4D)",
+            "icon" => "I(battery,193,44,FF4D4D)",
+            "number" => "T(208,28,L,Small,0,FF4D4D,9%)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal.svg
+    function draw_budget_mint_normal() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal-noseconds.svg
+    function draw_budget_mint_normal_noseconds() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,5)",
+            "raw" => "D(33,53,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-orange.svg
+    function draw_budget_mint_warn_orange() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,24,5)",
+            "raw" => "D(33,56,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-red.svg
+    function draw_budget_mint_warn_red() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(43,20,5)",
+            "raw" => "D(33,47,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-0.svg
+    function draw_budget_mint_bb_0() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-6.svg
+    function draw_budget_mint_bb_6() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-10.svg
+    function draw_budget_mint_bb_10() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-15.svg
+    function draw_budget_mint_bb_15() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,24,6)",
+            "raw" => "D(33,56,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-20.svg
+    function draw_budget_mint_bb_20() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,24,6)",
+            "raw" => "D(33,56,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-30.svg
+    function draw_budget_mint_bb_30() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,22,6)",
+            "raw" => "D(33,54,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-42.svg
+    function draw_budget_mint_bb_42() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,22,6)",
+            "raw" => "D(33,54,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-48.svg
+    function draw_budget_mint_bb_48() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-56.svg
+    function draw_budget_mint_bb_56() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-75.svg
+    function draw_budget_mint_bb_75() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,23,6)",
+            "raw" => "D(33,55,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-90.svg
+    function draw_budget_mint_bb_90() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,23,6)",
+            "raw" => "D(33,55,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-100.svg
+    function draw_budget_mint_bb_100() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,23,6)",
+            "raw" => "D(33,55,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-65.svg
+    function draw_budget_mint_stress_65() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-90.svg
+    function draw_budget_mint_stress_90() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,20,6)",
+            "raw" => "D(33,52,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/missing.svg
+    function draw_budget_mint_missing() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(34,16,5)",
+            "raw" => "D(33,23,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/goal-reached.svg
+    function draw_budget_mint_goal_reached() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(64,21,6)",
+            "raw" => "D(33,69,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/widest.svg
+    function draw_budget_mint_widest() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(64,22,6)",
+            "raw" => "D(33,70,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/aod.svg
+    function draw_budget_mint_aod() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(1,3,0)",
+            "raw" => "D(1,3,0)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/aod-0808.svg
+    function draw_budget_mint_aod_0808() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(1,3,0)",
+            "raw" => "D(1,3,0)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/normal.svg
+    function draw_budget_volt_normal() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-orange.svg
+    function draw_budget_volt_warn_orange() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,24,5)",
+            "raw" => "D(33,56,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-red.svg
+    function draw_budget_volt_warn_red() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(43,20,5)",
+            "raw" => "D(33,47,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/aod-0808.svg
+    function draw_budget_volt_aod_0808() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(1,3,0)",
+            "raw" => "D(1,3,0)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/normal.svg
+    function draw_budget_aqua_normal() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-orange.svg
+    function draw_budget_aqua_warn_orange() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,24,5)",
+            "raw" => "D(33,56,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-red.svg
+    function draw_budget_aqua_warn_red() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(43,20,5)",
+            "raw" => "D(33,47,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/aod-0808.svg
+    function draw_budget_aqua_aod_0808() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(1,3,0)",
+            "raw" => "D(1,3,0)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/normal.svg
+    function draw_budget_glacier_normal() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-orange.svg
+    function draw_budget_glacier_warn_orange() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,24,5)",
+            "raw" => "D(33,56,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-red.svg
+    function draw_budget_glacier_warn_red() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(43,20,5)",
+            "raw" => "D(33,47,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/aod-0808.svg
+    function draw_budget_glacier_aod_0808() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(1,3,0)",
+            "raw" => "D(1,3,0)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/normal.svg
+    function draw_budget_lavender_normal() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-orange.svg
+    function draw_budget_lavender_warn_orange() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,24,5)",
+            "raw" => "D(33,56,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-red.svg
+    function draw_budget_lavender_warn_red() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(43,20,5)",
+            "raw" => "D(33,47,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/aod-0808.svg
+    function draw_budget_lavender_aod_0808() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(1,3,0)",
+            "raw" => "D(1,3,0)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/normal.svg
+    function draw_budget_platinum_normal() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,21,6)",
+            "raw" => "D(33,53,8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-orange.svg
+    function draw_budget_platinum_warn_orange() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(48,24,5)",
+            "raw" => "D(33,56,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-red.svg
+    function draw_budget_platinum_warn_red() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(43,20,5)",
+            "raw" => "D(33,47,7)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/aod-0808.svg
+    function draw_budget_platinum_aod_0808() as Dictionary<String, String> {
+        return {
+            "adjusted" => "D(1,3,0)",
+            "raw" => "D(1,3,0)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_59() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,8C8C8C)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,59)",
+            "progress" => "none",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_60() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,60)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_99() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,B4B4B4)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,99)",
+            "progress" => "A(118,304,28,3,720,B4B4B4)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_100() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,4DA6FF)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,100)",
+            "progress" => "A(118,304,28,3,1440,4DA6FF)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_119() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,4DA6FF)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,119)",
+            "progress" => "A(118,304,28,3,1440,4DA6FF)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_120() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,4CD964)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,120)",
+            "progress" => "A(118,304,28,3,2160,4CD964)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_139() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,4CD964)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,139)",
+            "progress" => "A(118,304,28,3,2160,4CD964)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_140() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF8A3D)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,140)",
+            "progress" => "A(118,304,28,3,2880,FF8A3D)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_159() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF8A3D)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,159)",
+            "progress" => "A(118,304,28,3,2880,FF8A3D)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_edge_160() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,FF4D4D)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,160)",
+            "progress" => "C(118,304,28,3,FF4D4D)",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_missing_value() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,8C8C8C)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,--)",
+            "progress" => "none",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function hr_missing_zones() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(heart,118,294,8C8C8C)",
+            "moat" => "C(118,304,32,0,0A100D)",
+            "number" => "T(118,294,C,Text,0,FFFFFF,62)",
+            "progress" => "none",
+            "track" => "C(118,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function stress_edge_0() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,0)",
+            "progress" => "none",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function stress_edge_50() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,8EE3B8)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,50)",
+            "progress" => "A(298,304,28,3,1800,8EE3B8)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function stress_edge_51() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,51)",
+            "progress" => "A(298,304,28,3,1836,FF8A3D)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function stress_edge_75() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress,298,294,FF8A3D)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,75)",
+            "progress" => "A(298,304,28,3,2700,FF8A3D)",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function stress_edge_76() as Dictionary<String, String> {
+        return {
+            "fill" => "C(298,304,26,0,FF4D4D)",
+            "icon" => "I(stress,298,294,000000)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,000000,76)",
+            "progress" => "none",
+            "track" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function stress_edge_missing() as Dictionary<String, String> {
+        return {
+            "fill" => "none",
+            "icon" => "I(stress_flat,298,294,8C8C8C)",
+            "moat" => "C(298,304,32,0,0A100D)",
+            "number" => "T(298,294,C,Text,0,FFFFFF,--)",
+            "progress" => "none",
+            "track" => "C(298,304,28,3,4E7D65)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function battery_edge_0() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(186,42,1,5,0,0,FF4D4D)",
+            "icon" => "I(battery,193,44,FF4D4D)",
+            "number" => "T(208,28,L,Small,0,FF4D4D,0%)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function battery_edge_10() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(183,42,1,5,0,0,FF4D4D)",
+            "icon" => "I(battery,190,44,FF4D4D)",
+            "number" => "T(205,28,L,Small,0,FF4D4D,10%)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function battery_edge_11() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(185,42,2,5,0,0,FF8A3D)",
+            "icon" => "I(battery,192,44,FF8A3D)",
+            "number" => "T(207,28,L,Small,0,FF8A3D,11%)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function battery_edge_20() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(181,42,3,5,0,0,FF8A3D)",
+            "icon" => "I(battery,188,44,FF8A3D)",
+            "number" => "T(203,28,L,Small,0,FF8A3D,20%)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function battery_edge_21() as Dictionary<String, String> {
+        return {
+            "dash-0" => "none",
+            "dash-1" => "none",
+            "fill" => "R(183,42,3,5,0,0,8C8C8C)",
+            "icon" => "I(battery,190,44,8C8C8C)",
+            "number" => "T(205,28,L,Small,0,8C8C8C,21%)"
+        } as Dictionary<String, String>;
+    }
+
+    // Threshold sample
+    function battery_edge_missing() as Dictionary<String, String> {
+        return {
+            "dash-0" => "R(215,44,5,2,0,0,8C8C8C)",
+            "dash-1" => "R(221,44,5,2,0,0,8C8C8C)",
+            "fill" => "none",
+            "icon" => "I(battery,200,44,8C8C8C)",
+            "number" => "none"
+        } as Dictionary<String, String>;
+    }
+
     // targets.svg
     function long_press() as Dictionary<String, String> {
         return {
@@ -4344,5 +6231,537 @@ module GoldenValues {
             [42, 46, 342],
             [47, 50, 330]
         ] as Array<Array<Number> >;
+    }
+}
+
+(:test)
+module ReadoutGoldenTest {
+    (:test)
+    function readouts_mint_normal(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_normal(), GoldenValues.stress_mint_normal(),
+            GoldenValues.battery_mint_normal(), GoldenValues.draw_budget_mint_normal());
+    }
+
+    (:test)
+    function readouts_mint_normal_noseconds(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal_noseconds();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_normal_noseconds(), GoldenValues.stress_mint_normal_noseconds(),
+            GoldenValues.battery_mint_normal_noseconds(), GoldenValues.draw_budget_mint_normal_noseconds());
+    }
+
+    (:test)
+    function readouts_mint_warn_orange(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_orange();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_warn_orange(), GoldenValues.stress_mint_warn_orange(),
+            GoldenValues.battery_mint_warn_orange(), GoldenValues.draw_budget_mint_warn_orange());
+    }
+
+    (:test)
+    function readouts_mint_warn_red(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_red();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_warn_red(), GoldenValues.stress_mint_warn_red(),
+            GoldenValues.battery_mint_warn_red(), GoldenValues.draw_budget_mint_warn_red());
+    }
+
+    (:test)
+    function readouts_mint_bb_0(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_0();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_0(), GoldenValues.stress_mint_bb_0(),
+            GoldenValues.battery_mint_bb_0(), GoldenValues.draw_budget_mint_bb_0());
+    }
+
+    (:test)
+    function readouts_mint_bb_6(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_6();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_6(), GoldenValues.stress_mint_bb_6(),
+            GoldenValues.battery_mint_bb_6(), GoldenValues.draw_budget_mint_bb_6());
+    }
+
+    (:test)
+    function readouts_mint_bb_10(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_10();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_10(), GoldenValues.stress_mint_bb_10(),
+            GoldenValues.battery_mint_bb_10(), GoldenValues.draw_budget_mint_bb_10());
+    }
+
+    (:test)
+    function readouts_mint_bb_15(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_15();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_15(), GoldenValues.stress_mint_bb_15(),
+            GoldenValues.battery_mint_bb_15(), GoldenValues.draw_budget_mint_bb_15());
+    }
+
+    (:test)
+    function readouts_mint_bb_20(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_20();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_20(), GoldenValues.stress_mint_bb_20(),
+            GoldenValues.battery_mint_bb_20(), GoldenValues.draw_budget_mint_bb_20());
+    }
+
+    (:test)
+    function readouts_mint_bb_30(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_30();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_30(), GoldenValues.stress_mint_bb_30(),
+            GoldenValues.battery_mint_bb_30(), GoldenValues.draw_budget_mint_bb_30());
+    }
+
+    (:test)
+    function readouts_mint_bb_42(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_42();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_42(), GoldenValues.stress_mint_bb_42(),
+            GoldenValues.battery_mint_bb_42(), GoldenValues.draw_budget_mint_bb_42());
+    }
+
+    (:test)
+    function readouts_mint_bb_48(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_48();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_48(), GoldenValues.stress_mint_bb_48(),
+            GoldenValues.battery_mint_bb_48(), GoldenValues.draw_budget_mint_bb_48());
+    }
+
+    (:test)
+    function readouts_mint_bb_56(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_56();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_56(), GoldenValues.stress_mint_bb_56(),
+            GoldenValues.battery_mint_bb_56(), GoldenValues.draw_budget_mint_bb_56());
+    }
+
+    (:test)
+    function readouts_mint_bb_75(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_75();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_75(), GoldenValues.stress_mint_bb_75(),
+            GoldenValues.battery_mint_bb_75(), GoldenValues.draw_budget_mint_bb_75());
+    }
+
+    (:test)
+    function readouts_mint_bb_90(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_90();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_90(), GoldenValues.stress_mint_bb_90(),
+            GoldenValues.battery_mint_bb_90(), GoldenValues.draw_budget_mint_bb_90());
+    }
+
+    (:test)
+    function readouts_mint_bb_100(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.bb_100();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_bb_100(), GoldenValues.stress_mint_bb_100(),
+            GoldenValues.battery_mint_bb_100(), GoldenValues.draw_budget_mint_bb_100());
+    }
+
+    (:test)
+    function readouts_mint_stress_65(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.stress_65();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_stress_65(), GoldenValues.stress_mint_stress_65(),
+            GoldenValues.battery_mint_stress_65(), GoldenValues.draw_budget_mint_stress_65());
+    }
+
+    (:test)
+    function readouts_mint_stress_90(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.stress_90();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_stress_90(), GoldenValues.stress_mint_stress_90(),
+            GoldenValues.battery_mint_stress_90(), GoldenValues.draw_budget_mint_stress_90());
+    }
+
+    (:test)
+    function readouts_mint_missing(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.missing();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_missing(), GoldenValues.stress_mint_missing(),
+            GoldenValues.battery_mint_missing(), GoldenValues.draw_budget_mint_missing());
+    }
+
+    (:test)
+    function readouts_mint_goal_reached(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.goal_reached();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_goal_reached(), GoldenValues.stress_mint_goal_reached(),
+            GoldenValues.battery_mint_goal_reached(), GoldenValues.draw_budget_mint_goal_reached());
+    }
+
+    (:test)
+    function readouts_mint_widest(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.widest();
+        return GoldenTest.readouts(snapshot, "mint", logger,
+            GoldenValues.hr_mint_widest(), GoldenValues.stress_mint_widest(),
+            GoldenValues.battery_mint_widest(), GoldenValues.draw_budget_mint_widest());
+    }
+
+    (:test)
+    function readouts_mint_aod(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.aod();
+        var frame = FaceModel.computeAod(snapshot, GoldenTest.config("mint"));
+        return DrawBudgetTest.matches(GoldenValues.draw_budget_mint_aod(), frame, logger);
+    }
+
+    (:test)
+    function readouts_mint_aod_0808(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.aod_0808();
+        var frame = FaceModel.computeAod(snapshot, GoldenTest.config("mint"));
+        return DrawBudgetTest.matches(GoldenValues.draw_budget_mint_aod_0808(), frame, logger);
+    }
+
+    (:test)
+    function readouts_volt_normal(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        return GoldenTest.readouts(snapshot, "volt", logger,
+            GoldenValues.hr_volt_normal(), GoldenValues.stress_volt_normal(),
+            GoldenValues.battery_volt_normal(), GoldenValues.draw_budget_volt_normal());
+    }
+
+    (:test)
+    function readouts_volt_warn_orange(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_orange();
+        return GoldenTest.readouts(snapshot, "volt", logger,
+            GoldenValues.hr_volt_warn_orange(), GoldenValues.stress_volt_warn_orange(),
+            GoldenValues.battery_volt_warn_orange(), GoldenValues.draw_budget_volt_warn_orange());
+    }
+
+    (:test)
+    function readouts_volt_warn_red(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_red();
+        return GoldenTest.readouts(snapshot, "volt", logger,
+            GoldenValues.hr_volt_warn_red(), GoldenValues.stress_volt_warn_red(),
+            GoldenValues.battery_volt_warn_red(), GoldenValues.draw_budget_volt_warn_red());
+    }
+
+    (:test)
+    function readouts_volt_aod_0808(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.aod_0808();
+        var frame = FaceModel.computeAod(snapshot, GoldenTest.config("volt"));
+        return DrawBudgetTest.matches(GoldenValues.draw_budget_volt_aod_0808(), frame, logger);
+    }
+
+    (:test)
+    function readouts_aqua_normal(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        return GoldenTest.readouts(snapshot, "aqua", logger,
+            GoldenValues.hr_aqua_normal(), GoldenValues.stress_aqua_normal(),
+            GoldenValues.battery_aqua_normal(), GoldenValues.draw_budget_aqua_normal());
+    }
+
+    (:test)
+    function readouts_aqua_warn_orange(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_orange();
+        return GoldenTest.readouts(snapshot, "aqua", logger,
+            GoldenValues.hr_aqua_warn_orange(), GoldenValues.stress_aqua_warn_orange(),
+            GoldenValues.battery_aqua_warn_orange(), GoldenValues.draw_budget_aqua_warn_orange());
+    }
+
+    (:test)
+    function readouts_aqua_warn_red(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_red();
+        return GoldenTest.readouts(snapshot, "aqua", logger,
+            GoldenValues.hr_aqua_warn_red(), GoldenValues.stress_aqua_warn_red(),
+            GoldenValues.battery_aqua_warn_red(), GoldenValues.draw_budget_aqua_warn_red());
+    }
+
+    (:test)
+    function readouts_aqua_aod_0808(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.aod_0808();
+        var frame = FaceModel.computeAod(snapshot, GoldenTest.config("aqua"));
+        return DrawBudgetTest.matches(GoldenValues.draw_budget_aqua_aod_0808(), frame, logger);
+    }
+
+    (:test)
+    function readouts_glacier_normal(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        return GoldenTest.readouts(snapshot, "glacier", logger,
+            GoldenValues.hr_glacier_normal(), GoldenValues.stress_glacier_normal(),
+            GoldenValues.battery_glacier_normal(), GoldenValues.draw_budget_glacier_normal());
+    }
+
+    (:test)
+    function readouts_glacier_warn_orange(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_orange();
+        return GoldenTest.readouts(snapshot, "glacier", logger,
+            GoldenValues.hr_glacier_warn_orange(), GoldenValues.stress_glacier_warn_orange(),
+            GoldenValues.battery_glacier_warn_orange(), GoldenValues.draw_budget_glacier_warn_orange());
+    }
+
+    (:test)
+    function readouts_glacier_warn_red(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_red();
+        return GoldenTest.readouts(snapshot, "glacier", logger,
+            GoldenValues.hr_glacier_warn_red(), GoldenValues.stress_glacier_warn_red(),
+            GoldenValues.battery_glacier_warn_red(), GoldenValues.draw_budget_glacier_warn_red());
+    }
+
+    (:test)
+    function readouts_glacier_aod_0808(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.aod_0808();
+        var frame = FaceModel.computeAod(snapshot, GoldenTest.config("glacier"));
+        return DrawBudgetTest.matches(GoldenValues.draw_budget_glacier_aod_0808(), frame, logger);
+    }
+
+    (:test)
+    function readouts_lavender_normal(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        return GoldenTest.readouts(snapshot, "lavender", logger,
+            GoldenValues.hr_lavender_normal(), GoldenValues.stress_lavender_normal(),
+            GoldenValues.battery_lavender_normal(), GoldenValues.draw_budget_lavender_normal());
+    }
+
+    (:test)
+    function readouts_lavender_warn_orange(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_orange();
+        return GoldenTest.readouts(snapshot, "lavender", logger,
+            GoldenValues.hr_lavender_warn_orange(), GoldenValues.stress_lavender_warn_orange(),
+            GoldenValues.battery_lavender_warn_orange(), GoldenValues.draw_budget_lavender_warn_orange());
+    }
+
+    (:test)
+    function readouts_lavender_warn_red(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_red();
+        return GoldenTest.readouts(snapshot, "lavender", logger,
+            GoldenValues.hr_lavender_warn_red(), GoldenValues.stress_lavender_warn_red(),
+            GoldenValues.battery_lavender_warn_red(), GoldenValues.draw_budget_lavender_warn_red());
+    }
+
+    (:test)
+    function readouts_lavender_aod_0808(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.aod_0808();
+        var frame = FaceModel.computeAod(snapshot, GoldenTest.config("lavender"));
+        return DrawBudgetTest.matches(GoldenValues.draw_budget_lavender_aod_0808(), frame, logger);
+    }
+
+    (:test)
+    function readouts_platinum_normal(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        return GoldenTest.readouts(snapshot, "platinum", logger,
+            GoldenValues.hr_platinum_normal(), GoldenValues.stress_platinum_normal(),
+            GoldenValues.battery_platinum_normal(), GoldenValues.draw_budget_platinum_normal());
+    }
+
+    (:test)
+    function readouts_platinum_warn_orange(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_orange();
+        return GoldenTest.readouts(snapshot, "platinum", logger,
+            GoldenValues.hr_platinum_warn_orange(), GoldenValues.stress_platinum_warn_orange(),
+            GoldenValues.battery_platinum_warn_orange(), GoldenValues.draw_budget_platinum_warn_orange());
+    }
+
+    (:test)
+    function readouts_platinum_warn_red(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.warn_red();
+        return GoldenTest.readouts(snapshot, "platinum", logger,
+            GoldenValues.hr_platinum_warn_red(), GoldenValues.stress_platinum_warn_red(),
+            GoldenValues.battery_platinum_warn_red(), GoldenValues.draw_budget_platinum_warn_red());
+    }
+
+    (:test)
+    function readouts_platinum_aod_0808(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.aod_0808();
+        var frame = FaceModel.computeAod(snapshot, GoldenTest.config("platinum"));
+        return DrawBudgetTest.matches(GoldenValues.draw_budget_platinum_aod_0808(), frame, logger);
+    }
+
+    (:test)
+    function hr_edge_59(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 59;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_59(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_60(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 60;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_60(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_99(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 99;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_99(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_100(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 100;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_100(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_119(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 119;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_119(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_120(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 120;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_120(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_139(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 139;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_139(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_140(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 140;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_140(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_159(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 159;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_159(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_edge_160(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = 160;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_edge_160(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_missing_value(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hr = null;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_missing_value(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function hr_missing_zones(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.hrZones = null;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.hr_missing_zones(), FrameEquality.bubbleSection(frame.leftBubble), logger);
+    }
+
+    (:test)
+    function stress_edge_0(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.stress = 0;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.stress_edge_0(), FrameEquality.bubbleSection(frame.rightBubble), logger);
+    }
+
+    (:test)
+    function stress_edge_50(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.stress = 50;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.stress_edge_50(), FrameEquality.bubbleSection(frame.rightBubble), logger);
+    }
+
+    (:test)
+    function stress_edge_51(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.stress = 51;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.stress_edge_51(), FrameEquality.bubbleSection(frame.rightBubble), logger);
+    }
+
+    (:test)
+    function stress_edge_75(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.stress = 75;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.stress_edge_75(), FrameEquality.bubbleSection(frame.rightBubble), logger);
+    }
+
+    (:test)
+    function stress_edge_76(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.stress = 76;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.stress_edge_76(), FrameEquality.bubbleSection(frame.rightBubble), logger);
+    }
+
+    (:test)
+    function stress_edge_missing(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.stress = null;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.stress_edge_missing(), FrameEquality.bubbleSection(frame.rightBubble), logger);
+    }
+
+    (:test)
+    function battery_edge_0(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.battery = 0;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.battery_edge_0(), FrameEquality.batterySection(frame.topReadout), logger);
+    }
+
+    (:test)
+    function battery_edge_10(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.battery = 10;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.battery_edge_10(), FrameEquality.batterySection(frame.topReadout), logger);
+    }
+
+    (:test)
+    function battery_edge_11(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.battery = 11;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.battery_edge_11(), FrameEquality.batterySection(frame.topReadout), logger);
+    }
+
+    (:test)
+    function battery_edge_20(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.battery = 20;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.battery_edge_20(), FrameEquality.batterySection(frame.topReadout), logger);
+    }
+
+    (:test)
+    function battery_edge_21(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.battery = 21;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.battery_edge_21(), FrameEquality.batterySection(frame.topReadout), logger);
+    }
+
+    (:test)
+    function battery_edge_missing(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.battery = null;
+        var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));
+        return GoldenTest.matches(GoldenValues.battery_edge_missing(), FrameEquality.batterySection(frame.topReadout), logger);
     }
 }
