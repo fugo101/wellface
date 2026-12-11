@@ -1,3 +1,4 @@
+import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.Test;
@@ -67,6 +68,71 @@ module LayoutPropertyTest {
         var timeTop = frame.time.y + timeFont.base - timeFont.capHeight - 1;
         assertNumberFits(frame.leftArc.number, timeTop, frame.staticLayer.well);
         assertNumberFits(frame.rightArc.number, timeTop, frame.staticLayer.well);
+        return true;
+    }
+
+    (:test)
+    function secondPartsClearMinutePartsDrawnAfterThem(logger as Test.Logger) as Boolean {
+        // In the design, the time and pool draw before the seconds. The pool
+        // and waterline have no model bounds yet. The HR moat draws last,
+        // over the minute layer, with no later minute part to check.
+        var secondsTop = Layout.SECONDS_BASELINE_Y - FontCatalog.entry(FONT_SMALL).capHeight - 1;
+        var secondsBottom = Layout.SECONDS_BASELINE_Y + 1;
+        var batteryBottom = Layout.BATTERY_BASELINE_Y + Layout.BATTERY_HEIGHT;
+        var dateBottom = Layout.DATE_BASELINE_Y + 1;
+        var goalBottom = Layout.GOAL_BASELINE_Y + 1;
+        var goalIconBottom = Layout.GOAL_ICON_Y + Layout.ICON_SIZE / 2;
+        var stressTop = Layout.STRESS_CENTER_Y - Layout.BUBBLE_RADIUS;
+        var readoutTop = Layout.HR_CENTER_Y + Layout.BUBBLE_RADIUS;
+        Test.assert(secondsTop > batteryBottom);
+        Test.assert(secondsTop > dateBottom);
+        Test.assert(secondsTop > goalBottom && secondsTop > goalIconBottom);
+        Test.assert(secondsBottom < stressTop);
+        Test.assert(secondsBottom < readoutTop);
+        return true;
+    }
+
+    (:test)
+    function longPressTargetsAreDisjointAndInsideTheDisc(logger as Test.Logger) as Boolean {
+        var config = FaceModel.resolve(FaceConfigs.defaultConfig());
+        var targets = FaceModel.longPressTargets(config);
+        Test.assertEqual(5, targets.size());
+        for (var i = 0; i < targets.size(); i++) {
+            var target = targets[i];
+            var hit = FaceModel.longPressTarget(target.x, target.y, config);
+            Test.assert(hit != null && hit.field == target.field
+                && hit.complication == target.complication);
+            var dx = target.x - Layout.CENTER_X;
+            var dy = target.y - Layout.CENTER_Y;
+            var inset = Layout.DISC_RADIUS - target.radius;
+            Test.assert(inset >= 0 && dx * dx + dy * dy <= inset * inset);
+            for (var j = i + 1; j < targets.size(); j++) {
+                var other = targets[j];
+                dx = target.x - other.x;
+                dy = target.y - other.y;
+                var span = target.radius + other.radius;
+                Test.assert(dx * dx + dy * dy > span * span);
+            }
+        }
+        return true;
+    }
+
+    (:test)
+    function longPressIncludesTheCircleEdgeAndFollowsTheMappedMetric(logger as Test.Logger)
+            as Boolean {
+        var face = FaceConfigs.defaultConfig();
+        face.setMetric(FIELD_LEFT_BUBBLE, METRIC_STRESS);
+        face.setMetric(FIELD_RIGHT_BUBBLE, METRIC_HEART_RATE);
+        var config = FaceModel.resolve(face);
+        var radius = Layout.BUBBLE_RADIUS + Layout.TARGET_PADDING;
+        var x = Layout.HR_CENTER_X + radius;
+        var y = Layout.HR_CENTER_Y;
+        var target = FaceModel.longPressTarget(x, y, config);
+        Test.assert(target != null && target.field == FIELD_LEFT_BUBBLE
+            && target.complication == Complications.COMPLICATION_TYPE_STRESS);
+        Test.assert(FaceModel.longPressTarget(x + 1, y, config) == null);
+        Test.assert(FaceModel.longPressTarget(Layout.HR_CENTER_X - radius, y + radius, config) == null);
+        Test.assert(FaceModel.longPressTarget(Layout.CENTER_X, Layout.CENTER_Y, config) == null);
         return true;
     }
 }

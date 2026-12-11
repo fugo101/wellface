@@ -1,3 +1,4 @@
+import Toybox.Complications;
 import Toybox.Graphics;
 import Toybox.Lang;
 
@@ -188,6 +189,24 @@ class AodFrame {
     }
 }
 
+// One field's circular long-press area and the Garmin page it opens (Q71).
+class LongPressTarget {
+    public var field as Field;
+    public var x as Number;
+    public var y as Number;
+    public var radius as Number;
+    public var complication as Complications.Type;
+
+    function initialize(field as Field, x as Number, y as Number, radius as Number,
+            complication as Complications.Type) {
+        self.field = field;
+        self.x = x;
+        self.y = y;
+        self.radius = radius;
+        self.complication = complication;
+    }
+}
+
 // Pure logic: everything the face shows is decided here, from a snapshot
 // and a resolved face config, with integer math only. This is the face's
 // only test seam.
@@ -195,6 +214,15 @@ module FaceModel {
     // Indexed by the weekday number - 1 (1 = Sunday).
     const ENGLISH_WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
     const MINUTES_PER_HOUR = 60;
+
+    // Indexed by Field. The geometry stays with the field when its metric changes.
+    const TARGET_CENTERS = [
+        [Layout.STEPS_TARGET_X, Layout.STEPS_TARGET_Y],
+        [Layout.IM_TARGET_X, Layout.IM_TARGET_Y],
+        [Layout.HR_CENTER_X, Layout.HR_CENTER_Y],
+        [Layout.STRESS_CENTER_X, Layout.STRESS_CENTER_Y],
+        [Layout.BB_TARGET_X, Layout.BB_TARGET_Y]
+    ] as Array<Array<Number> >;
 
     // Base letters for U+00C0-U+00FF and U+0100-U+017F, one per code point;
     // "?" means no base letter in A-Z (for example AE, the multiplication
@@ -227,6 +255,47 @@ module FaceModel {
         return new ResolvedFaceConfig(Themes.named(config.themeName), metrics);
     }
 
+    function readPlan(config as ResolvedFaceConfig, inAod as Boolean) as ReadPlan {
+        var plan = new ReadPlan(inAod);
+        if (!inAod) {
+            for (var field = 0; field < FaceConfigs.DEFAULT_METRICS.size(); field++) {
+                var metric = config.metricOf(field as Field);
+                var reads = Metrics.readsEverySecond(metric) ? plan.everySecond : plan.everyMinute;
+                if (reads.indexOf(metric) < 0) {
+                    reads.add(metric);
+                }
+            }
+        }
+        return plan;
+    }
+
+    function longPressTargets(config as ResolvedFaceConfig) as Array<LongPressTarget> {
+        var targets = new Array<LongPressTarget>[TARGET_CENTERS.size()];
+        var radius = Layout.BUBBLE_RADIUS + Layout.TARGET_PADDING;
+        for (var i = 0; i < targets.size(); i++) {
+            var field = i as Field;
+            var center = TARGET_CENTERS[i];
+            targets[i] = new LongPressTarget(field, center[0], center[1], radius,
+                Metrics.complication(config.metricOf(field)));
+        }
+        return targets;
+    }
+
+    // The target at a touch point, including its edge, or null on a miss.
+    function longPressTarget(x as Number, y as Number, config as ResolvedFaceConfig)
+            as LongPressTarget? {
+        var targets = longPressTargets(config);
+        for (var i = 0; i < targets.size(); i++) {
+            var target = targets[i];
+            var dx = x - target.x;
+            var dy = y - target.y;
+            if (dx * dx + dy * dy <= target.radius * target.radius) {
+                return target;
+            }
+        }
+        return null;
+    }
+
     // The high-power frame for a snapshot and a resolved face config, all of
     // it computed.
     function compute(snapshot as Snapshot, config as ResolvedFaceConfig) as Frame {
@@ -254,16 +323,22 @@ module FaceModel {
             frame = newFrame(config.theme);
             changes = CHANGE_ALL;
         }
-        if ((changes & CHANGE_CLOCK) != 0) {
+        var parts = RefreshPlan.invalidated(changes);
+        if ((parts & PART_TIME) != 0) {
             frame.time.text = timeText(snapshot);
+        }
+        if ((parts & PART_DATE) != 0) {
             setDate(frame.weekday, frame.date, snapshot, 0);
         }
-        if ((changes & CHANGE_SECOND) != 0) {
+        if ((parts & PART_SECONDS) != 0) {
             frame.seconds.text = secondsText(snapshot.second);
         }
-        if ((changes & CHANGE_MINUTE_DATA) != 0) {
+        // Each goal readout and its static tick count are invalidated together.
+        if ((parts & PART_LEFT_ARC) != 0) {
             frame.litTicks.left = setGoalArc(frame.leftArc, snapshot,
                 config.metricOf(FIELD_LEFT_ARC), config.theme);
+        }
+        if ((parts & PART_RIGHT_ARC) != 0) {
             frame.litTicks.right = setGoalArc(frame.rightArc, snapshot,
                 config.metricOf(FIELD_RIGHT_ARC), config.theme);
         }
@@ -375,7 +450,7 @@ module FaceModel {
     // config needs a null previous.
     function updateAod(previous as AodFrame?, snapshot as Snapshot,
             config as ResolvedFaceConfig, changes as Number) as AodFrame {
-        if (previous != null && (changes & CHANGE_CLOCK) == 0) {
+        if (previous != null && (RefreshPlan.invalidated(changes) & PART_AOD) == 0) {
             return previous;
         }
         return computeAod(snapshot, config);

@@ -70,6 +70,11 @@ def count(value: int) -> str:
     return f"N({_integer(value)})"
 
 
+def hit_target(x: int, y: int, radius: int, complication: int) -> str:
+    """H(x,y,radius,complication): a circular long-press target."""
+    return "H(" + ",".join(map(_integer, (x, y, radius, complication))) + ")"
+
+
 def function_name(section: str, path: str) -> str:
     """<section>_<theme>_<frame> for a catalog path <size>/<theme>/<frame>.svg."""
     _, theme, frame = path.removesuffix(".svg").split("/")

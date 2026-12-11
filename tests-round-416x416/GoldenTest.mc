@@ -6,6 +6,7 @@ import Toybox.Test;
 // (tools/goldengen, the design's own drawing). One test per section and
 // frame, named like its golden function, with the frame's catalog snapshot
 // (CatalogSnapshots). A model slice that adds a section adds its tests here.
+// Long-press targets share one grid across frames.
 //
 // A failing test prints each differing part as
 // "GOLDEN <part>=<actual> (expected <golden>)". The golden values are never
@@ -42,6 +43,12 @@ module GoldenTest {
             logger as Test.Logger) as Boolean {
         return matches(expected, FrameEquality.goalSection(
             FaceModel.compute(snapshot, config(theme))), logger);
+    }
+
+    (:test)
+    function long_press(logger as Test.Logger) as Boolean {
+        var targets = FaceModel.longPressTargets(config("mint"));
+        return matches(GoldenValues.long_press(), FrameEquality.longPressSection(targets), logger);
     }
 
     // Whether the section holds exactly the golden parts with the golden

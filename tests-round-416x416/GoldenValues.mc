@@ -2273,4 +2273,15 @@ module GoldenValues {
             "steps-lit" => "N(5)"
         } as Dictionary<String, String>;
     }
+
+    // targets.svg
+    function long_press() as Dictionary<String, String> {
+        return {
+            "left-arc" => "H(112,118,44,2)",
+            "left-bubble" => "H(118,304,44,18)",
+            "pool" => "H(208,344,44,23)",
+            "right-arc" => "H(304,118,44,5)",
+            "right-bubble" => "H(298,304,44,22)"
+        } as Dictionary<String, String>;
+    }
 }

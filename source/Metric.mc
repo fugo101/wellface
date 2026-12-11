@@ -1,3 +1,4 @@
+import Toybox.Complications;
 import Toybox.Lang;
 
 // The metrics the Wellface 2 face can show (Q56, Q61, Q62): steps and weekly
@@ -19,6 +20,21 @@ enum GoalIcon {
 }
 
 module Metrics {
+    function readsEverySecond(metric as Metric) as Boolean {
+        return metric == METRIC_HEART_RATE;
+    }
+
+    function complication(metric as Metric) as Complications.Type {
+        switch (metric) {
+            case METRIC_STEPS: return Complications.COMPLICATION_TYPE_STEPS;
+            case METRIC_INTENSITY_MINUTES: return Complications.COMPLICATION_TYPE_INTENSITY_MINUTES;
+            case METRIC_HEART_RATE: return Complications.COMPLICATION_TYPE_HEART_RATE;
+            case METRIC_STRESS: return Complications.COMPLICATION_TYPE_STRESS;
+            case METRIC_BODY_BATTERY: return Complications.COMPLICATION_TYPE_BODY_BATTERY;
+        }
+        return Complications.COMPLICATION_TYPE_INVALID;
+    }
+
     function goalValue(metric as Metric, snapshot as Snapshot) as Number? {
         switch (metric) {
             case METRIC_STEPS: return snapshot.steps;

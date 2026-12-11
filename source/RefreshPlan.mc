@@ -1,9 +1,24 @@
 import Toybox.Lang;
 
+// Sensor reads for a resolved config and power mode. The clock is read
+// separately.
+class ReadPlan {
+    // The mapped metrics, each once, in field order.
+    public var everySecond as Array<Metric> = [] as Array<Metric>;
+    // Read on a new minute and on wake, with the goals for goal metrics.
+    public var everyMinute as Array<Metric> = [] as Array<Metric>;
+    // Battery follows the minute cadence regardless of the mapped fields.
+    public var readBattery as Boolean;
+    public var readZonesOnWake as Boolean;
+
+    function initialize(inAod as Boolean) {
+        readBattery = !inAod;
+        readZonesOnWake = !inAod;
+    }
+}
+
 // The refresh plan's vocabulary: what changed since a frame was computed and
-// which parts of the frames a change can make stale. Which change kind
-// invalidates which part, what is read and how often, and the per-second and
-// per-minute tiers come with the rest of the model.
+// which parts of the frames a change can make stale.
 
 // What changed since a frame was computed, as bits: a set of change kinds is
 // their bitwise or (a Number). A face config change counts as all of them.
@@ -34,5 +49,59 @@ enum FramePart {
     // The whole Always On frame: its time, date and burn-in shift.
     PART_AOD = 8,
     // The lit-tick counts for both goal arcs in the static buffer.
-    PART_LIT_TICKS = 16
+    PART_LIT_TICKS = 16,
+    // Each goal number and its icon.
+    PART_LEFT_ARC = 32,
+    PART_RIGHT_ARC = 64,
+    PART_POOL = 128,
+    PART_WATERLINE = 256,
+    PART_BB_READOUT = 512,
+    PART_BATTERY = 1024,
+    PART_STRESS = 2048,
+    // Heart-rate bubble content arrives in W2-11.
+    PART_HR = 4096
+}
+
+// The renderer and FaceModel use the same parts and tiers (Q74).
+module RefreshPlan {
+    const MINUTE_DATA_PARTS = PART_LEFT_ARC | PART_RIGHT_ARC | PART_POOL
+        | PART_WATERLINE | PART_BB_READOUT | PART_BATTERY | PART_STRESS;
+
+    function invalidated(changes as Number) as Number {
+        var parts = 0;
+        if ((changes & CHANGE_CLOCK) != 0) {
+            parts |= PART_TIME | PART_DATE | PART_AOD;
+        }
+        if ((changes & CHANGE_SECOND) != 0) {
+            parts |= PART_SECONDS;
+        }
+        if ((changes & CHANGE_PER_SECOND) != 0) {
+            parts |= PART_HR;
+        }
+        if ((changes & CHANGE_MINUTE_DATA) != 0) {
+            parts |= MINUTE_DATA_PARTS | PART_LIT_TICKS;
+        }
+        return parts;
+    }
+
+    function everySecondParts() as Number {
+        return PART_SECONDS | PART_HR;
+    }
+
+    // The parts painted over the static buffer when building the minute layer.
+    function everyMinuteParts() as Number {
+        return PART_TIME | PART_DATE | MINUTE_DATA_PARTS;
+    }
+
+    function minuteLayerChanged(changes as Number) as Boolean {
+        return (invalidated(changes) & everyMinuteParts()) != 0;
+    }
+
+    // Compare with the frame whose ticks are in the static buffer. Since
+    // update mutates its input, the caller must retain the pre-update counts
+    // when using that frame as its update input.
+    function staticLayerChanged(previous as Frame?, next as Frame) as Boolean {
+        return previous == null || previous.litTicks.left != next.litTicks.left
+            || previous.litTicks.right != next.litTicks.right;
+    }
 }
