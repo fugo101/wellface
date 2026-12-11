@@ -2274,6 +2274,960 @@ module GoldenValues {
         } as Dictionary<String, String>;
     }
 
+    // 416/mint/normal.svg
+    function pool_mint_normal() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal-noseconds.svg
+    function pool_mint_normal_noseconds() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-orange.svg
+    function pool_mint_warn_orange() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,366,416,50)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-red.svg
+    function pool_mint_warn_red() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,374,416,42)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-0.svg
+    function pool_mint_bb_0() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,388,416,28)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-6.svg
+    function pool_mint_bb_6() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,386,416,30)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-10.svg
+    function pool_mint_bb_10() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,374,416,42)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-15.svg
+    function pool_mint_bb_15() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,372,416,44)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-20.svg
+    function pool_mint_bb_20() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,366,416,50)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-30.svg
+    function pool_mint_bb_30() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,354,416,62)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-42.svg
+    function pool_mint_bb_42() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,342,416,74)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-48.svg
+    function pool_mint_bb_48() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,330,416,86)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-56.svg
+    function pool_mint_bb_56() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-75.svg
+    function pool_mint_bb_75() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,304,416,112)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-90.svg
+    function pool_mint_bb_90() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,288,416,128)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-100.svg
+    function pool_mint_bb_100() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,276,416,140)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-65.svg
+    function pool_mint_stress_65() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-90.svg
+    function pool_mint_stress_90() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/missing.svg
+    function pool_mint_missing() as Dictionary<String, String> {
+        return {
+            "pool" => "none",
+            "pool-clip" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/goal-reached.svg
+    function pool_mint_goal_reached() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/widest.svg
+    function pool_mint_widest() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,335242)",
+            "pool-clip" => "B(0,276,416,140)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/normal.svg
+    function pool_volt_normal() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,404920)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-orange.svg
+    function pool_volt_warn_orange() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,404920)",
+            "pool-clip" => "B(0,366,416,50)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-red.svg
+    function pool_volt_warn_red() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,404920)",
+            "pool-clip" => "B(0,374,416,42)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/normal.svg
+    function pool_aqua_normal() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,255156)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-orange.svg
+    function pool_aqua_warn_orange() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,255156)",
+            "pool-clip" => "B(0,366,416,50)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-red.svg
+    function pool_aqua_warn_red() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,255156)",
+            "pool-clip" => "B(0,374,416,42)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/normal.svg
+    function pool_glacier_normal() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,324B5C)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-orange.svg
+    function pool_glacier_warn_orange() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,324B5C)",
+            "pool-clip" => "B(0,366,416,50)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-red.svg
+    function pool_glacier_warn_red() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,324B5C)",
+            "pool-clip" => "B(0,374,416,42)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/normal.svg
+    function pool_lavender_normal() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,433C5C)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-orange.svg
+    function pool_lavender_warn_orange() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,433C5C)",
+            "pool-clip" => "B(0,366,416,50)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-red.svg
+    function pool_lavender_warn_red() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,433C5C)",
+            "pool-clip" => "B(0,374,416,42)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/normal.svg
+    function pool_platinum_normal() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,4D4F51)",
+            "pool-clip" => "B(0,326,416,90)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-orange.svg
+    function pool_platinum_warn_orange() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,4D4F51)",
+            "pool-clip" => "B(0,366,416,50)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-red.svg
+    function pool_platinum_warn_red() as Dictionary<String, String> {
+        return {
+            "pool" => "C(208,208,184,0,4D4F51)",
+            "pool-clip" => "B(0,374,416,42)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal.svg
+    function waterline_mint_normal() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal-noseconds.svg
+    function waterline_mint_normal_noseconds() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-orange.svg
+    function waterline_mint_warn_orange() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(118,365,42,3,0,0,FF8A3D)",
+            "waterline-1" => "R(256,365,42,3,0,0,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-red.svg
+    function waterline_mint_warn_red() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-0.svg
+    function waterline_mint_bb_0() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-6.svg
+    function waterline_mint_bb_6() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-10.svg
+    function waterline_mint_bb_10() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-15.svg
+    function waterline_mint_bb_15() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(129,371,31,3,0,0,FF8A3D)",
+            "waterline-1" => "R(256,371,31,3,0,0,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-20.svg
+    function waterline_mint_bb_20() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(118,365,42,3,0,0,FF8A3D)",
+            "waterline-1" => "R(256,365,42,3,0,0,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-30.svg
+    function waterline_mint_bb_30() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(100,353,60,3,0,0,8EE3B8)",
+            "waterline-1" => "R(256,353,60,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-42.svg
+    function waterline_mint_bb_42() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(85,341,75,3,0,0,8EE3B8)",
+            "waterline-1" => "R(256,341,75,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-48.svg
+    function waterline_mint_bb_48() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(147,329,122,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-56.svg
+    function waterline_mint_bb_56() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-75.svg
+    function waterline_mint_bb_75() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(53,303,27,3,0,0,8EE3B8)",
+            "waterline-1" => "R(156,303,104,3,0,0,8EE3B8)",
+            "waterline-2" => "R(336,303,27,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-90.svg
+    function waterline_mint_bb_90() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(45,287,37,3,0,0,8EE3B8)",
+            "waterline-1" => "R(154,287,108,3,0,0,8EE3B8)",
+            "waterline-2" => "R(334,287,37,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-100.svg
+    function waterline_mint_bb_100() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(39,275,51,3,0,0,8EE3B8)",
+            "waterline-1" => "R(146,275,124,3,0,0,8EE3B8)",
+            "waterline-2" => "R(326,275,51,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-65.svg
+    function waterline_mint_stress_65() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-90.svg
+    function waterline_mint_stress_90() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/missing.svg
+    function waterline_mint_missing() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/goal-reached.svg
+    function waterline_mint_goal_reached() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/widest.svg
+    function waterline_mint_widest() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(39,275,51,3,0,0,8EE3B8)",
+            "waterline-1" => "R(146,275,124,3,0,0,8EE3B8)",
+            "waterline-2" => "R(326,275,51,3,0,0,8EE3B8)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/normal.svg
+    function waterline_volt_normal() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,D4F26A)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-orange.svg
+    function waterline_volt_warn_orange() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(118,365,42,3,0,0,FF8A3D)",
+            "waterline-1" => "R(256,365,42,3,0,0,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-red.svg
+    function waterline_volt_warn_red() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/normal.svg
+    function waterline_aqua_normal() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,66E0F0)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-orange.svg
+    function waterline_aqua_warn_orange() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(118,365,42,3,0,0,FF8A3D)",
+            "waterline-1" => "R(256,365,42,3,0,0,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-red.svg
+    function waterline_aqua_warn_red() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/normal.svg
+    function waterline_glacier_normal() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,8CCFFF)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-orange.svg
+    function waterline_glacier_warn_orange() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(118,365,42,3,0,0,FF8A3D)",
+            "waterline-1" => "R(256,365,42,3,0,0,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-red.svg
+    function waterline_glacier_warn_red() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/normal.svg
+    function waterline_lavender_normal() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,B9A8FF)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-orange.svg
+    function waterline_lavender_warn_orange() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(118,365,42,3,0,0,FF8A3D)",
+            "waterline-1" => "R(256,365,42,3,0,0,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-red.svg
+    function waterline_lavender_warn_red() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/normal.svg
+    function waterline_platinum_normal() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(150,325,116,3,0,0,D5DBE0)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-orange.svg
+    function waterline_platinum_warn_orange() as Dictionary<String, String> {
+        return {
+            "waterline-0" => "R(118,365,42,3,0,0,FF8A3D)",
+            "waterline-1" => "R(256,365,42,3,0,0,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-red.svg
+    function waterline_platinum_warn_red() as Dictionary<String, String> {
+        return {
+
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal.svg
+    function bb_readout_mint_normal() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,8EE3B8,56)",
+            "bb-bolt" => "I(bolt,183,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/normal-noseconds.svg
+    function bb_readout_mint_normal_noseconds() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,8EE3B8,56)",
+            "bb-bolt" => "I(bolt,183,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-orange.svg
+    function bb_readout_mint_warn_orange() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,FF8A3D,20)",
+            "bb-bolt" => "I(bolt,183,358,FF8A3D)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,0A100D)",
+            "bb-capsule-outline" => "R(167,337,82,42,21,2,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/warn-red.svg
+    function bb_readout_mint_warn_red() as Dictionary<String, String> {
+        return {
+            "bb" => "T(198,327,L,BodyBattery,0,000000,10)",
+            "bb-bolt" => "I(bolt,187,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-0.svg
+    function bb_readout_mint_bb_0() as Dictionary<String, String> {
+        return {
+            "bb" => "T(205,327,L,BodyBattery,0,000000,0)",
+            "bb-bolt" => "I(bolt,194,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-6.svg
+    function bb_readout_mint_bb_6() as Dictionary<String, String> {
+        return {
+            "bb" => "T(205,327,L,BodyBattery,0,000000,6)",
+            "bb-bolt" => "I(bolt,194,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-10.svg
+    function bb_readout_mint_bb_10() as Dictionary<String, String> {
+        return {
+            "bb" => "T(198,327,L,BodyBattery,0,000000,10)",
+            "bb-bolt" => "I(bolt,187,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-15.svg
+    function bb_readout_mint_bb_15() as Dictionary<String, String> {
+        return {
+            "bb" => "T(198,327,L,BodyBattery,0,FF8A3D,15)",
+            "bb-bolt" => "I(bolt,187,358,FF8A3D)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,0A100D)",
+            "bb-capsule-outline" => "R(167,337,82,42,21,2,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-20.svg
+    function bb_readout_mint_bb_20() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,FF8A3D,20)",
+            "bb-bolt" => "I(bolt,183,358,FF8A3D)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,0A100D)",
+            "bb-capsule-outline" => "R(167,337,82,42,21,2,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-30.svg
+    function bb_readout_mint_bb_30() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,8EE3B8,30)",
+            "bb-bolt" => "I(bolt,183,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-42.svg
+    function bb_readout_mint_bb_42() as Dictionary<String, String> {
+        return {
+            "bb" => "T(195,327,L,BodyBattery,0,8EE3B8,42)",
+            "bb-bolt" => "I(bolt,184,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-48.svg
+    function bb_readout_mint_bb_48() as Dictionary<String, String> {
+        return {
+            "bb" => "T(193,327,L,BodyBattery,0,8EE3B8,48)",
+            "bb-bolt" => "I(bolt,182,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-56.svg
+    function bb_readout_mint_bb_56() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,8EE3B8,56)",
+            "bb-bolt" => "I(bolt,183,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-75.svg
+    function bb_readout_mint_bb_75() as Dictionary<String, String> {
+        return {
+            "bb" => "T(195,327,L,BodyBattery,0,8EE3B8,75)",
+            "bb-bolt" => "I(bolt,184,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-90.svg
+    function bb_readout_mint_bb_90() as Dictionary<String, String> {
+        return {
+            "bb" => "T(193,327,L,BodyBattery,0,8EE3B8,90)",
+            "bb-bolt" => "I(bolt,182,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/bb-100.svg
+    function bb_readout_mint_bb_100() as Dictionary<String, String> {
+        return {
+            "bb" => "T(186,327,L,BodyBattery,0,8EE3B8,100)",
+            "bb-bolt" => "I(bolt,175,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-65.svg
+    function bb_readout_mint_stress_65() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,8EE3B8,56)",
+            "bb-bolt" => "I(bolt,183,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/stress-90.svg
+    function bb_readout_mint_stress_90() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,8EE3B8,56)",
+            "bb-bolt" => "I(bolt,183,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/missing.svg
+    function bb_readout_mint_missing() as Dictionary<String, String> {
+        return {
+            "bb" => "T(203,327,L,BodyBattery,0,FFFFFF,--)",
+            "bb-bolt" => "I(bolt,192,358,8C8C8C)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/goal-reached.svg
+    function bb_readout_mint_goal_reached() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,8EE3B8,56)",
+            "bb-bolt" => "I(bolt,183,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/mint/widest.svg
+    function bb_readout_mint_widest() as Dictionary<String, String> {
+        return {
+            "bb" => "T(186,327,L,BodyBattery,0,8EE3B8,100)",
+            "bb-bolt" => "I(bolt,175,358,8EE3B8)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/normal.svg
+    function bb_readout_volt_normal() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,D4F26A,56)",
+            "bb-bolt" => "I(bolt,183,358,D4F26A)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-orange.svg
+    function bb_readout_volt_warn_orange() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,FF8A3D,20)",
+            "bb-bolt" => "I(bolt,183,358,FF8A3D)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,0F1107)",
+            "bb-capsule-outline" => "R(167,337,82,42,21,2,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/volt/warn-red.svg
+    function bb_readout_volt_warn_red() as Dictionary<String, String> {
+        return {
+            "bb" => "T(198,327,L,BodyBattery,0,000000,10)",
+            "bb-bolt" => "I(bolt,187,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/normal.svg
+    function bb_readout_aqua_normal() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,66E0F0,56)",
+            "bb-bolt" => "I(bolt,183,358,66E0F0)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-orange.svg
+    function bb_readout_aqua_warn_orange() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,FF8A3D,20)",
+            "bb-bolt" => "I(bolt,183,358,FF8A3D)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,071011)",
+            "bb-capsule-outline" => "R(167,337,82,42,21,2,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/aqua/warn-red.svg
+    function bb_readout_aqua_warn_red() as Dictionary<String, String> {
+        return {
+            "bb" => "T(198,327,L,BodyBattery,0,000000,10)",
+            "bb-bolt" => "I(bolt,187,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/normal.svg
+    function bb_readout_glacier_normal() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,8CCFFF,56)",
+            "bb-bolt" => "I(bolt,183,358,8CCFFF)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-orange.svg
+    function bb_readout_glacier_warn_orange() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,FF8A3D,20)",
+            "bb-bolt" => "I(bolt,183,358,FF8A3D)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,0A0E12)",
+            "bb-capsule-outline" => "R(167,337,82,42,21,2,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/glacier/warn-red.svg
+    function bb_readout_glacier_warn_red() as Dictionary<String, String> {
+        return {
+            "bb" => "T(198,327,L,BodyBattery,0,000000,10)",
+            "bb-bolt" => "I(bolt,187,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/normal.svg
+    function bb_readout_lavender_normal() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,B9A8FF,56)",
+            "bb-bolt" => "I(bolt,183,358,B9A8FF)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-orange.svg
+    function bb_readout_lavender_warn_orange() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,FF8A3D,20)",
+            "bb-bolt" => "I(bolt,183,358,FF8A3D)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,010102)",
+            "bb-capsule-outline" => "R(167,337,82,42,21,2,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/lavender/warn-red.svg
+    function bb_readout_lavender_warn_red() as Dictionary<String, String> {
+        return {
+            "bb" => "T(198,327,L,BodyBattery,0,000000,10)",
+            "bb-bolt" => "I(bolt,187,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/normal.svg
+    function bb_readout_platinum_normal() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,D5DBE0,56)",
+            "bb-bolt" => "I(bolt,183,358,D5DBE0)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "none",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-orange.svg
+    function bb_readout_platinum_warn_orange() as Dictionary<String, String> {
+        return {
+            "bb" => "T(194,327,L,BodyBattery,0,FF8A3D,20)",
+            "bb-bolt" => "I(bolt,183,358,FF8A3D)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,0F0F10)",
+            "bb-capsule-outline" => "R(167,337,82,42,21,2,FF8A3D)"
+        } as Dictionary<String, String>;
+    }
+
+    // 416/platinum/warn-red.svg
+    function bb_readout_platinum_warn_red() as Dictionary<String, String> {
+        return {
+            "bb" => "T(198,327,L,BodyBattery,0,000000,10)",
+            "bb-bolt" => "I(bolt,187,358,000000)",
+            "bb-capsule-box" => "B(166,336,84,44)",
+            "bb-capsule-fill" => "R(166,336,84,44,22,0,FF4D4D)",
+            "bb-capsule-outline" => "none"
+        } as Dictionary<String, String>;
+    }
+
     // targets.svg
     function long_press() as Dictionary<String, String> {
         return {
@@ -2283,5 +3237,32 @@ module GoldenValues {
             "right-arc" => "H(304,118,44,5)",
             "right-bubble" => "H(298,304,44,22)"
         } as Dictionary<String, String>;
+    }
+
+    // spec.json pool.levels[416], indexed by Body Battery.
+    function pool_levels() as Array<Number> {
+        return [
+            388, 386, 386, 386, 386, 386, 386, 386, 374, 374,
+            374, 374, 374, 374, 372, 372, 370, 368, 368, 366,
+            366, 364, 364, 362, 362, 360, 358, 358, 356, 356,
+            354, 354, 352, 352, 350, 348, 348, 346, 346, 344,
+            344, 342, 342, 342, 342, 342, 342, 330, 330, 330,
+            330, 330, 330, 328, 328, 326, 326, 324, 324, 322,
+            320, 320, 318, 318, 316, 316, 314, 312, 312, 310,
+            310, 308, 308, 306, 306, 304, 302, 302, 300, 300,
+            298, 298, 296, 296, 294, 292, 292, 290, 290, 288,
+            288, 286, 284, 284, 282, 282, 280, 280, 278, 278,
+            276
+        ] as Array<Number>;
+    }
+
+    // spec.json snap[416], in Body Battery order: [first, last, snapped y].
+    function pool_snap_ranges() as Array<Array<Number> > {
+        return [
+            [3, 7, 386],
+            [8, 11, 374],
+            [42, 46, 342],
+            [47, 50, 330]
+        ] as Array<Array<Number> >;
     }
 }

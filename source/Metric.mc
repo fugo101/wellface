@@ -13,10 +13,11 @@ enum Metric {
     METRIC_BODY_BATTERY
 }
 
-// The glyphs shown beside goal numbers (Q74).
-enum GoalIcon {
+// Glyphs shown beside metric numbers (Q64, Q74).
+enum IconKind {
     ICON_FOOTPRINT,
-    ICON_CHEVRON
+    ICON_CHEVRON,
+    ICON_BOLT
 }
 
 module Metrics {
@@ -51,7 +52,12 @@ module Metrics {
         return null;
     }
 
-    function goalIcon(metric as Metric) as GoalIcon? {
+    // Body Battery is the only metric with a pool treatment in the design.
+    function poolValue(metric as Metric, snapshot as Snapshot) as Number? {
+        return metric == METRIC_BODY_BATTERY ? snapshot.bb : null;
+    }
+
+    function goalIcon(metric as Metric) as IconKind? {
         switch (metric) {
             case METRIC_STEPS: return ICON_FOOTPRINT;
             case METRIC_INTENSITY_MINUTES: return ICON_CHEVRON;

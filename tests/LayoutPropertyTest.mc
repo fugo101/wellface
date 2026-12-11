@@ -73,9 +73,8 @@ module LayoutPropertyTest {
 
     (:test)
     function secondPartsClearMinutePartsDrawnAfterThem(logger as Test.Logger) as Boolean {
-        // In the design, the time and pool draw before the seconds. The pool
-        // and waterline have no model bounds yet. The HR moat draws last,
-        // over the minute layer, with no later minute part to check.
+        // In the design, the time, pool and waterline draw before the seconds.
+        // The HR moat draws last, with no later minute part to check.
         var secondsTop = Layout.SECONDS_BASELINE_Y - FontCatalog.entry(FONT_SMALL).capHeight - 1;
         var secondsBottom = Layout.SECONDS_BASELINE_Y + 1;
         var batteryBottom = Layout.BATTERY_BASELINE_Y + Layout.BATTERY_HEIGHT;

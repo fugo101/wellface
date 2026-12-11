@@ -21,6 +21,8 @@ Files:
 
 The file is for the test build and the capture face only. `catalog/` is in no source path of `monkey.jungle`: the test build adds it through `test.jungle`, the capture face's jungle lists it, and the release build leaves it out (`docs/build.md`, "Golden values (Wellface 2)").
 
+`GoldenValues.mc` also holds the 416 px pool sweep from `design/wellface-2/out/spec.json`. `pool_levels()` is indexed by Body Battery from 0 through 100. `pool_snap_ranges()` holds `[first BB, last BB, snapped y]` for each range in Body Battery order. Both functions are test-only.
+
 ## Allowed derivations
 
 ### The `measure()` substitution
@@ -38,7 +40,7 @@ Nothing else in the design is replaced: `glyph_metrics()`, `time_cells()` and ev
 
 ### The icon glyph reduction
 
-The watch draws each goal icon with one icon-font glyph under the #24 timing decision (Q74). For each of the design's `steps-icon` and `im-icon` roles, the exporter reduces the drawn primitives to an `I` record for the footprint or chevron. The color is the primitives' common paint. The anchor is the point the design uses to place those primitives, exposed in `Drawing.icon_anchors` and rounded half up. Both goal icons expose their anchors; a role with primitives and no anchor stops the exporter. The exporter emits `none` when the role has no primitives.
+The #24 timing decision (Q74) uses one icon-font glyph per goal icon, and #35 uses one for the Body Battery bolt. The exporter reduces `steps-icon`, `im-icon` and `bb-bolt` to `I` records for the footprint, chevron and bolt. The record uses the primitives' common paint and the design's placement point from `Drawing.icon_anchors`, rounded half up. The exporter emits `none` when the role has no primitives and stops if primitives lack an anchor.
 
 ## Rounding and the text top
 
@@ -54,7 +56,9 @@ A section of a frame is a set of parts, each described by one record. The FrameE
 - `P(x,y)`: a point or an offset, in whole pixels, signed.
 - `C(x,y,radius,pen,color)`: a circle centered on `(x,y)`, filled at `pen=0` and outlined otherwise.
 - `L(x1,y1,x2,y2,pen,color)`: a line from `(x1,y1)` to `(x2,y2)` with the given pen width.
-- `I(kind,x,y,color)`: one icon glyph (`footprint` or `chevron`) at its design anchor.
+- `B(x,y,width,height)`: whole-pixel bounds of a clip or reserved area.
+- `R(x,y,width,height,corner,pen,color)`: a rectangle with the given corner radius and pen width. Pen 0 fills it. Corner 0 gives square corners.
+- `I(kind,x,y,color)`: one icon glyph (`footprint`, `chevron` or `bolt`) at its design anchor.
 - `N(count)`: the lit-tick count for one arc.
 - `H(x,y,radius,complication)`: a long-press circle in whole pixels and the Garmin complication type ID. The part name identifies the field by position.
 - `none`: a part not drawn in that frame, such as asleep seconds or a goal icon without a positive goal.
@@ -80,6 +84,10 @@ The default config has one `long_press()` section shared across awake frames and
 | `goal` | every awake 416 catalog frame, every theme | `steps`, `im` | `T`, numbers in the Text font | minute |
 | | | `steps-icon`, `im-icon` | `I` or `none` | minute |
 | | | `steps-lit`, `im-lit` | `N`, from the design's `goal_ticks()` | static |
+| `pool` | every awake 416 catalog frame, every theme | `pool`, `pool-clip` | `C` and `B`, or both `none` when missing | minute |
+| `waterline` | every awake 416 catalog frame, every theme | `waterline-0` onward in left-to-right order | one `R` per visible piece | minute |
+| `bb_readout` | every awake 416 catalog frame, every theme | `bb`, `bb-bolt`, `bb-capsule-box` | `T`, `I`, and `B` in every state | minute |
+| | | `bb-capsule-fill`, `bb-capsule-outline` | `R` or `none` per piece | minute |
 | `long_press` | shared 416 target grid | `left-arc`, `right-arc`, `left-bubble`, `right-bubble`, `pool` | `H` | input |
 
 The tiers follow `Drawing.count`, with Q74 placing the lit ticks in the static buffer and rebuilding it only when a count changes.

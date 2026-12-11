@@ -52,6 +52,17 @@ def circle(x: int, y: int, radius: int, pen: int, paint: str) -> str:
     return f"C({_integer(x)},{_integer(y)},{_integer(radius)},{_integer(pen)},{color(paint)})"
 
 
+def box(x: int, y: int, width: int, height: int) -> str:
+    """B(x,y,width,height): the bounds of a clip or reserved area."""
+    return "B(" + ",".join(map(_integer, (x, y, width, height))) + ")"
+
+
+def rectangle(x: int, y: int, width: int, height: int, corner: int, pen: int, paint: str) -> str:
+    """R(x,y,width,height,corner,pen,color): a rectangle, filled at pen zero."""
+    geometry = ",".join(map(_integer, (x, y, width, height, corner, pen)))
+    return f"R({geometry},{color(paint)})"
+
+
 def line(x1: int, y1: int, x2: int, y2: int, pen: int, paint: str) -> str:
     """L(x1,y1,x2,y2,pen,color): one line."""
     return (f"L({_integer(x1)},{_integer(y1)},{_integer(x2)},{_integer(y2)},"

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import sys
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -31,6 +32,7 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 DESIGN = ROOT / "design" / "wellface-2" / "generate.py"
+SPEC = DESIGN.parent / "out" / "spec.json"
 # Only the master size is pinned (CLAUDE.md, Testing).
 SIZE = 416
 FONT_DIR = ROOT / f"resources-round-{SIZE}x{SIZE}" / "fonts"
@@ -219,6 +221,51 @@ def goal_section(snapshot, fonts: dict) -> dict:
     }
 
 
+def pool_section(snapshot, fonts: dict) -> dict:
+    """The well circle's pool fill and its vertical clip."""
+    art = _drawing(snapshot, fonts)
+    if "pool" not in art.clips:
+        return {"pool": None, "pool-clip": None}
+    top, bottom = art.clips["pool"]
+    shape, = (shape for shape in art.shapes if shape.role == "pool")
+    (x, y), = shape.points
+    return {
+        "pool": grammar.circle(x, y, design.half_up(shape.radius), 0, shape.paint),
+        "pool-clip": grammar.box(0, top, art.size, bottom - top),
+    }
+
+
+def rectangle_part(rect) -> str:
+    geometry = [int(rect.get(key, "0")) for key in ("x", "y", "width", "height", "rx", "stroke-width")]
+    paint = rect.get("stroke") if rect.get("fill") == "none" else rect.get("fill")
+    return grammar.rectangle(*geometry, paint)
+
+
+def waterline_section(snapshot, fonts: dict) -> dict:
+    """The integer waterline pieces in left-to-right draw order."""
+    art = _drawing(snapshot, fonts)
+    return {f"waterline-{i}": rectangle_part(rect)
+            for i, rect in enumerate(art.rectangles.get("waterline", ()))}
+
+
+def bb_readout_section(snapshot, fonts: dict) -> dict:
+    """The centered number and bolt, reserved box and optional capsule paints."""
+    art = _drawing(snapshot, fonts)
+    text = _texts(art, ("bb",))["bb"]
+    _, box = design.bb_readout_layout(text.value, design.layout(snapshot.size))
+    parts = {
+        "bb": text_part(text, fonts),
+        "bb-bolt": icon_part(art, "bb-bolt", "bolt"),
+        "bb-capsule-box": grammar.box(box.left, box.top, box.right - box.left, box.bottom - box.top),
+        "bb-capsule-fill": None,
+        "bb-capsule-outline": None,
+    }
+    for rect in art.rectangles.get("bb-capsule", ()):
+        part = "bb-capsule-outline" if rect.get("fill") == "none" else "bb-capsule-fill"
+        parts[part] = rectangle_part(rect)
+    return parts
+
+
 def long_press_section() -> dict:
     """The design's target circles, named by field, with Garmin complication types."""
     # Type IDs from docs/research/wellface-2-timing.md, API findings.
@@ -246,6 +293,9 @@ SECTIONS = (
     ("aod", lambda snapshot: snapshot.mode == "aod", aod_section),
     ("static", lambda snapshot: snapshot.mode == "awake", static_section),
     ("goal", lambda snapshot: snapshot.mode == "awake", goal_section),
+    ("pool", lambda snapshot: snapshot.mode == "awake", pool_section),
+    ("waterline", lambda snapshot: snapshot.mode == "awake", waterline_section),
+    ("bb_readout", lambda snapshot: snapshot.mode == "awake", bb_readout_section),
 )
 
 
@@ -271,6 +321,27 @@ module GoldenValues {{
 """
 
 
+def pool_sweep() -> str:
+    """The 416-only Body Battery level and snap tables from the design spec."""
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
+    levels = spec["pool"]["levels"][str(SIZE)]
+    ranges = sorted((entry["bb"][0], entry["bb"][1], entry["y"])
+                    for edge in spec["snap"][str(SIZE)].values() for entry in edge["ranges"])
+    level_rows = "\n".join("            " + ", ".join(map(str, levels[i:i + 10])) + ","
+                           for i in range(0, len(levels), 10)).rstrip(",")
+    range_rows = ",\n".join(f"            [{first}, {last}, {level}]" for first, last, level in ranges)
+    return (
+        "    // spec.json pool.levels[416], indexed by Body Battery.\n"
+        "    function pool_levels() as Array<Number> {\n"
+        f"        return [\n{level_rows}\n        ] as Array<Number>;\n"
+        "    }\n\n"
+        "    // spec.json snap[416], in Body Battery order: [first, last, snapped y].\n"
+        "    function pool_snap_ranges() as Array<Array<Number> > {\n"
+        f"        return [\n{range_rows}\n        ] as Array<Array<Number> >;\n"
+        "    }\n"
+    )
+
+
 def render(fonts: dict | None = None) -> str:
     """The whole GoldenValues.mc."""
     fonts = bitmap_fonts() if fonts is None else fonts
@@ -282,6 +353,7 @@ def render(fonts: dict | None = None) -> str:
                 name = grammar.function_name(section, path)
                 functions.append(grammar.monkey_function(name, path, describe(snapshot, fonts)))
     functions.append(grammar.monkey_function("long_press", "targets.svg", long_press_section()))
+    functions.append(pool_sweep())
     return HEADER + "\n".join(functions) + "}\n"
 
 
