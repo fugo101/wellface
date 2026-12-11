@@ -524,6 +524,7 @@ class Drawing:
         self.defs = self.node("defs")
         self.shapes = []
         self.texts = []
+        self.icon_anchors = {}
         self.clips = {}
         self.embedded = []
         self.operations = {tier: Counter() for tier in ("static", "minute", "second")}
@@ -710,6 +711,7 @@ def draw_goal_numbers(art, snapshot, g, palette, steps_lit, im_lit):
                 y = g.goal_icon_y + dy
                 art.polyline("im-icon", ((icon_x - w, y + h), (icon_x, y - h),
                                         (icon_x + w, y + h)), g.icon_pen, color, join="miter")
+        art.icon_anchors[f"{role}-icon"] = (icon_x, g.goal_icon_y)
 
 
 def draw_battery(art, value, g):

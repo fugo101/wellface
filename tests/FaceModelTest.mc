@@ -1,7 +1,7 @@
 import Toybox.Lang;
 import Toybox.Test;
 
-// FaceModel's clock: what the golden values cannot express. Updating a frame
+// FaceModel's clock and goals: what the golden values cannot express. Updating a frame
 // in place equals computing it again, a change of the second alone touches
 // only the seconds, a missing second hides them without moving the time,
 // Always On is recomputed on a clock change only, and the weekday's folding,
@@ -45,9 +45,9 @@ module FaceModelTest {
             what as String) as Void {
         var c = config("mint");
         var updated = FaceModel.update(FaceModel.compute(from, c), to, c, changes);
-        var expected = FrameEquality.describeFrame(FaceModel.compute(to, c));
-        var actual = FrameEquality.describeFrame(updated);
-        Test.assertEqualMessage(expected, actual, what);
+        var expected = FaceModel.compute(to, c);
+        Test.assertMessage(FrameEquality.framesEqual(expected, updated), what + "\nexpected "
+            + FrameEquality.describeFrame(expected) + "\nactual " + FrameEquality.describeFrame(updated));
     }
 
     (:test)
@@ -55,7 +55,16 @@ module FaceModelTest {
         var all = samples();
         for (var a = 0; a < all.size(); a++) {
             for (var b = 0; b < all.size(); b++) {
-                assertUpdateEqualsCompute(all[a], all[b], CHANGE_CLOCK | CHANGE_SECOND,
+                var to = samples()[a];
+                var clock = all[b];
+                to.hour = clock.hour;
+                to.minute = clock.minute;
+                to.second = clock.second;
+                to.day = clock.day;
+                to.month = clock.month;
+                to.weekday = clock.weekday;
+                to.weekdayName = clock.weekdayName;
+                assertUpdateEqualsCompute(all[a], to, CHANGE_CLOCK | CHANGE_SECOND,
                     "clock and second, sample " + a + " to " + b);
             }
             // The next minute with the same second: the clock alone.
@@ -91,6 +100,9 @@ module FaceModelTest {
         // A snapshot whose clock moved too: the fast path must not look.
         next.minute = 43;
         next.day = 13;
+        next.steps = 100000;
+        var leftNumber = frame.leftArc.number.text;
+        var leftLit = frame.litTicks.left;
         var updated = FaceModel.update(frame, next, c, CHANGE_SECOND);
         Test.assert(updated == frame);
         var after = FrameEquality.clockSection(updated);
@@ -100,6 +112,109 @@ module FaceModelTest {
         }
         Test.assertEqual("38", updated.seconds.text);
         Test.assertEqual(frame.seconds.x, updated.seconds.x);
+        Test.assertEqual(leftNumber, updated.leftArc.number.text);
+        Test.assertEqual(leftLit, updated.litTicks.left);
+        return true;
+    }
+
+    (:test)
+    function eachGoalTickLightsAtItsBoundary(logger as Test.Logger) as Boolean {
+        var c = config("mint");
+        var s = CatalogSnapshots.normal();
+        s.stepsGoal = 300;
+        s.imGoal = 450;
+        var frame = FaceModel.compute(s, c);
+        // 300 / 15 = 20 steps and 450 / 15 = 30 minutes per tick.
+        for (var tick = 1; tick <= 15; tick++) {
+            for (var offset = -1; offset <= 1; offset++) {
+                s.steps = 20 * tick + offset;
+                s.im = 30 * tick + offset;
+                FaceModel.update(frame, s, c, CHANGE_MINUTE_DATA);
+                var expected = offset < 0 ? tick - 1 : tick;
+                var label = "tick " + tick + ", offset " + offset;
+                Test.assertEqualMessage(expected, frame.litTicks.left, "left " + label);
+                Test.assertEqualMessage(expected, frame.litTicks.right, "right " + label);
+            }
+        }
+        return true;
+    }
+
+    (:test)
+    function goalsKeepTheNumberAndUseTheDesignsIconForMissingReadings(logger as Test.Logger)
+            as Boolean {
+        var c = config("mint");
+        var s = CatalogSnapshots.normal();
+        s.steps = 100000;
+        s.stepsGoal = 0;
+        s.imGoal = null;
+        var frame = FaceModel.compute(s, c);
+        Test.assertEqual("100.000", frame.leftArc.number.text);
+        Test.assertEqual("95", frame.rightArc.number.text);
+        Test.assert(frame.leftArc.icon == null);
+        Test.assert(frame.rightArc.icon == null);
+        Test.assertEqual(0, frame.litTicks.left);
+        Test.assertEqual(0, frame.litTicks.right);
+
+        s.steps = null;
+        s.stepsGoal = 3110;
+        s.im = 150;
+        s.imGoal = 150;
+        FaceModel.update(frame, s, c, CHANGE_MINUTE_DATA);
+        var leftIcon = frame.leftArc.icon;
+        var rightIcon = frame.rightArc.icon;
+        Test.assertEqual("--", frame.leftArc.number.text);
+        Test.assertEqual(0, frame.litTicks.left);
+        Test.assertEqual(15, frame.litTicks.right);
+        Test.assert(leftIcon != null && leftIcon.color == c.theme.gray);
+        Test.assert(rightIcon != null && rightIcon.color == c.theme.accent);
+        return true;
+    }
+
+    (:test)
+    function goalsFollowTheMappedMetricAndKeepTheirPositions(logger as Test.Logger) as Boolean {
+        var face = new FaceConfig("volt");
+        face.setMetric(FIELD_LEFT_ARC, METRIC_INTENSITY_MINUTES);
+        face.setMetric(FIELD_RIGHT_ARC, METRIC_STEPS);
+        var c = FaceModel.resolve(face);
+        var sample = CatalogSnapshots.normal();
+        var frame = FaceModel.compute(sample, c);
+        var defaultFrame = FaceModel.compute(sample, config("volt"));
+        Test.assertEqual("95", frame.leftArc.number.text);
+        Test.assertEqual("1.147", frame.rightArc.number.text);
+        Test.assertEqual(9, frame.litTicks.left);
+        Test.assertEqual(5, frame.litTicks.right);
+        Test.assertEqual(defaultFrame.leftArc.number.x, frame.leftArc.number.x);
+        Test.assertEqual(defaultFrame.rightArc.number.x, frame.rightArc.number.x);
+        Test.assertEqual(defaultFrame.leftArc.number.justify, frame.leftArc.number.justify);
+        Test.assertEqual(defaultFrame.rightArc.number.justify, frame.rightArc.number.justify);
+        var leftIcon = frame.leftArc.icon;
+        var rightIcon = frame.rightArc.icon;
+        Test.assert(leftIcon != null && leftIcon.kind == ICON_CHEVRON
+            && leftIcon.x > frame.leftArc.number.x);
+        Test.assert(rightIcon != null && rightIcon.kind == ICON_FOOTPRINT
+            && rightIcon.x < frame.rightArc.number.x);
+        return true;
+    }
+
+    (:test)
+    function goalUpdatesEqualAFullComputation(logger as Test.Logger) as Boolean {
+        var noGoal = CatalogSnapshots.normal();
+        noGoal.stepsGoal = null;
+        var all = [CatalogSnapshots.normal(), CatalogSnapshots.missing(),
+            CatalogSnapshots.goal_reached(), CatalogSnapshots.widest(), noGoal] as Array<Snapshot>;
+        for (var i = 0; i < all.size(); i++) {
+            var from = CatalogSnapshots.normal();
+            var to = all[i];
+            from.hour = to.hour;
+            from.minute = to.minute;
+            from.day = to.day;
+            from.month = to.month;
+            from.weekday = to.weekday;
+            from.weekdayName = to.weekdayName;
+            from.second = to.second;
+            assertUpdateEqualsCompute(from, to, CHANGE_MINUTE_DATA, "minute data, sample " + i);
+            assertUpdateEqualsCompute(to, from, CHANGE_ALL, "all changes, sample " + i);
+        }
         return true;
     }
 

@@ -47,6 +47,29 @@ def point(x: int, y: int) -> str:
     return f"P({_integer(x)},{_integer(y)})"
 
 
+def circle(x: int, y: int, radius: int, pen: int, paint: str) -> str:
+    """C(x,y,radius,pen,color): a circle, filled when pen is zero."""
+    return f"C({_integer(x)},{_integer(y)},{_integer(radius)},{_integer(pen)},{color(paint)})"
+
+
+def line(x1: int, y1: int, x2: int, y2: int, pen: int, paint: str) -> str:
+    """L(x1,y1,x2,y2,pen,color): one line."""
+    return (f"L({_integer(x1)},{_integer(y1)},{_integer(x2)},{_integer(y2)},"
+            f"{_integer(pen)},{color(paint)})")
+
+
+def icon(kind: str, x: int, y: int, paint: str) -> str:
+    """I(kind,x,y,color): a glyph at the icon's design anchor."""
+    if not IDENTIFIER.fullmatch(kind):
+        raise ValueError(f"not an icon name: {kind!r}")
+    return f"I({kind},{_integer(x)},{_integer(y)},{color(paint)})"
+
+
+def count(value: int) -> str:
+    """N(count): the number of lit ticks in an arc."""
+    return f"N({_integer(value)})"
+
+
 def function_name(section: str, path: str) -> str:
     """<section>_<theme>_<frame> for a catalog path <size>/<theme>/<frame>.svg."""
     _, theme, frame = path.removesuffix(".svg").split("/")

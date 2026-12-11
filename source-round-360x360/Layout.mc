@@ -330,6 +330,15 @@ module Layout {
     const TICK_COUNT = 15; // @count
     const STEPS_ANGLES = [292, 348] as Array<Number>; // @angle
     const IM_ANGLES = [68, 12] as Array<Number>; // @angle
+    // [sin, cos] in millionths at 68, 64, ..., 12 degrees, in fill order.
+    // The left arc mirrors the horizontal component of the right arc.
+    const TICK_DIRECTION_SCALE = 1000000; // @count
+    const TICK_DIRECTIONS = [ // @count
+        [927184, 374607], [898794, 438371], [866025, 500000], [829038, 559193],
+        [788011, 615661], [743145, 669131], [694658, 719340], [642788, 766044],
+        [587785, 809017], [529919, 848048], [469472, 882948], [406737, 913545],
+        [342020, 939693], [275637, 961262], [207912, 978148]
+    ] as Array<Array<Number> >;
     const UNLIT_TICK_INNER_RADIUS = 166; // @len
     const UNLIT_TICK_OUTER_RADIUS = 173; // @len
     const LIT_TICK_INNER_RADIUS = 164; // @len

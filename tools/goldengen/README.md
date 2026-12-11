@@ -21,7 +21,9 @@ Files:
 
 The file is for the test build and the capture face only. `catalog/` is in no source path of `monkey.jungle`: the test build adds it through `test.jungle`, the capture face's jungle lists it, and the release build leaves it out (`docs/build.md`, "Golden values (Wellface 2)").
 
-## The `measure()` substitution
+## Allowed derivations
+
+### The `measure()` substitution
 
 The design measures text with the Saira outlines' fractional advances. The watch draws bitmap fonts whose advances are whole pixels, so a centered group of texts can land half a pixel elsewhere. For the duration of a run, and nowhere else, the exporter replaces the design module's `measure(face, text, px, tracking)` with one that answers from the generated bitmap font for that face and size (`resources-round-416x416/fonts/`, through `fonts.xml`):
 
@@ -33,6 +35,10 @@ Which bitmap a text uses follows the design's `BITMAPS` roles: `Time`, `Body Bat
 Nothing else in the design is replaced: `glyph_metrics()`, `time_cells()` and every layout function run as written. The time is placed glyph by glyph in the design (`xs`, the centers of the fixed digit and colon cells); the watch draws it as one string, so the exporter checks that the Time bitmap's cells put every glyph's center where the design does and stops otherwise (the fonts are then out of date: `scripts/gen-fonts.sh`).
 
 `test_generate.py` runs every 416×416 catalog frame twice, with the design's `measure()` and with the bitmap one, and compares every text's whole-pixel anchor: no text may move more than 1 px, and each one that moves must have a row in `docs/design-sync.md` › Wellface 2. The clock and Always On texts do not move.
+
+### The icon glyph reduction
+
+The watch draws each goal icon with one icon-font glyph under the #24 timing decision (Q74). For each of the design's `steps-icon` and `im-icon` roles, the exporter reduces the drawn primitives to an `I` record for the footprint or chevron. The color is the primitives' common paint. The anchor is the point the design uses to place those primitives, exposed in `Drawing.icon_anchors` and rounded half up. Both goal icons expose their anchors; a role with primitives and no anchor stops the exporter. The exporter emits `none` when the role has no primitives.
 
 ## Rounding and the text top
 
@@ -46,7 +52,11 @@ A section of a frame is a set of parts, each described by one record. The FrameE
 
 - `T(x,y,justify,font,tracking,color,string)`: one `drawText`. `x`, `y` whole pixels, `y` the line top; `justify` `L`, `C` or `R`; `font` the FontCatalog name (`Time`, `Text`, `Small`, `BodyBattery`); `tracking` px between glyphs (2 for the date, else 0); `color` six upper-case hex digits; `string` exactly as drawn. A string never holds `,` `|` `(` `)` `"` or `\`.
 - `P(x,y)`: a point or an offset, in whole pixels, signed.
-- `none`: a part not drawn in that frame (the seconds while the face gets no per-second updates).
+- `C(x,y,radius,pen,color)`: a circle centered on `(x,y)`, filled at `pen=0` and outlined otherwise.
+- `L(x1,y1,x2,y2,pen,color)`: a line from `(x1,y1)` to `(x2,y2)` with the given pen width.
+- `I(kind,x,y,color)`: one icon glyph (`footprint` or `chevron`) at its design anchor.
+- `N(count)`: the lit-tick count for one arc.
+- `none`: a part not drawn in that frame, such as asleep seconds or a goal icon without a positive goal.
 - Part names are the design's roles. Integers are decimal, with a leading `-` when negative and no `+`.
 
 In Monkey C each section of each frame is one function of the top-level `(:test) module GoldenValues`, named `<section>_<theme>_<frame>()` (the frame's catalog name with `-` as `_`, for example `clock_mint_bb_0()` or `aod_volt_aod_0808()`), returning a `Dictionary<String, String>` of records by part name, keys sorted. Functions follow the catalog's order, sections in the order of `SECTIONS`. There is no shared constant and no mutable state.
@@ -62,8 +72,13 @@ In Monkey C each section of each frame is one function of the top-level `(:test)
 | `aod` | every Always On 416 catalog frame, every theme | `time` | `T`, shifted, AOD ink | Always On |
 | | | `weekday`, `date` | `T`, shifted, AOD ink | Always On |
 | | | `offset` | `P`, the burn-in shift `aod_offset(hours × 60 + minutes)` already applied to the other parts | Always On |
+| `static` | every awake 416 catalog frame, every theme | `ring-background`, `well`, `lip` | `C` | static |
+| | | `steps-ticks-0` through `steps-ticks-14`, `im-ticks-0` through `im-ticks-14` | `L`, in fill order from the foot of each arc | static |
+| `goal` | every awake 416 catalog frame, every theme | `steps`, `im` | `T`, numbers in the Text font | minute |
+| | | `steps-icon`, `im-icon` | `I` or `none` | minute |
+| | | `steps-lit`, `im-lit` | `N`, from the design's `goal_ticks()` | static |
 
-The tiers are the design's draw-call tiers (`Drawing.count`): static (drawn once into the static layer), minute (the minute layer), second (drawn over the minute layer every second) and Always On. The clock section has no static part.
+The tiers follow `Drawing.count`, with Q74 placing the lit ticks in the static buffer and rebuilding it only when a count changes.
 
 ## Adding a section
 

@@ -3,12 +3,43 @@ import Toybox.Lang;
 // The metrics the Wellface 2 face can show (Q56, Q61, Q62): steps and weekly
 // intensity minutes on the goal arcs, heart rate and stress in the bubbles,
 // Body Battery in the pool. Which field shows which is the face config's
-// choice (FaceConfig); how each is read and drawn arrives with the rest of
-// the model.
+// choice (FaceConfig).
 enum Metric {
     METRIC_STEPS,
     METRIC_INTENSITY_MINUTES,
     METRIC_HEART_RATE,
     METRIC_STRESS,
     METRIC_BODY_BATTERY
+}
+
+// The glyphs shown beside goal numbers (Q74).
+enum GoalIcon {
+    ICON_FOOTPRINT,
+    ICON_CHEVRON
+}
+
+module Metrics {
+    function goalValue(metric as Metric, snapshot as Snapshot) as Number? {
+        switch (metric) {
+            case METRIC_STEPS: return snapshot.steps;
+            case METRIC_INTENSITY_MINUTES: return snapshot.im;
+        }
+        return null;
+    }
+
+    function goal(metric as Metric, snapshot as Snapshot) as Number? {
+        switch (metric) {
+            case METRIC_STEPS: return snapshot.stepsGoal;
+            case METRIC_INTENSITY_MINUTES: return snapshot.imGoal;
+        }
+        return null;
+    }
+
+    function goalIcon(metric as Metric) as GoalIcon? {
+        switch (metric) {
+            case METRIC_STEPS: return ICON_FOOTPRINT;
+            case METRIC_INTENSITY_MINUTES: return ICON_CHEVRON;
+        }
+        return null;
+    }
 }

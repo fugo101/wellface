@@ -62,11 +62,99 @@ class TextPart {
     }
 }
 
-// The high-power frame: what to draw over the static layer. FaceModel fills
-// in every member; FaceModel.update changes a frame in place, so its parts
-// are only allocated when a frame is made (at start and when a face config
-// is applied).
+// A filled circle (pen 0) or a circle outline.
+class CirclePart {
+    public var x as Number = Layout.CENTER_X;
+    public var y as Number = Layout.CENTER_Y;
+    public var radius as Number;
+    public var pen as Number;
+    public var color as Number;
+
+    function initialize(radius as Number, pen as Number, color as Number) {
+        self.radius = radius;
+        self.pen = pen;
+        self.color = color;
+    }
+}
+
+class LinePart {
+    public var x1 as Number;
+    public var y1 as Number;
+    public var x2 as Number;
+    public var y2 as Number;
+    public var pen as Number;
+    public var color as Number;
+
+    function initialize(x1 as Number, y1 as Number, x2 as Number, y2 as Number,
+            pen as Number, color as Number) {
+        self.x1 = x1;
+        self.y1 = y1;
+        self.x2 = x2;
+        self.y2 = y2;
+        self.pen = pen;
+        self.color = color;
+    }
+}
+
+// The theme-dependent disc, well, lip and unlit goal ticks. Tick arrays
+// run from the foot of each arc toward twelve.
+class StaticLayer {
+    public var background as CirclePart;
+    public var well as CirclePart;
+    public var lip as CirclePart;
+    public var leftTicks as Array<LinePart>;
+    public var rightTicks as Array<LinePart>;
+
+    function initialize(theme as Theme, leftTicks as Array<LinePart>, rightTicks as Array<LinePart>) {
+        background = new CirclePart(Layout.DISC_RADIUS, 0, theme.background);
+        well = new CirclePart(Layout.WELL_RADIUS, 0, theme.well);
+        lip = new CirclePart(Layout.LIP_RADIUS, Layout.LIP_PEN, theme.lip);
+        self.leftTicks = leftTicks;
+        self.rightTicks = rightTicks;
+    }
+}
+
+// One glyph, positioned at the anchor the design draws its icon around.
+class IconPart {
+    public var kind as GoalIcon;
+    public var x as Number = 0;
+    public var y as Number = Layout.GOAL_ICON_Y;
+    public var color as Number = 0;
+
+    function initialize(kind as GoalIcon) {
+        self.kind = kind;
+    }
+}
+
+class GoalArcPart {
+    public var number as TextPart;
+    // A missing or nonpositive goal leaves the number alone.
+    public var icon as IconPart? = null;
+
+    function initialize(x as Number, justify as Graphics.TextJustification) {
+        number = new TextPart(FONT_TEXT, justify, 0);
+        number.x = x;
+    }
+}
+
+// How many ticks to light from the foot of each arc. Kept apart from both
+// the unlit ticks and the goal numbers and icons because only a count
+// change needs to rebuild the static buffer (Q74).
+class LitTicksPart {
+    public var left as Number = 0;
+    public var right as Number = 0;
+
+    function initialize() {
+    }
+}
+
+// The high-power frame: what to draw. FaceModel fills in every member and
+// updates a frame and its existing parts in place.
 class Frame {
+    public var staticLayer as StaticLayer;
+    public var leftArc as GoalArcPart = new GoalArcPart(Layout.STEPS_X, Graphics.TEXT_JUSTIFY_LEFT);
+    public var rightArc as GoalArcPart = new GoalArcPart(Layout.IM_X, Graphics.TEXT_JUSTIFY_RIGHT);
+    public var litTicks as LitTicksPart = new LitTicksPart();
     // HH:MM as one string in the Time font, centered on the face: the
     // font's fixed digit and colon cells place each glyph.
     public var time as TextPart = new TextPart(FONT_TIME, Graphics.TEXT_JUSTIFY_CENTER, 0);
@@ -79,7 +167,8 @@ class Frame {
     public var date as TextPart =
         new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, Layout.DATE_TRACKING);
 
-    function initialize() {
+    function initialize(staticLayer as StaticLayer) {
+        self.staticLayer = staticLayer;
     }
 }
 
@@ -146,7 +235,8 @@ module FaceModel {
 
     // The high-power frame for a snapshot and a resolved face config,
     // recomputing only what `changes` (ChangeKind bits) can change: the
-    // clock sets the time and the date, the second sets the seconds.
+    // clock sets the time and the date, the second sets the seconds, and
+    // minute data sets the goal arcs and their lit counts.
     // `previous` is updated in place and returned; without one, a new frame
     // is computed in full. The result equals compute(snapshot, config)
     // provided `changes` covers every change since `previous` was computed
@@ -171,13 +261,21 @@ module FaceModel {
         if ((changes & CHANGE_SECOND) != 0) {
             frame.seconds.text = secondsText(snapshot.second);
         }
+        if ((changes & CHANGE_MINUTE_DATA) != 0) {
+            frame.litTicks.left = setGoalArc(frame.leftArc, snapshot,
+                config.metricOf(FIELD_LEFT_ARC), config.theme);
+            frame.litTicks.right = setGoalArc(frame.rightArc, snapshot,
+                config.metricOf(FIELD_RIGHT_ARC), config.theme);
+        }
         return frame;
     }
 
     // A new frame with everything set that only the face config decides:
-    // where the time, seconds and date are anchored, and their colors.
+    // the static layer and where the time, seconds and date are anchored,
+    // and their colors.
     function newFrame(theme as Theme) as Frame {
-        var frame = new Frame();
+        var frame = new Frame(new StaticLayer(theme, unlitTicks(-1, theme.track),
+            unlitTicks(1, theme.track)));
         frame.time.x = Layout.CENTER_X;
         frame.time.y = lineTop(Layout.TIME_BASELINE_Y, FONT_TIME);
         frame.time.color = theme.accent;
@@ -188,7 +286,87 @@ module FaceModel {
         frame.weekday.color = theme.accent;
         frame.date.y = frame.weekday.y;
         frame.date.color = theme.white;
+        frame.leftArc.number.y = lineTop(Layout.GOAL_BASELINE_Y, FONT_TEXT);
+        frame.rightArc.number.y = frame.leftArc.number.y;
+        frame.leftArc.number.color = theme.white;
+        frame.rightArc.number.color = theme.white;
         return frame;
+    }
+
+    function unlitTicks(side as Number, color as Number) as Array<LinePart> {
+        var ticks = new Array<LinePart>[Layout.TICK_COUNT];
+        for (var i = 0; i < ticks.size(); i++) {
+            var direction = Layout.TICK_DIRECTIONS[i];
+            var dx = side * direction[0];
+            var dy = -direction[1];
+            ticks[i] = new LinePart(
+                tickCoordinate(Layout.CENTER_X, Layout.UNLIT_TICK_INNER_RADIUS, dx),
+                tickCoordinate(Layout.CENTER_Y, Layout.UNLIT_TICK_INNER_RADIUS, dy),
+                tickCoordinate(Layout.CENTER_X, Layout.UNLIT_TICK_OUTER_RADIUS, dx),
+                tickCoordinate(Layout.CENTER_Y, Layout.UNLIT_TICK_OUTER_RADIUS, dy),
+                Layout.TICK_PEN, color);
+        }
+        return ticks;
+    }
+
+    // Round the absolute position half up, with the same rule on both arcs.
+    function tickCoordinate(center as Number, radius as Number, direction as Number) as Number {
+        var scale = Layout.TICK_DIRECTION_SCALE;
+        return (center * scale + radius * direction + scale / 2) / scale;
+    }
+
+    // Updates the readout and returns the count for its arc in the static buffer.
+    function setGoalArc(arc as GoalArcPart, snapshot as Snapshot, metric as Metric,
+            theme as Theme) as Number {
+        var value = Metrics.goalValue(metric, snapshot);
+        var goal = Metrics.goal(metric, snapshot);
+        arc.number.text = formatGoalValue(value);
+        if (goal == null || goal <= 0) {
+            arc.icon = null;
+            return 0;
+        }
+
+        var lit = goalTickCount(value, goal);
+        var icon = arc.icon;
+        if (icon == null) {
+            var kind = Metrics.goalIcon(metric);
+            if (kind == null) {
+                return lit;
+            }
+            icon = new IconPart(kind);
+            arc.icon = icon;
+        }
+        var number = arc.number;
+        var distance = trackedWidth(number.text, number.font, number.tracking) + Layout.GOAL_ICON_GAP;
+        icon.x = number.x + (number.justify == Graphics.TEXT_JUSTIFY_LEFT ? distance : -distance);
+        icon.color = lit == Layout.TICK_COUNT ? theme.accent : theme.gray;
+        return lit;
+    }
+
+    // A positive goal lights one tick per completed fifteenth (Q61/Q66).
+    function goalTickCount(value as Number?, goal as Number) as Number {
+        if (value == null || value <= 0) {
+            return 0;
+        }
+        if (value >= goal) {
+            return Layout.TICK_COUNT;
+        }
+        return (value.toLong() * Layout.TICK_COUNT / goal).toNumber();
+    }
+
+    function formatGoalValue(value as Number?) as String {
+        if (value == null) {
+            return "--";
+        }
+        var digits = value.format("%d");
+        var firstDigit = value < 0 ? 1 : 0;
+        var end = digits.length();
+        var groups = "";
+        while (end - firstDigit > 3) {
+            groups = "." + digits.substring(end - 3, end) + groups;
+            end -= 3;
+        }
+        return digits.substring(0, end) + groups;
     }
 
     // The Always On frame for a snapshot and a resolved face config:
