@@ -7,8 +7,8 @@
 # Layout.mc's field geometry and contour parameters (CONTOUR_*), and
 # source-round-<W>x<H>/ContourCounts.mc, the table's last line and segment
 # count. Run it after any change to the wells, rims, the background disc or
-# the CONTOUR_* values (scripts/gen-size.sh runs it for you); tests/
-# ContourTest.mc fails until it is run. Standard library only, no network.
+# the CONTOUR_* values (scripts/gen-size.sh runs it for you).
+# tests/v1/ContourTest.mc fails until it is run. Standard library only, no network.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

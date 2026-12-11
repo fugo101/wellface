@@ -3,7 +3,7 @@ import Toybox.Lang;
 // Fixed geometry from the final design, on the 416x416 canvas: every
 // constant of module Layout for round 416x416 screens (decision M12). The
 // types and functions that use them (Field, RoundField, BezelTick,
-// roundField, bezelTick, ...) are in source/Layout.mc, which every size
+// roundField, bezelTick, ...) are in source/v1/Layout.mc, which every size
 // shares. This file is the master (M2, M13): other sizes are derived from
 // it. Which metric each field shows comes from the face config
 // (FaceConfigs, FaceModel.resolve).
@@ -25,10 +25,10 @@ import Toybox.Lang;
 //   constants, parentheses, + - * / and 2 as a halving divisor; any other
 //   number gets its own name and tag. `/` truncates toward zero, as Monkey
 //   C integer division does. Every input is declared before it is used.
-// - Arrays of enum names (FIELDS, ROUND_FIELDS) are in source/Layout.mc,
+// - Arrays of enum names (FIELDS, ROUND_FIELDS) are in source/v1/Layout.mc,
 //   with the enums: this file is read on its own, so it names no enum
 //   member.
-// - Anywhere in this file and in source/Layout.mc, classes and functions
+// - Anywhere in this file and in source/v1/Layout.mc, classes and functions
 //   included: no string or character literals and no block comments, and
 //   a line comment that starts with @ is reserved for scaling tags.
 // - Every numeric constant of module Layout is in this file, formulas
@@ -185,16 +185,16 @@ module Layout {
     const BEZEL_LEAD_INNER = 195; // @len
     const BEZEL_LEAD_MIN_PEN = 4; // @px
 
-    // The background disc, DISC_INSET inside the screen's edge.
-    const DISC_INSET = 14; // @len
-    const DISC_RADIUS = CENTER_X - DISC_INSET;
+    // The background disc, V1_DISC_INSET inside the screen's edge.
+    const V1_DISC_INSET = 14; // @len
+    const V1_DISC_RADIUS = CENTER_X - V1_DISC_INSET;
 
-    // The edge mask: a black ring over the band from DISC_RADIUS to
+    // The edge mask: a black ring over the band from V1_DISC_RADIUS to
     // BEZEL_OUTER, drawn after the background and before the bezel ticks, so
     // nothing on the background (the contour texture) runs under the ticks.
-    // It covers the band exactly while DISC_INSET is even.
-    const EDGE_MASK_RADIUS = (DISC_RADIUS + BEZEL_OUTER) / 2;
-    const EDGE_MASK_PEN = BEZEL_OUTER - DISC_RADIUS;
+    // It covers the band exactly while V1_DISC_INSET is even.
+    const EDGE_MASK_RADIUS = (V1_DISC_RADIUS + BEZEL_OUTER) / 2;
+    const EDGE_MASK_PEN = BEZEL_OUTER - V1_DISC_RADIUS;
 
     // The time band: a rounded rect filled with the accent, centered on
     // CENTER_X.
@@ -228,32 +228,32 @@ module Layout {
     // 60, so minute 59 steps to minute 0 like any other minute. Each step
     // moves at least 3 px on both axes, and no 3 consecutive offsets repeat
     // or lie on one line; the 12 offsets spread over the +-4 px square.
-    const AOD_OFFSETS = [ // @px
+    const V1_AOD_OFFSETS = [ // @px
         [-4, -4], [1, -1], [4, 4], [-4, -1], [-1, 2], [4, -3],
         [-2, 0], [1, 3], [4, 0], [-4, 3], [-1, -4], [3, 2]
     ] as Array<Array<Number> >;
 
     // The time: centered on this x, with its baseline on this y: the
-    // design's round((BAND_Y + DATE_PILL_Y) / 2 + TIME_DIGIT_HEIGHT / 2),
+    // design's round((BAND_Y + DATE_PILL_Y) / 2 + V1_TIME_DIGIT_HEIGHT / 2),
     // the digits centered between the band's top and the date pill's top.
-    // Font metric: TIME_DIGIT_HEIGHT, the height of the time font's "0"
+    // Font metric: V1_TIME_DIGIT_HEIGHT, the height of the time font's "0"
     // above its baseline, which fontgen checks against the rendered font.
-    const TIME_CENTER_X = CENTER_X;
-    const TIME_BASELINE_Y = 155; // @y
-    const TIME_DIGIT_HEIGHT = 69; // @len
+    const V1_TIME_CENTER_X = CENTER_X;
+    const V1_TIME_BASELINE_Y = 155; // @y
+    const V1_TIME_DIGIT_HEIGHT = 69; // @len
     // The time font's cells (font metric), which fontgen reads: every digit
-    // is TIME_DIGIT_ADVANCE wide and the colon TIME_COLON_ADVANCE, so
-    // "08:42" is TIME_WIDTH wide.
-    const TIME_DIGITS = 4; // @count
-    const TIME_DIGIT_ADVANCE = 42; // @len
-    const TIME_COLON_ADVANCE = 21; // @len
-    const TIME_WIDTH = TIME_DIGITS * TIME_DIGIT_ADVANCE + TIME_COLON_ADVANCE;
+    // is V1_TIME_DIGIT_ADVANCE wide and the colon V1_TIME_COLON_ADVANCE, so
+    // "08:42" is V1_TIME_WIDTH wide.
+    const V1_TIME_DIGITS = 4; // @count
+    const V1_TIME_DIGIT_ADVANCE = 42; // @len
+    const V1_TIME_COLON_ADVANCE = 21; // @len
+    const V1_TIME_WIDTH = V1_TIME_DIGITS * V1_TIME_DIGIT_ADVANCE + V1_TIME_COLON_ADVANCE;
     // The seconds: left-aligned at this x on the time's baseline,
     // SECONDS_GAP after the minutes, a fixed place, so the time stays
     // centered whatever the seconds' width. The terms keep FaceModel's
-    // rounding of the time's left edge (TIME_CENTER_X - width / 2).
+    // rounding of the time's left edge (V1_TIME_CENTER_X - width / 2).
     const SECONDS_GAP = 6; // @len
-    const SECONDS_X = TIME_CENTER_X - TIME_WIDTH / 2 + TIME_WIDTH + SECONDS_GAP;
+    const V1_SECONDS_X = V1_TIME_CENTER_X - V1_TIME_WIDTH / 2 + V1_TIME_WIDTH + SECONDS_GAP;
 
     // The battery bar, in design degrees (0 = 12 o'clock, clockwise), on a
     // circle BATTERY_INSET inside the screen's edge. Segment i spans
@@ -262,7 +262,7 @@ module Layout {
     // on purpose.
     const BATTERY_INSET = 28; // @len
     const BATTERY_RADIUS = CENTER_X - BATTERY_INSET;
-    const BATTERY_PEN = 4; // @px
+    const V1_BATTERY_PEN = 4; // @px
     const BATTERY_SEGMENTS = 10; // @count
     const BATTERY_FIRST = -34; // @angle
     const BATTERY_STEP = 7; // @angle
@@ -275,7 +275,7 @@ module Layout {
     const BATTERY_WELL_PEN = 12; // @px
 
     // The contour texture (Q43), read by tools/contourgen, not by the face
-    // (tests/ContourTest.mc checks the table's pens against them): the
+    // (tests/v1/ContourTest.mc checks the table's pens against them): the
     // design's closed wavy lines around (CONTOUR_PEAK_X, CONTOUR_PEAK_Y),
     // line l at radius CONTOUR_SPACING x l, with pen CONTOUR_PEN and every
     // 5th line CONTOUR_MAJOR_PEN. Run scripts/gen-contours.sh after a change.

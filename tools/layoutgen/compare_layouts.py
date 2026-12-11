@@ -4,7 +4,7 @@
     python3 -I tools/layoutgen/compare_layouts.py OLD NEW
 
 Each side is one or more Layout.mc files, for example the shared
-source/Layout.mc and a size's source-round-<W>x<H>/Layout.mc. Each side
+source/v1/Layout.mc and a size's source-round-<W>x<H>/Layout.mc. Each side
 merges the constants of its files (a name declared in two files of one side
 is an error); OLD is read with the tag rules off (it may predate them) and
 NEW with them on. It then prints one row per OLD constant (old value, new

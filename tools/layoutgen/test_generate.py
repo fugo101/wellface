@@ -132,7 +132,7 @@ class Rules(TempRoot):
         self.assertEqual(v["WELL"], 6)
         self.assertEqual(v["BATTERY_FIRST"], -34)
         self.assertEqual(v["BEZEL_TICKS"], 60)
-        self.assertEqual(v["AOD_OFFSETS"], master["AOD_OFFSETS"])
+        self.assertEqual(v["V1_AOD_OFFSETS"], master["V1_AOD_OFFSETS"])
 
     def test_ties_move_away_from_the_center(self):
         v = self.values()
@@ -220,8 +220,8 @@ class Errors(TempRoot):
             "formula": ('[layout]\nLEFT_RING_RADIUS = { value = 30, reason = "r" }',
                         r"LEFT_RING_RADIUS: LEFT_RING_RADIUS is a formula \(= LEFT_FIELD_RADIUS - LEFT_RING_PEN / 2\); "
                         r"override its inputs"),
-            "array": ('[layout]\nAOD_OFFSETS = { value = 1, reason = "r" }',
-                      r"AOD_OFFSETS: AOD_OFFSETS is an array: array overrides are not supported"),
+            "array": ('[layout]\nV1_AOD_OFFSETS = { value = 1, reason = "r" }',
+                      r"V1_AOD_OFFSETS: V1_AOD_OFFSETS is an array: array overrides are not supported"),
             "screen": ('[layout]\nSCREEN_WIDTH = { value = 361, reason = "r" }',
                        r"\[layout\] SCREEN_WIDTH: .*never overridden"),
             "missing reason": ("[layout]\nBAND_H = { value = 75 }", r"BAND_H: the reason is missing"),
@@ -275,8 +275,8 @@ class Errors(TempRoot):
             self.generate()
 
     def test_scaled_array_fails(self):
-        self.edit_master("const AOD_OFFSETS = [ // @px", "const AOD_OFFSETS = [ // @len")
-        with self.assertRaisesRegex(layoutmc.LayoutError, r"AOD_OFFSETS: an array tagged @len is not supported"):
+        self.edit_master("const V1_AOD_OFFSETS = [ // @px", "const V1_AOD_OFFSETS = [ // @len")
+        with self.assertRaisesRegex(layoutmc.LayoutError, r"V1_AOD_OFFSETS: an array tagged @len is not supported"):
             self.generate()
 
 
@@ -308,7 +308,7 @@ class Warnings(TempRoot):
                             for w in warnings))
 
     def test_a_halved_sum_warns(self):
-        # At 390, DISC_INSET 14 -> 13.125 -> 13: (182 + 195) / 2 truncates.
+        # At 390, V1_DISC_INSET 14 -> 13.125 -> 13: (182 + 195) / 2 truncates.
         warnings = self.generate("390x390").warnings
         self.assertTrue(any(w.startswith("warning: EDGE_MASK_RADIUS = ") and "377 / 2" in w
                             for w in warnings), warnings)

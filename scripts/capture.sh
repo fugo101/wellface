@@ -22,7 +22,7 @@
 #   another theme.
 #   --gate: the FR265 gate's captures (docs/build.md, "FR265 gate (M3)"):
 #   every scenario in mint, plus frame1 and frame12 in each other theme of
-#   source/Theme.mc (31 captures per device with 10 themes). CAPTURE_THEME
+#   source/v1/Theme.mc (31 captures per device with 10 themes). CAPTURE_THEME
 #   set together with --gate is an error (exit 2).
 #   --compare <dir>: also compares each capture with the one at the same path
 #   under <dir> and reports the number of differing pixels (title bar and
@@ -98,10 +98,10 @@ if [[ -n "$BEFORE" ]]; then
     fi
 fi
 
-# The theme names in source/Theme.mc, in its order. An unknown name would
+# The theme names in source/v1/Theme.mc, in its order. An unknown name would
 # silently capture mint (the fallback theme), so names are checked against it.
-THEMES="$(sed -n 's/^    const [A-Z]* = "\([a-z]*\)";$/\1/p' "$ROOT/source/Theme.mc")"
-[[ -n "$THEMES" ]] || die "no theme names found in source/Theme.mc"
+THEMES="$(sed -n 's/^[[:blank:]]*const [A-Z][A-Z]* = "\([a-z][a-z]*\)";$/\1/p' "$ROOT/source/v1/Theme.mc")"
+[[ -n "$THEMES" ]] || die "no theme names found in source/v1/Theme.mc"
 is_theme() { grep -qx "$1" <<<"$THEMES"; }
 
 # The captures of a run, as two parallel lists.
@@ -110,7 +110,7 @@ CAP_SCENARIOS=()
 add_capture() { CAP_THEMES+=("$1"); CAP_SCENARIOS+=("$2"); }
 if [[ $GATE -eq 1 ]]; then
     [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to --gate, which captures every theme"
-    is_theme "$GATE_THEME" || die "no theme \"$GATE_THEME\" in source/Theme.mc"
+    is_theme "$GATE_THEME" || die "no theme \"$GATE_THEME\" in source/v1/Theme.mc"
     for scenario in "${SCENARIOS[@]}"; do add_capture "$GATE_THEME" "$scenario"; done
     for theme in $THEMES; do
         [[ "$theme" != "$GATE_THEME" ]] || continue
@@ -119,7 +119,7 @@ if [[ $GATE -eq 1 ]]; then
 else
     THEME="${CAPTURE_THEME:-mint}"
     is_theme "$THEME" \
-        || die "unknown theme \"$THEME\" in CAPTURE_THEME (theme names are lowercase, as in source/Theme.mc)"
+        || die "unknown theme \"$THEME\" in CAPTURE_THEME (theme names are lowercase, as in source/v1/Theme.mc)"
     for scenario in "${SCENARIOS[@]}"; do add_capture "$THEME" "$scenario"; done
 fi
 

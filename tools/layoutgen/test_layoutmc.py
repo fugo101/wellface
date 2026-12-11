@@ -184,19 +184,19 @@ class RealLayout(unittest.TestCase):
         consts = layoutmc.load_size(ROOT, "416x416")
         v = layoutmc.values(consts)
         self.assertEqual(v["CENTER_X"], 208)
-        self.assertEqual(v["SECONDS_X"], 309)
+        self.assertEqual(v["V1_SECONDS_X"], 309)
         self.assertEqual(v["EDGE_MASK_RADIUS"], 201)
         self.assertEqual(v["EDGE_MASK_PEN"], 14)
         self.assertEqual(v["BOTTOM_Y"], 336)
         self.assertEqual(v["BATTERY_FIRST"], -34)
         self.assertEqual(consts["BATTERY_FIRST"].tag, "angle")
         for name in ("CONTOUR_PEAK_X", "CONTOUR_PEAK_Y", "CONTOUR_SPACING", "CONTOUR_PEN",
-                     "CONTOUR_MAJOR_PEN", "ICON_SIZE", "TIME_DIGIT_ADVANCE",
-                     "TIME_COLON_ADVANCE", "TIME_DIGIT_HEIGHT"):
+                     "CONTOUR_MAJOR_PEN", "ICON_SIZE", "V1_TIME_DIGIT_ADVANCE",
+                     "V1_TIME_COLON_ADVANCE", "V1_TIME_DIGIT_HEIGHT"):
             self.assertIn(name, v)
 
     def test_shared_layout_holds_no_size_constant(self):
-        consts = layoutmc.load(ROOT / "source" / "Layout.mc")
+        consts = layoutmc.load(ROOT / "source" / "v1" / "Layout.mc")
         self.assertEqual(list(consts), ["FIELDS", "ROUND_FIELDS"])
         self.assertEqual(consts["FIELDS"].value, [0, 1, 2, 3, 4])
         self.assertEqual(consts["ROUND_FIELDS"].value, [0, 1, 2])
