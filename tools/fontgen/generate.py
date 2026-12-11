@@ -1,7 +1,7 @@
 """Font generator for Wellface.
 
-Downloads the source fonts fresh from Google Fonts (the google/fonts
-repository), renders the bitmap fonts the face uses and writes:
+Downloads the V1 source fonts from Google Fonts and reads the pinned
+Wellface 2 sources fetched by scripts/get-design-fonts.sh. It writes:
 
 - resources-round-<W>x<H>/fonts/<name>.fnt + <name>.png: text BMFont, one
   8-bit grayscale page per font, white on black (the compiler reads coverage
@@ -16,7 +16,7 @@ repository), renders the bitmap fonts the face uses and writes:
   plus the code point of every icon. FaceModel measures text and the
   renderer loads and draws fonts through the same entry.
 
-The pixel size of each font comes from tools/layoutgen/generate.py's
+The pixel size of each V1 font comes from tools/layoutgen/generate.py's
 font_sizes(): the master's sizes (tools/fontgen/roles.py) at 416x416,
 scaled half up by W/416 at any other size, then that size's `[fonts]`
 overrides. The icon size and the time font's cells and digit height come
@@ -27,19 +27,21 @@ every digit and the colon are forced into those cells, the icons are drawn
 from the design's 24-unit grid at ICON_SIZE, and the checks below hold at
 every size.
 
-It reads google/fonts at GOOGLE_FONTS_COMMIT, or the latest `main` when it
-is unset, and after a successful run records the commit it read, as a SHA,
-in tools/fontgen/FONTS_COMMIT (scripts/gen-size.sh pins to it).
+The Wellface 2 sizes come directly from Layout.mc. The glyph sets come
+from the design spec. The digit and colon cells use rounded source advances
+as in the design, and FontCatalog exposes both widths.
 
-Run as `generate.py <W>x<H>`; scripts/gen-fonts.sh runs it for every size
-folder. To add a font, add an entry to font_specs and its role to
-tools/fontgen/roles.py; to add an icon, add an entry to ICONS.
+V1 reads google/fonts at GOOGLE_FONTS_COMMIT, or the latest main when
+it is unset, and records the resolved SHA in tools/fontgen/FONTS_COMMIT.
+Run via scripts/gen-fonts.sh to verify the Wellface 2 sources and generate
+every size folder.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import os
 import re
 import sys
@@ -48,6 +50,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 from fontTools.pens.basePen import BasePen
@@ -61,6 +64,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LICENSE_DIR = ROOT / "licenses"
 # The google/fonts commit the fonts in the repo were generated from.
 FONTS_COMMIT = ROOT / "tools" / "fontgen" / "FONTS_COMMIT"
+DESIGN = ROOT / "design" / "wellface-2"
 
 
 def _load(name: str, path: Path):
@@ -252,7 +256,7 @@ class FontSpec:
     resource_id: str  # Rez.Fonts.<resource_id>
     file: str         # resources-round-<W>x<H>/fonts/<file>.fnt and .png
     font_id: str      # FONT_<font_id>, the font's id in the catalog
-    source: str       # key in SOURCES
+    source: str       # key in the source font table
     size: int         # pixels per em
     glyphs: str
     # Every digit gets this advance (px), its glyph centered in the cell;
@@ -270,10 +274,13 @@ class FontSpec:
     # The Layout.mc constant behind an asserted value, named when a check
     # fails: keyed "digit_height", "digits" (tabular_advance) or a glyph in cells.
     constants: dict[str, str] | None = None
+    # Wellface 2 centers the source advance before rounding to a pixel.
+    center_on_exact_advance: bool = False
+    ceil_advances: str = ""
 
 
-def font_specs(layout: dict, sizes: dict[str, int]) -> list[FontSpec]:
-    """The fonts to generate, for a size's layout constants and font pixel
+def v1_specs(layout: dict, sizes: dict[str, int]) -> list[FontSpec]:
+    """The V1 fonts, for a size's layout constants and font pixel
     sizes (role -> px, from layoutgen.font_sizes)."""
     return [
         # The time, filled, in both normal mode and Always On (Q12) (Q8/Q16:
@@ -282,7 +289,7 @@ def font_specs(layout: dict, sizes: dict[str, int]) -> list[FontSpec]:
         # V1_TIME_COLON_ADVANCE one, both forced, so "08:42" is Layout's
         # V1_TIME_WIDTH. V1_TIME_DIGIT_HEIGHT is the size's own (scaled once, by
         # layoutgen), checked against the rendered "0".
-        FontSpec("Time", "time", "TIME", "big-shoulders-display-800", sizes["Time"],
+        FontSpec("V1Time", "time", "V1_TIME", "big-shoulders-display-800", sizes["V1Time"],
                  DIGITS + ":", tabular_advance=layout["V1_TIME_DIGIT_ADVANCE"],
                  cells={":": layout["V1_TIME_COLON_ADVANCE"]},
                  digit_height=layout["V1_TIME_DIGIT_HEIGHT"],
@@ -308,6 +315,47 @@ def font_specs(layout: dict, sizes: dict[str, int]) -> list[FontSpec]:
         # The bottom field's "/ goal", for example "/ 3.110".
         FontSpec("Goal", "goal", "GOAL", "manrope-700", sizes["Goal"], DIGITS + "./ "),
     ]
+
+
+def saira_fonts(layout: dict) -> tuple[list[FontSpec], dict[str, SourceFont]]:
+    """The Wellface 2 bitmap specs and their verified local sources."""
+    fonts = json.loads((DESIGN / "out" / "spec.json").read_text())["fonts"]
+    font_dir = DESIGN / "fonts"
+    license_text = (font_dir / "OFL-Saira.txt").read_bytes()
+    pin = (DESIGN / "FONTS_COMMIT").read_text().strip()
+    roles = (
+        ("Time", "Time", "saira_time", "TIME", "TIME_SIZE"),
+        ("Body Battery", "BodyBattery", "body_battery", "BODY_BATTERY", "BB_SIZE"),
+        ("Text", "Text", "text", "TEXT", "TEXT_SIZE"),
+        ("Small", "Small", "small", "SMALL", "SMALL_SIZE"),
+    )
+    specs = []
+    sources = {}
+    for role, resource, file, font_id, size_constant in roles:
+        entry = fonts[role]
+        filename = entry["file"]
+        if filename not in sources:
+            # The OFL reserves the Saira name for the original font.
+            face = "Wellface2-Time" if role == "Time" else "Wellface2-Readout"
+            sources[filename] = SourceFont(
+                font_dir / filename, face, "Saira", license_text,
+                f"design font {filename} @ google/fonts {pin[:12]}",
+            )
+        specs.append(FontSpec(resource, file, font_id, filename,
+                              layout[size_constant], entry["glyphs"]))
+
+    time, _, text, _ = specs
+    with TTFont(sources[time.source].path) as tt:
+        cmap = tt.getBestCmap()
+        scale = Fraction(time.size, tt["head"].unitsPerEm)
+        advances = {c: tt["hmtx"][cmap[ord(c)]][0] * scale for c in time.glyphs}
+        time.tabular_advance = math.floor(max(advances[c] for c in DIGITS) + Fraction(1, 2))
+        time.cells = {":": math.floor(advances[":"] + Fraction(1, 2))}
+    time.center_on_exact_advance = True
+    # At 360 px, rounding the slash down makes the tracked 28/12 over 1 px too narrow.
+    # Date tracking is applied between glyphs by the date layout. Metrics use Text untracked.
+    text.ceil_advances = "/"
+    return specs, sources
 
 
 def _fix(spec: FontSpec, key: str) -> str:
@@ -398,14 +446,14 @@ def render_font(spec: FontSpec, src: SourceFont) -> tuple[list[Glyph], Metrics]:
             raise SystemExit(f"{spec.file}: '0' rises {height:.2f} px above the baseline, "
                              f"expected {spec.digit_height} +-1{_fix(spec, 'digit_height')}")
 
-    advances = {c: round(tt["hmtx"][cmap[ord(c)]][0] * scale) for c in spec.glyphs}
+    advances = {c: tt["hmtx"][cmap[ord(c)]][0] * scale for c in spec.glyphs}
 
     ss = SUPERSAMPLE
     font = ImageFont.truetype(str(src.path), spec.size * ss,
                               layout_engine=ImageFont.Layout.BASIC)
     glyphs = []
     for c in spec.glyphs:
-        advance = advances[c]
+        advance = math.ceil(advances[c]) if c in spec.ceil_advances else round(advances[c])
         width = advance + 2 * MARGIN + spec.size  # room for any overhang
         height = metrics.line_height + 2 * MARGIN + spec.size // 2
         big = Image.new("L", (width * ss, height * ss), 0)
@@ -428,7 +476,10 @@ def render_font(spec: FontSpec, src: SourceFont) -> tuple[list[Glyph], Metrics]:
             if ink > cell:
                 raise SystemExit(f"{spec.file}: {c!r} ink is {ink} px, wider than its "
                                  f"{cell} px cell{_fix(spec, cell_key)}")
-            shift = (cell - advance) // 2
+            if spec.center_on_exact_advance:
+                shift = round((cell - advances[c]) / 2)
+            else:
+                shift = (cell - advance) // 2
             advance = cell
             left = bbox[0] - origin_x + shift
             if left < 0 or left + ink > advance:
@@ -638,7 +689,8 @@ class CatalogEntry:
     letter_spacing: int
 
 
-def write_catalog(path: Path, entries: list[CatalogEntry], icon_size: int) -> None:
+def write_catalog(path: Path, entries: list[CatalogEntry], icon_size: int,
+                  time: FontSpec) -> None:
     lines = [
         "// Generated by tools/fontgen/generate.py. Do not edit; run scripts/gen-fonts.sh.",
         "import Toybox.Lang;",
@@ -687,6 +739,10 @@ def write_catalog(path: Path, entries: list[CatalogEntry], icon_size: int) -> No
         "}",
         "",
         "module FontCatalog {",
+        "    // Wellface 2 time cells for a single drawText of HH:MM.",
+        f"    const TIME_DIGIT_ADVANCE = {time.tabular_advance};",
+        f'    const TIME_COLON_ADVANCE = {time.cells[":"]};',
+        "",
         "    // Icons are one glyph each in the icon font,",
         f"    // {icon_size} px square, at these Private Use Area code points.",
     ]
@@ -740,15 +796,17 @@ def main(argv: list[str]) -> int:
         raise SystemExit(f"error: {e}") from None
     font_dir = ROOT / f"resources-round-{size}" / "fonts"
     catalog_file = ROOT / f"source-round-{size}" / "FontCatalog.mc"
-    specs = font_specs(layout, sizes)
-    if set(sizes) != {spec.resource_id for spec in specs}:
-        raise SystemExit(f"tools/fontgen/roles.py and font_specs disagree: {sorted(sizes)} vs "
-                         f"{sorted(spec.resource_id for spec in specs)}")
+    legacy = v1_specs(layout, sizes)
+    if set(sizes) != {spec.resource_id for spec in legacy}:
+        raise SystemExit(f"tools/fontgen/roles.py and v1_specs disagree: {sorted(sizes)} vs "
+                         f"{sorted(spec.resource_id for spec in legacy)}")
+    saira, sources = saira_fonts(layout)
+    specs = legacy + saira
     icon_size = layout["ICON_SIZE"]
 
     with tempfile.TemporaryDirectory() as tmp:
         gf = GoogleFonts(Path(tmp))
-        sources = {key: SOURCES[key](gf) for key in {spec.source for spec in specs}}
+        sources.update({key: SOURCES[key](gf) for key in dict.fromkeys(s.source for s in legacy)})
 
         font_dir.mkdir(parents=True, exist_ok=True)
         results = []
@@ -769,9 +827,10 @@ def main(argv: list[str]) -> int:
         catalog = [CatalogEntry(spec.font_id, spec.resource_id,
                                 f"{src.face} {spec.size} px.", glyphs, metrics, spec.tracking)
                    for spec, src, glyphs, metrics in results]
-        catalog.append(CatalogEntry(ICON_FONT_CATALOG_ID, ICON_FONT_ID,
-                                    f"The icon font, {icon_size} px.", icons, icon_metrics, 0))
-        write_catalog(catalog_file, catalog, icon_size)
+        catalog.insert(len(legacy), CatalogEntry(ICON_FONT_CATALOG_ID, ICON_FONT_ID,
+                                                 f"The icon font, {icon_size} px.",
+                                                 icons, icon_metrics, 0))
+        write_catalog(catalog_file, catalog, icon_size, saira[0])
 
         for key, src in sources.items():
             print(f"source {key}: {src.origin}")

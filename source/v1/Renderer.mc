@@ -238,7 +238,7 @@ class Renderer {
         if ((parts & PART_TIME) != 0) {
             // FaceModel places the time by its measured width and the
             // font's base.
-            drawText(dc, frame.timeX, frame.timeY, FONT_TIME, frame.time, frame.timeColor);
+            drawText(dc, frame.timeX, frame.timeY, FONT_V1_TIME, frame.time, frame.timeColor);
         }
         if ((parts & PART_SECONDS) != 0) {
             // The seconds, at a fixed place after the minutes (high power
@@ -293,7 +293,7 @@ class Renderer {
     // text on black.
     function paintAod(dc as Dc, frame as AodFrame) as Void {
         clear(dc);
-        drawText(dc, frame.timeX, frame.timeY, FONT_TIME, frame.time, frame.timeColor);
+        drawText(dc, frame.timeX, frame.timeY, FONT_V1_TIME, frame.time, frame.timeColor);
         fillRoundedRect(dc, frame.datePill);
         fillRoundedRect(dc, frame.datePillInner);
         drawText(dc, frame.dateX, frame.dateY, FONT_DATE, frame.date, frame.dateColor);

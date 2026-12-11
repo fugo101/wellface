@@ -2,22 +2,24 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Every font in the font catalog, loaded once when the view starts. The
+// Each font loads once, the first time it is requested. The
 // renderer draws a FaceModel font id with the font loaded from the same
 // catalog entry that FaceModel measured it with.
 class Fonts {
     // Indexed by FontId.
-    private var _loaded as Array<FontResource>;
+    private var _loaded as Array<FontResource?>;
 
     function initialize() {
-        var entries = FontCatalog.entries();
-        _loaded = new Array<FontResource>[entries.size()];
-        for (var i = 0; i < entries.size(); i++) {
-            _loaded[i] = WatchUi.loadResource(entries[i].resource) as FontResource;
-        }
+        _loaded = new Array<FontResource?>[FontCatalog.entries().size()];
     }
 
     function get(id as FontId) as FontResource {
-        return _loaded[id as Number];
+        var index = id as Number;
+        var font = _loaded[index];
+        if (font == null) {
+            font = WatchUi.loadResource(FontCatalog.entry(id).resource) as FontResource;
+            _loaded[index] = font;
+        }
+        return font;
     }
 }

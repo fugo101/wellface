@@ -61,7 +61,7 @@ module FaceModelTest {
     (:test)
     function timeBaselineIsAtY155(logger as Test.Logger) as Boolean {
         // The renderer draws from the line top, which sits `base` above the baseline.
-        Test.assertEqual(155, frameAt(8, 42).timeY + baseOf(FONT_TIME));
+        Test.assertEqual(155, frameAt(8, 42).timeY + baseOf(FONT_V1_TIME));
         return true;
     }
 
@@ -72,8 +72,8 @@ module FaceModelTest {
     (:test)
     function time0842Is189PxWideFromX114(logger as Test.Logger) as Boolean {
         var frame = frameAt(8, 42);
-        Test.assertEqual(42, FontCatalog.entry(FONT_TIME).widths['0']);
-        Test.assertEqual(21, FontCatalog.entry(FONT_TIME).widths[':']);
+        Test.assertEqual(42, FontCatalog.entry(FONT_V1_TIME).widths['0']);
+        Test.assertEqual(21, FontCatalog.entry(FONT_V1_TIME).widths[':']);
         Test.assertEqual(189, frame.timeWidth);
         Test.assertEqual(114, frame.timeX);
         return true;
@@ -732,7 +732,7 @@ module FaceModelTest {
         var aod = aodAt(8, 42);
         Test.assertEqual("08:42", aod.time);
         Test.assertEqual(114 + aod.offsetX, aod.timeX);
-        Test.assertEqual(155 - baseOf(FONT_TIME) + aod.offsetY, aod.timeY);
+        Test.assertEqual(155 - baseOf(FONT_V1_TIME) + aod.offsetY, aod.timeY);
         return true;
     }
 

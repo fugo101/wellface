@@ -123,10 +123,10 @@ module GlyphCoverageTest {
         var config = FaceModel.resolve(FaceConfigs.defaultConfig());
         for (var minute = 0; minute < 24 * 60; minute++) {
             var aod = FaceModel.computeAod(new Snapshot(minute / 60, minute % 60), config);
-            assertDrawable(aod.time, FONT_TIME, "time");
+            assertDrawable(aod.time, FONT_V1_TIME, "time");
         }
         var frame = FaceModel.compute(new Snapshot(23, 59), config);
-        assertDrawable(frame.time, FONT_TIME, "time");
+        assertDrawable(frame.time, FONT_V1_TIME, "time");
         return true;
     }
 
@@ -218,7 +218,7 @@ module GlyphCoverageTest {
     (:test)
     function aMissingGlyphIsDetected(logger as Test.Logger) as Boolean {
         Test.assert(!FontCatalog.entry(FONT_NUMBER_LARGE).hasGlyph('.'));
-        Test.assert(!FontCatalog.entry(FONT_TIME).hasGlyph('-'));
+        Test.assert(!FontCatalog.entry(FONT_V1_TIME).hasGlyph('-'));
         Test.assert(FontCatalog.entry(FONT_NUMBER_SMALL).hasGlyph('.'));
         Test.assert(FontCatalog.entry(FONT_ICONS).hasGlyph(FontCatalog.ICON_HEART.toChar()));
         return true;

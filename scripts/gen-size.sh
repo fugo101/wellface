@@ -11,8 +11,8 @@
 #   3. scripts/gen-contours.sh <sizes> writes the contour pieces and counts;
 #   4. the size's jungle lines are added to monkey.jungle and
 #      tools/capture/monkey.jungle when missing (not for 416x416).
-# The fonts are read from the google/fonts commit in tools/fontgen/FONTS_COMMIT
-# unless GOOGLE_FONTS_COMMIT is set; moving to another commit regenerates
+# V1 fonts are read from the commit in tools/fontgen/FONTS_COMMIT unless
+# GOOGLE_FONTS_COMMIT is set; moving to another commit regenerates
 # every size (no argument) in its own PR. Needs the network (fonts).
 # A second run changes nothing.
 set -euo pipefail
@@ -49,8 +49,7 @@ else
     sizes=("${tree_sizes[@]+"${tree_sizes[@]}"}")
 fi
 
-# The font commit, resolved before anything changes. An empty
-# GOOGLE_FONTS_COMMIT counts as unset (fontgen would read main).
+# The V1 font commit, resolved before anything changes.
 pinned=""
 [[ ! -f "$COMMIT_FILE" ]] || read -r pinned <"$COMMIT_FILE" || true
 if [[ -z "${GOOGLE_FONTS_COMMIT:-}" ]]; then
