@@ -64,7 +64,8 @@ jobs:
         run: python3 -I -m unittest discover -s tools/layoutgen -p 'test_*.py'
       - name: Timing summary tests
         # tools/timing/summary.py splits the static paint into its screen and
-        # buffer readings, for new logs and old ones.
+        # buffer readings, for new logs and old ones; tools/timing/gate.py
+        # gives the timing gate's verdicts (Q74).
         run: python3 -I -m unittest discover -s tools/timing -p 'test_*.py'
       - name: Design check (design/wellface-2/, tools/goldengen/)
         # The Wellface 2 design and its golden values. A venv with the

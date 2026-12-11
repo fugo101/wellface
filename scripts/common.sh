@@ -204,6 +204,52 @@ sim_preflight() {
     [[ -z "$why" ]] || die "$why"
 }
 
+# menu <menu> <item> [<sub item>]: clicks a menu item of the simulator, which
+# stays hidden in the background: System Events clicks menu items of an app
+# that is not in front. Right after the simulator starts, System Events
+# sometimes fails (an "Invalid index" error, or -1719 "Can't get menu bar 1"),
+# so a failed click is tried up to 3 times, 1 s apart. The exception is a
+# cause that sim_not_ready names (a locked screen, a sleeping display or
+# another user's session): retrying cannot help, so the script stops at once
+# with the reason.
+MENU_ATTEMPTS=3
+menu() {
+    local item="menu item \"$2\" of menu 1 of menu bar item \"$1\" of menu bar 1"
+    [[ $# -eq 3 ]] && item="menu item \"$3\" of menu 1 of $item"
+    local attempt why err=""
+    for attempt in $(seq 1 "$MENU_ATTEMPTS"); do
+        if err="$(osascript -e "tell application \"System Events\" to tell process \"simulator\" to click $item" 2>&1 >/dev/null)"; then
+            return 0
+        fi
+        why="$(sim_not_ready)"
+        [[ -z "$why" ]] || die "could not click $1 > $2${3:+ > $3} ($why)"
+        [[ $attempt -eq $MENU_ATTEMPTS ]] || sleep 1
+    done
+    die "could not click $1 > $2${3:+ > $3} after $MENU_ATTEMPTS attempts (Accessibility permission for this terminal? ${err##*$'\n'})"
+}
+
+# restart_sim: quits a running simulator, starts it hidden and waits until it
+# listens for monkeydo. A failed start (LaunchServices error -600 right after
+# the simulator quit, or a simulator that never listens) is tried up to 3
+# times, 3 s apart; the display and session checks come first and are not
+# retried (see menu).
+SIM_START_ATTEMPTS=3
+restart_sim() {
+    local attempt
+    for attempt in $(seq 1 "$SIM_START_ATTEMPTS"); do
+        sim_preflight
+        quit_sim
+        # A condition, so a failing start_sim is tested here and wait_for_sim
+        # does not wait 30 s for a simulator that was never started.
+        if (start_sim && wait_for_sim); then
+            return 0
+        fi
+        [[ $attempt -eq $SIM_START_ATTEMPTS ]] && die "the simulator did not start after $SIM_START_ATTEMPTS attempts"
+        echo "note: the simulator did not start (attempt $attempt of $SIM_START_ATTEMPTS), trying again in 3 s" >&2
+        sleep 3
+    done
+}
+
 # sim_window: the simulator's device window as "<CGWindowID> <width> <height>
 # <scale> <on main>", or nothing when there is none: its size in points, the
 # main display's scale (pixels per point), and 1 when the window's centre is

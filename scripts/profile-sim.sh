@@ -35,15 +35,6 @@ LOGS="${TMPDIR%/}/com.garmin.connectiq/GARMIN/APPS/LOGS"
 AWAKE=30
 ALWAYS_ON=180
 
-# Clicks a menu item of the simulator, which stays hidden in the background:
-# System Events clicks menu items of an app that is not in front.
-menu() {   # menu <menu> <item> [<sub item>]
-    local item="menu item \"$2\" of menu 1 of menu bar item \"$1\" of menu bar 1"
-    [[ $# -eq 3 ]] && item="menu item \"$3\" of menu 1 of $item"
-    osascript -e "tell application \"System Events\" to tell process \"simulator\" to click $item" >/dev/null \
-        || die "could not click $1 > $2${3:+ > $3} (Accessibility permission for this terminal? $(sim_not_ready))"
-}
-
 # prf_size <file>: its size in bytes, or 0.
 prf_size() {
     stat -f %z "$1" 2>/dev/null || echo 0
@@ -54,9 +45,7 @@ prf_size() {
 caffeinate -di -w $$ &
 
 echo "restarting the simulator"
-quit_sim
-start_sim
-wait_for_sim
+restart_sim
 sleep 2
 
 started="$(mktemp)"

@@ -1,0 +1,30 @@
+timing flush sleep 27
+timing f1 c17 S37 F44 f0 b199 D259 u270 f0 m12 u17 f1 u11 f0 u8 f1 u8 f1 u8 f1
+timing u9 f0 u7 f0 u6 f0 u7
+timing flush sleep 22
+timing d1 a3 a2 f1 w11 f0 m11 u16 f1 u7 f0 u4 f0 u6 f1 u9 f0 u10 f0 u12
+timing f0 u4
+timing flush sleep 28
+timing f5 c60 S137 F179 f1 b921 D1136 u1159 f1 m44 u65 f1 u18 f0 u26 f0 u26 f1 u34 f1
+timing u35 f2 u32 f1 m57 u85 f1 u14
+timing flush sleep 22
+timing d1 a10 a10 f5 w58 f0 m55 u80 f1 u23 f1 u24 f1 u32 f2 u28 f1 u28 f0 u23
+timing f1 u18
+timing flush sleep 25
+timing f4 c70 S159 F193 f1 b889 D1140 u1178 f1 m61 u87 f1 u19 f1 u18 f1 u29 f1 u24 f1
+timing u22 f2 u32 f1 u21
+timing flush sleep 22
+timing d1 a11 a12 f5 w51 f0 m61 u90 f2 u34 f1 u24 f1 u21 f0 u21 f1 u38 f2 u32
+timing f1 u24
+timing flush sleep 28
+timing f5 c71 S143 F175 f1 b900 D1163 u1205 f0 m62 u85 f2 u36 f0 u24 f2 u34 f0 u23 f1
+timing u26 f4 u50 f1 m60 u92 f0 u20
+timing flush sleep 34
+timing d1 a12 a17 f2 w33 f1 m60 u95 f1 u26 f2 u28 f2 u29 f0 u66 f1 u319 f4 u202
+timing f0 u147 f1 u25 f1 u89 f1 u50 f0 u287 f5 u645 f0 u11
+timing flush sleep 29
+timing f3 c71 S155 F188 f1 b980 D1243 u1293 f1 m91 u128 f1 u20 f1 u27 f1 u31 f1 u22 f1
+timing u26 f0 u22 f0 u23 f2 u38 f1 u22
+timing flush sleep 24
+timing d0 a12 a11 f9 w29 f1 m35 u69 f1 u22 f1 u24 f1 u27 f1 u29 f1 u20 f2 u35
+timing f1 u29 f1 u24
