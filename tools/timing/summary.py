@@ -21,8 +21,9 @@ start, in high power or AOD), asleep (i, a high-power update while the face
 sleeps: the screen still lit after its per-second updates stopped), show (h, the first high-power update after the
 view was hidden and shown again without a restart), wake (w, the first
 high-power update after AOD), aod (a, an AOD update), frame (f,
-FaceModel.update), aodFrame (d, FaceModel.updateAod), static (s, the static
-layer paint), minute (m, a rebuild of the minute layer: the static buffer
+FaceModel.update), aodFrame (d, FaceModel.updateAod), staticScreen (S) and
+staticBuffer (D, the static layer paint on the screen and into the buffer),
+minute (m, a rebuild of the minute layer: the static buffer
 copied into it, then the parts that change at most once a minute), contours
 (c) and contoursBuffer (b, the contour texture alone, drawn with lines on the
 screen and into the static buffer; inside a static reading), strips (C) and
@@ -52,9 +53,11 @@ from pathlib import Path
 
 CODES = {"u": "update", "a": "aod", "F": "first", "A": "firstAod", "w": "wake",
          "h": "show", "f": "frame", "d": "aodFrame", "s": "static", "m": "minute", "i": "asleep",
+         "S": "staticScreen", "D": "staticBuffer",
          "c": "contours", "b": "contoursBuffer", "C": "strips", "B": "stripsBuffer"}
 KINDS = ["update", "wake", "show", "first", "firstAod", "aod", "asleep", "frame", "aodFrame",
-         "static", "minute", "contours", "contoursBuffer", "strips", "stripsBuffer"]
+         "staticScreen", "staticBuffer", "minute", "contours", "contoursBuffer",
+         "strips", "stripsBuffer"]
 # Every kind that times a whole update; the other kinds are timed inside
 # one and logged before it.
 UPDATES = {"update", "wake", "show", "first", "firstAod", "aod", "asleep"}
@@ -110,6 +113,12 @@ def read(path: Path) -> Log:
 
     def reading(kind: str, ms: int) -> None:
         nonlocal expected, flush_wake, flush_awake
+        if kind == "static":
+            # In old V1 logs the buffer paint always drew contours, and
+            # that nested reading stopped before the enclosing static one.
+            kind = ("staticBuffer" if inside & {"contoursBuffer", "stripsBuffer"}
+                    else "staticScreen")
+            inside.difference_update({"contoursBuffer", "stripsBuffer"})
         log.readings[kind].append(ms)
         if kind in HIGH_POWER:
             flush_awake += ms
@@ -144,7 +153,7 @@ def read(path: Path) -> Log:
             expected = int(parts[3])
             log.flushes[parts[2]] += 1
             inside.clear()
-        elif len(parts) == 3 and parts[1] in KINDS and parts[2].isdigit():
+        elif len(parts) == 3 and (parts[1] in KINDS or parts[1] == "static") and parts[2].isdigit():
             reading(parts[1], int(parts[2]))
         else:
             for token in parts[1:]:
