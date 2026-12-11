@@ -1,0 +1,12 @@
+timing flush sleep 13
+timing f2 c44 s95 F110 b810
+timing s1210 u1220 m17 u24 s37 u42 C40 s81
+timing flush stop 9
+timing F4 B780 s1000 u1010 S45 u58 D820 m18 u860
+timing flush hide 6
+timing contours 31
+timing static 47
+timing first 51
+timing contoursBuffer 700
+timing static 815
+timing update 840

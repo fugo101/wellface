@@ -37,7 +37,8 @@ enum TimingKind {
     TIMING_FRAME,
     // FaceModel.updateAod on its own.
     TIMING_AOD_FRAME,
-    // The static layer paint (Renderer.paintStatic).
+    // The static layer paint. V1 records the buffer-only contour paint
+    // inside this span when the destination is its static buffer.
     TIMING_STATIC,
     // A rebuild of the minute layer: the static buffer copied into the
     // minute buffer, then every part that changes at most once a minute.
@@ -49,6 +50,8 @@ enum TimingKind {
     // after a face start) and into the static buffer.
     TIMING_CONTOURS,
     TIMING_CONTOURS_BUFFER,
+    // The static layer paint explicitly timed into a buffer.
+    TIMING_STATIC_BUFFER,
 }
 
 (:notiming)
@@ -68,7 +71,7 @@ module Timing {
     // The one-letter code printed before each reading's milliseconds, in
     // TimingKind order (tools/timing/summary.py reads them, and also the
     // codes of a strip trial, no longer recorded).
-    const CODES = ["u", "a", "F", "A", "w", "h", "f", "d", "s", "m", "i", "c", "b"];
+    const CODES = ["u", "a", "F", "A", "w", "h", "f", "d", "S", "m", "i", "c", "b", "D"];
     // Readings kept before a flush; an update adds at most three.
     const CAPACITY = 240;
     // Readings per printed line.
@@ -86,8 +89,12 @@ module Timing {
     var _fresh as Boolean = true;
     var _hidden as Boolean = false;
     var _lastHighPower as Boolean = false;
+    var _staticInBuffer as Boolean = false;
 
     function start(kind as TimingKind) as Void {
+        if (kind == TIMING_STATIC) {
+            _staticInBuffer = false;
+        }
         _starts[kind] = System.getTimer();
     }
 
@@ -96,6 +103,11 @@ module Timing {
         var ms = System.getTimer() - _starts[kind];
         var update = kind == TIMING_UPDATE || kind == TIMING_AOD;
         var recorded = kind;
+        if (kind == TIMING_CONTOURS_BUFFER) {
+            _staticInBuffer = true;
+        } else if (kind == TIMING_STATIC && _staticInBuffer) {
+            recorded = TIMING_STATIC_BUFFER;
+        }
         if (update) {
             var highPower = kind == TIMING_UPDATE;
             if (_fresh) {
