@@ -4,6 +4,8 @@ project.typecheck = strict
 
 # The default source path includes every subfolder, so list them explicitly.
 # Everything in tests/ is (:test) and is compiled only into test builds (-t).
+# The test build also adds catalog/ through test.jungle; this jungle alone,
+# the release build's, leaves it out.
 base.sourcePath = source;tests
 base.resourcePath = resources
 

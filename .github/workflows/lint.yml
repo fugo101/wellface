@@ -73,7 +73,8 @@ jobs:
         # versions gen-fonts.sh installs), the Saira fonts at the pinned
         # google/fonts commit (network, checked against fonts.sha256), the
         # design checker, the exporter's unit tests, then goldengen again:
-        # a hand edit of tests-round-416x416/GoldenValues.mc fails here.
+        # a hand edit of tests-round-416x416/GoldenValues.mc or
+        # catalog/CatalogSnapshots.mc fails here.
         run: |
           set -euo pipefail
           python3 -m venv .venv
@@ -83,7 +84,7 @@ jobs:
           .venv/bin/python -I -m unittest discover -s tools/goldengen -p 'test_*.py'
           scripts/gen-golden.sh
           git diff --exit-code
-          untracked="$(git status --porcelain --untracked-files=all -- tests-round-416x416)"
+          untracked="$(git status --porcelain --untracked-files=all -- tests-round-416x416 catalog)"
           if [[ -n "$untracked" ]]; then
             echo "goldengen wrote files git does not track: $untracked" >&2
             exit 1

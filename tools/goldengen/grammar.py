@@ -16,7 +16,8 @@ NONE = "none"
 JUSTIFY = {"start": "L", "middle": "C", "end": "R"}
 # Characters a record uses as separators, or a Monkey C string cannot hold as is.
 _RESERVED = set(",|()\"\\\n")
-_IDENTIFIER = re.compile(r"[a-z][a-z0-9_]*")
+# A generated Monkey C function name.
+IDENTIFIER = re.compile(r"[a-z][a-z0-9_]*")
 
 
 def _integer(value):
@@ -54,7 +55,7 @@ def function_name(section: str, path: str) -> str:
 
 def monkey_function(name: str, path: str, parts: dict[str, str | None]) -> str:
     """One golden function: the section's records by part name, sorted."""
-    if not _IDENTIFIER.fullmatch(name):
+    if not IDENTIFIER.fullmatch(name):
         raise ValueError(f"not a Monkey C function name: {name!r}")
     entries = ",\n".join(
         f'            "{part}" => "{NONE if parts[part] is None else parts[part]}"'

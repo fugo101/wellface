@@ -1,0 +1,246 @@
+import Toybox.Lang;
+import Toybox.Test;
+
+// FaceModel's clock: what the golden values cannot express. Updating a frame
+// in place equals computing it again, a change of the second alone touches
+// only the seconds, a missing second hides them without moving the time,
+// Always On is recomputed on a clock change only, and the weekday's folding,
+// short forms and English fallback. Size-independent: places come from the
+// model, never from one size's numbers.
+(:test)
+module FaceModelTest {
+    function config(theme as String) as ResolvedFaceConfig {
+        return FaceModel.resolve(new FaceConfig(theme));
+    }
+
+    // The catalog snapshots the clock tests run over (both sizes have them).
+    function samples() as Array<Snapshot> {
+        return [CatalogSnapshots.normal(), CatalogSnapshots.normal_noseconds(),
+            CatalogSnapshots.warn_red(), CatalogSnapshots.missing(), CatalogSnapshots.widest(),
+            CatalogSnapshots.aod_0808()] as Array<Snapshot>;
+    }
+
+    function fromCodePoints(codePoints as Array<Number>) as String {
+        var text = "";
+        for (var i = 0; i < codePoints.size(); i++) {
+            text += codePoints[i].toChar();
+        }
+        return text;
+    }
+
+    function withName(name as String?, weekday as Number) as Snapshot {
+        var s = CatalogSnapshots.normal();
+        s.weekdayName = name;
+        s.weekday = weekday;
+        return s;
+    }
+
+    // A section's record of a part, "missing" when it has none.
+    function record(section as Dictionary<String, String>, part as String) as String {
+        var value = section[part];
+        return value != null ? value : "missing";
+    }
+
+    function assertUpdateEqualsCompute(from as Snapshot, to as Snapshot, changes as Number,
+            what as String) as Void {
+        var c = config("mint");
+        var updated = FaceModel.update(FaceModel.compute(from, c), to, c, changes);
+        var expected = FrameEquality.describeFrame(FaceModel.compute(to, c));
+        var actual = FrameEquality.describeFrame(updated);
+        Test.assertEqualMessage(expected, actual, what);
+    }
+
+    (:test)
+    function aClockUpdateEqualsAFullComputation(logger as Test.Logger) as Boolean {
+        var all = samples();
+        for (var a = 0; a < all.size(); a++) {
+            for (var b = 0; b < all.size(); b++) {
+                assertUpdateEqualsCompute(all[a], all[b], CHANGE_CLOCK | CHANGE_SECOND,
+                    "clock and second, sample " + a + " to " + b);
+            }
+            // The next minute with the same second: the clock alone.
+            var next = samples()[a];
+            next.minute = (next.minute + 1) % 60;
+            assertUpdateEqualsCompute(all[a], next, CHANGE_CLOCK, "clock, sample " + a);
+        }
+        return true;
+    }
+
+    (:test)
+    function aSecondUpdateEqualsAFullComputation(logger as Test.Logger) as Boolean {
+        var all = samples();
+        var seconds = [0, 9, 10, 59, null] as Array<Number?>;
+        for (var a = 0; a < all.size(); a++) {
+            for (var i = 0; i < seconds.size(); i++) {
+                var next = samples()[a];
+                next.second = seconds[i];
+                assertUpdateEqualsCompute(all[a], next, CHANGE_SECOND,
+                    "second " + seconds[i] + ", sample " + a);
+            }
+        }
+        return true;
+    }
+
+    (:test)
+    function aChangeOfTheSecondAloneChangesOnlyTheSeconds(logger as Test.Logger) as Boolean {
+        var c = config("mint");
+        var frame = FaceModel.compute(CatalogSnapshots.normal(), c);
+        var before = FrameEquality.clockSection(frame);
+        var next = CatalogSnapshots.normal();
+        next.second = 38;
+        // A snapshot whose clock moved too: the fast path must not look.
+        next.minute = 43;
+        next.day = 13;
+        var updated = FaceModel.update(frame, next, c, CHANGE_SECOND);
+        Test.assert(updated == frame);
+        var after = FrameEquality.clockSection(updated);
+        var parts = ["time", "weekday", "date"] as Array<String>;
+        for (var i = 0; i < parts.size(); i++) {
+            Test.assertEqualMessage(record(before, parts[i]), record(after, parts[i]), parts[i]);
+        }
+        Test.assertEqual("38", updated.seconds.text);
+        Test.assertEqual(frame.seconds.x, updated.seconds.x);
+        return true;
+    }
+
+    (:test)
+    function withoutASecondTheSecondsAreHiddenAndTheTimeStays(logger as Test.Logger) as Boolean {
+        var c = config("mint");
+        var awake = FrameEquality.clockSection(FaceModel.compute(CatalogSnapshots.normal(), c));
+        var asleep = FrameEquality.clockSection(
+            FaceModel.compute(CatalogSnapshots.normal_noseconds(), c));
+        Test.assertEqual("none", record(asleep, "seconds"));
+        Test.assertEqual(record(awake, "time"), record(asleep, "time"));
+        Test.assertEqual(record(awake, "weekday"), record(asleep, "weekday"));
+        Test.assertEqual(record(awake, "date"), record(asleep, "date"));
+        // Falling asleep is a change of the second.
+        var frame = FaceModel.compute(CatalogSnapshots.normal(), c);
+        FaceModel.update(frame, CatalogSnapshots.normal_noseconds(), c, CHANGE_SECOND);
+        Test.assertEqual("", frame.seconds.text);
+        Test.assertEqual(record(awake, "time"), FrameEquality.text(frame.time));
+        return true;
+    }
+
+    (:test)
+    function onlyAClockChangeRecomputesTheAodFrame(logger as Test.Logger) as Boolean {
+        var c = config("mint");
+        var first = CatalogSnapshots.aod();
+        var previous = FaceModel.computeAod(first, c);
+        var others = [CHANGE_MINUTE_DATA, CHANGE_PER_SECOND, CHANGE_SECOND,
+            CHANGE_MINUTE_DATA | CHANGE_PER_SECOND | CHANGE_SECOND] as Array<Number>;
+        for (var i = 0; i < others.size(); i++) {
+            Test.assert(FaceModel.updateAod(previous, CatalogSnapshots.aod_0808(), c, others[i])
+                == previous);
+        }
+        var all = samples();
+        for (var i = 0; i < all.size(); i++) {
+            var updated = FaceModel.updateAod(previous, all[i], c, CHANGE_CLOCK);
+            Test.assertEqualMessage(FrameEquality.describeAod(FaceModel.computeAod(all[i], c)),
+                FrameEquality.describeAod(updated), "sample " + i);
+        }
+        return true;
+    }
+
+    // Always On has no seconds and no sensor value.
+    (:test)
+    function theAodFrameIgnoresTheSecondAndTheSensors(logger as Test.Logger) as Boolean {
+        var c = config("mint");
+        var expected = FrameEquality.describeAod(FaceModel.computeAod(CatalogSnapshots.aod(), c));
+        var other = CatalogSnapshots.missing();
+        Test.assertEqual(expected, FrameEquality.describeAod(FaceModel.computeAod(other, c)));
+        return true;
+    }
+
+    (:test)
+    function theDateIsDayAndMonthWithLeadingZeros(logger as Test.Logger) as Boolean {
+        var s = CatalogSnapshots.normal();
+        s.day = 5;
+        s.month = 3;
+        Test.assertEqual("05/03", FaceModel.compute(s, config("mint")).date.text);
+        return true;
+    }
+
+    (:test)
+    function aWeekdayNameIsFoldedToCapitals(logger as Test.Logger) as Boolean {
+        // "Mié" (Spanish, Wednesday) and "Mi" + a combining acute + "e".
+        var names = ["Thu", fromCodePoints([0x4D, 0x69, 0xE9]),
+            fromCodePoints([0x4D, 0x69, 0x0301, 0x65])] as Array<String>;
+        var expected = ["THU", "MIE", "MIE"] as Array<String>;
+        for (var i = 0; i < names.size(); i++) {
+            Test.assertEqual(expected[i],
+                FaceModel.compute(withName(names[i], 4), config("mint")).weekday.text);
+        }
+        return true;
+    }
+
+    (:test)
+    function vietnameseWeekdaysTakeTheirShortForms(logger as Test.Logger) as Boolean {
+        for (var digit = 2; digit <= 7; digit++) {
+            // "Thứ 2" ... "Thứ 7" as the watch returns them.
+            var name = fromCodePoints([0x54, 0x68, 0x1EE9, 0x20, '0'.toNumber() + digit]);
+            Test.assertEqual("T" + digit,
+                FaceModel.compute(withName(name, digit), config("mint")).weekday.text);
+        }
+        // "Chủ nhật".
+        var sunday = fromCodePoints([0x43, 0x68, 0x1EE7, 0x20, 0x6E, 0x68, 0x1EAD, 0x74]);
+        Test.assertEqual("CN", FaceModel.compute(withName(sunday, 1), config("mint")).weekday.text);
+        return true;
+    }
+
+    // A name that is missing or empty, cannot be folded (Cyrillic), holds a
+    // character the Text font lacks (a space) or makes the group too wide
+    // gives the English abbreviation of the weekday number.
+    (:test)
+    function otherNamesFallBackToEnglish(logger as Test.Logger) as Boolean {
+        var names = [null, "", fromCodePoints([0x0427, 0x0442]), "Thu 8",
+            "WEDNESDAYWEDNESDAY"] as Array<String?>;
+        for (var i = 0; i < names.size(); i++) {
+            Test.assertEqualMessage("THU",
+                FaceModel.compute(withName(names[i], 5), config("mint")).weekday.text,
+                "name " + i);
+        }
+        return true;
+    }
+
+    // Every weekday number has its English abbreviation, in Always On too.
+    (:test)
+    function theEnglishFallbackFollowsTheWeekdayNumber(logger as Test.Logger) as Boolean {
+        var english = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
+        for (var weekday = 1; weekday <= 7; weekday++) {
+            var s = withName(null, weekday);
+            Test.assertEqual(english[weekday - 1],
+                FaceModel.compute(s, config("mint")).weekday.text);
+            Test.assertEqual(english[weekday - 1],
+                FaceModel.computeAod(s, config("mint")).weekday.text);
+        }
+        return true;
+    }
+
+    // The face config holds the theme and the design's metric in every
+    // field; resolving keeps both and falls back to Mint for an unknown
+    // theme.
+    (:test)
+    function resolvingKeepsTheThemeAndTheFieldMetrics(logger as Test.Logger) as Boolean {
+        var defaults = FaceConfigs.defaultConfig();
+        Test.assertEqual("mint", defaults.themeName);
+        var fields = [FIELD_LEFT_ARC, FIELD_RIGHT_ARC, FIELD_LEFT_BUBBLE, FIELD_RIGHT_BUBBLE,
+            FIELD_POOL] as Array<Field>;
+        var metrics = [METRIC_STEPS, METRIC_INTENSITY_MINUTES, METRIC_HEART_RATE, METRIC_STRESS,
+            METRIC_BODY_BATTERY] as Array<Metric>;
+        var resolved = FaceModel.resolve(defaults);
+        for (var i = 0; i < fields.size(); i++) {
+            Test.assertEqual(metrics[i], defaults.metricOf(fields[i]));
+            Test.assertEqual(metrics[i], resolved.metricOf(fields[i]));
+        }
+        var remapped = new FaceConfig("volt");
+        remapped.setMetric(FIELD_LEFT_BUBBLE, METRIC_STRESS);
+        resolved = FaceModel.resolve(remapped);
+        Test.assertEqual(METRIC_STRESS, resolved.metricOf(FIELD_LEFT_BUBBLE));
+        Test.assertEqual(Themes.named("volt").accent, resolved.theme.accent);
+        // A new config starts from the defaults again.
+        Test.assertEqual(METRIC_HEART_RATE, new FaceConfig("volt").metricOf(FIELD_LEFT_BUBBLE));
+        Test.assertEqual(Themes.named("mint").accent,
+            FaceModel.resolve(new FaceConfig("unknown")).theme.accent);
+        return true;
+    }
+}

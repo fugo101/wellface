@@ -1,0 +1,5 @@
+# Test build: given after monkey.jungle (scripts/build-test.sh and
+# scripts/run-tests.sh), it adds catalog/, the design's catalog snapshots that
+# tools/goldengen writes (CatalogSnapshots.mc), for the tests. The capture
+# build lists the folder in its own jungle; the release build leaves it out.
+base.sourcePath = $(base.sourcePath);catalog
