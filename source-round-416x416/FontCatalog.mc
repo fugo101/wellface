@@ -3,14 +3,18 @@ import Toybox.Lang;
 
 // Every generated font, by its index in FontCatalog.entries().
 enum FontId {
-    FONT_TIME,
+    FONT_V1_TIME,
     FONT_DATE,
     FONT_NUMBER_LARGE,
     FONT_NUMBER_MEDIUM,
     FONT_NUMBER_SMALL,
     FONT_NUMBER_XSMALL,
     FONT_GOAL,
-    FONT_ICONS
+    FONT_ICONS,
+    FONT_TIME,
+    FONT_BODY_BATTERY,
+    FONT_TEXT,
+    FONT_SMALL
 }
 
 // One generated font, described once. FaceModel measures and places
@@ -49,6 +53,10 @@ class FontEntry {
 }
 
 module FontCatalog {
+    // Wellface 2 time cells for a single drawText of HH:MM.
+    const TIME_DIGIT_ADVANCE = 68;
+    const TIME_COLON_ADVANCE = 34;
+
     // Icons are one glyph each in the icon font,
     // 24 px square, at these Private Use Area code points.
     const ICON_BOLT = 0xE000;
@@ -69,7 +77,7 @@ module FontCatalog {
         if (all == null) {
             all = [
                 // BigShouldersDisplay-ExtraBold 86 px.
-                new FontEntry(Rez.Fonts.Time, "Time",
+                new FontEntry(Rez.Fonts.V1Time, "V1Time",
                     "0123456789:",
                     { '0' => 42, '1' => 42, '2' => 42, '3' => 42, '4' => 42, '5' => 42, '6' => 42, '7' => 42, '8' => 42, '9' => 42, ':' => 21 } as Dictionary<Char, Number>,
                     85, 69, 0),
@@ -107,7 +115,27 @@ module FontCatalog {
                 new FontEntry(Rez.Fonts.Icons, "Icons",
                     "" + (0xE000).toChar() + (0xE001).toChar() + (0xE002).toChar() + (0xE003).toChar(),
                     { (0xE000).toChar() => 24, (0xE001).toChar() => 24, (0xE002).toChar() => 24, (0xE003).toChar() => 24 } as Dictionary<Char, Number>,
-                    24, 24, 0)
+                    24, 24, 0),
+                // Wellface2-Time 168 px.
+                new FontEntry(Rez.Fonts.Time, "Time",
+                    "0123456789:",
+                    { '0' => 68, '1' => 68, '2' => 68, '3' => 68, '4' => 68, '5' => 68, '6' => 68, '7' => 68, '8' => 68, '9' => 68, ':' => 34 } as Dictionary<Char, Number>,
+                    191, 116, 0),
+                // Wellface2-Readout 40 px.
+                new FontEntry(Rez.Fonts.BodyBattery, "BodyBattery",
+                    "0123456789-",
+                    { '0' => 23, '1' => 14, '2' => 21, '3' => 21, '4' => 22, '5' => 22, '6' => 23, '7' => 20, '8' => 24, '9' => 23, '-' => 13 } as Dictionary<Char, Number>,
+                    45, 28, 0),
+                // Wellface2-Readout 24 px.
+                new FontEntry(Rez.Fonts.Text, "Text",
+                    "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./-",
+                    { 'A' => 14, 'B' => 14, 'C' => 12, 'D' => 14, 'E' => 12, 'F' => 12, 'G' => 14, 'H' => 15, 'I' => 7, 'J' => 8, 'K' => 14, 'L' => 11, 'M' => 19, 'N' => 15, 'O' => 15, 'P' => 14, 'Q' => 15, 'R' => 14, 'S' => 13, 'T' => 12, 'U' => 15, 'V' => 14, 'W' => 21, 'X' => 14, 'Y' => 13, 'Z' => 13, '0' => 14, '1' => 8, '2' => 13, '3' => 13, '4' => 13, '5' => 13, '6' => 14, '7' => 12, '8' => 14, '9' => 14, '.' => 6, '/' => 9, '-' => 8 } as Dictionary<Char, Number>,
+                    27, 17, 0),
+                // Wellface2-Readout 19 px.
+                new FontEntry(Rez.Fonts.Small, "Small",
+                    "0123456789%",
+                    { '0' => 11, '1' => 7, '2' => 10, '3' => 10, '4' => 11, '5' => 10, '6' => 11, '7' => 9, '8' => 11, '9' => 11, '%' => 15 } as Dictionary<Char, Number>,
+                    22, 13, 0)
             ] as Array<FontEntry>;
             _entries = all;
         }

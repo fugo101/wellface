@@ -123,7 +123,7 @@ module TextFitPropertyTest {
     function timeAndSecondsFitTheTimeBand(logger as Test.Logger) as Boolean {
         var config = TestConfigs.mintDefault();
         var band = FaceModel.staticLayer(config).timeBand;
-        var timeFont = FontCatalog.entry(FONT_TIME);
+        var timeFont = FontCatalog.entry(FONT_V1_TIME);
         var frame = null;
         for (var m = 0; m < MINUTES_PER_DAY; m++) {
             frame = clockFrame(frame, m, config);

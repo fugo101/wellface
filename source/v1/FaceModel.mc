@@ -432,7 +432,7 @@ module FaceModel {
         var theme = config.theme;
         if ((parts & PART_TIME) != 0) {
             frame.time = formatTime(snapshot.hour, snapshot.minute);
-            var timeFont = FontCatalog.entry(FONT_TIME);
+            var timeFont = FontCatalog.entry(FONT_V1_TIME);
             frame.timeWidth = textWidth(frame.time, timeFont);
             frame.timeX = $.Layout.V1_TIME_CENTER_X - frame.timeWidth / 2;
             frame.timeY = $.Layout.V1_TIME_BASELINE_Y - timeFont.base;
@@ -524,7 +524,7 @@ module FaceModel {
         frame.offsetX = offset[0];
         frame.offsetY = offset[1];
         frame.time = formatTime(snapshot.hour, snapshot.minute);
-        var timeFont = FontCatalog.entry(FONT_TIME);
+        var timeFont = FontCatalog.entry(FONT_V1_TIME);
         frame.timeX = $.Layout.V1_TIME_CENTER_X - textWidth(frame.time, timeFont) / 2 + frame.offsetX;
         frame.timeY = $.Layout.V1_TIME_BASELINE_Y - timeFont.base + frame.offsetY;
         frame.date = dateText(snapshot);

@@ -96,7 +96,7 @@ module LayoutPropertyTest {
     function everyFrameShapeLiesInsideTheDisc(logger as Test.Logger) as Boolean {
         var configs = TestConfigs.accepted();
         var snapshots = snapshots();
-        var timeFont = FontCatalog.entry(FONT_TIME);
+        var timeFont = FontCatalog.entry(FONT_V1_TIME);
         var dateFont = FontCatalog.entry(FONT_DATE);
         for (var c = 0; c < configs.size(); c++) {
             for (var s = 0; s < snapshots.size(); s++) {
@@ -142,7 +142,7 @@ module LayoutPropertyTest {
     (:test)
     function everyAodShapeLiesInsideTheDisc(logger as Test.Logger) as Boolean {
         var config = TestConfigs.mintDefault();
-        var timeFont = FontCatalog.entry(FONT_TIME);
+        var timeFont = FontCatalog.entry(FONT_V1_TIME);
         var dateFont = FontCatalog.entry(FONT_DATE);
         for (var minute = 0; minute < $.Layout.V1_AOD_OFFSETS.size(); minute++) {
             var dates = [TextFitPropertyTest.widestEnglishDate(8, minute),
@@ -348,7 +348,7 @@ module LayoutPropertyTest {
                 "icon U+" + glyphs[i].toNumber().format("%04X") + " is " + width
                 + " px wide, not ICON_SIZE " + $.Layout.ICON_SIZE);
         }
-        var time = FontCatalog.entry(FONT_TIME);
+        var time = FontCatalog.entry(FONT_V1_TIME);
         var digits = "0123456789".toCharArray();
         for (var i = 0; i < digits.size(); i++) {
             var width = time.widths[digits[i]];

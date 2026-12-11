@@ -13,6 +13,7 @@
 # size must stay on one commit, so a run over only some sizes needs
 # GOOGLE_FONTS_COMMIT set to the commit in FONTS_COMMIT (scripts/gen-size.sh
 # sets it); moving to another commit is a run with no argument, in its own PR.
+# Wellface 2 uses design/wellface-2/FONTS_COMMIT.
 # Creates the gitignored .venv on first run and keeps it on the pinned requirements.
 set -euo pipefail
 
@@ -61,6 +62,8 @@ if [[ $some_only -eq 1 ]]; then
     [[ $GOOGLE_FONTS_COMMIT == "$pinned" ]] \
         || die "moving the font commit regenerates every size: run scripts/gen-fonts.sh with no argument"
 fi
+
+"$ROOT/scripts/get-design-fonts.sh"
 
 if [[ ! -x "$VENV/bin/python" ]]; then
     command -v "$PYTHON" >/dev/null || die "$PYTHON not found (set PYTHON=...)"

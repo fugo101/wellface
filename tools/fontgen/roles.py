@@ -1,4 +1,4 @@
-"""The bitmap fonts' roles and their pixel sizes on the master, 416x416.
+"""The V1 bitmap fonts' roles and their pixel sizes on the master, 416x416.
 
 FONT_SIZES maps each text font's role (its resource id, Rez.Fonts.<role>,
 decision M9) to its pixel size (pixels per em) on the 416x416 master. Other
@@ -16,7 +16,7 @@ without fontTools.
 from __future__ import annotations
 
 FONT_SIZES = {
-    "Time": 86,
+    "V1Time": 86,
     "Date": 17,
     "NumberLarge": 48,
     "NumberMedium": 26,
