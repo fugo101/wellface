@@ -174,7 +174,8 @@ class Sections(unittest.TestCase):
                 self.assertIn(exporter.grammar.function_name("goal", path), names)
         # Mint: 21 awake frames and 2 AOD frames; five other themes: 3 and 1.
         self.assertEqual((awake, aod), (21 + 5 * 3, 2 + 5))
-        self.assertEqual(len(names), 3 * awake + aod)
+        self.assertIn("long_press", names)
+        self.assertEqual(len(names), 3 * awake + aod + 1)
 
 
 @unittest.skipUnless(HAVE_DESIGN, "no design fonts: run scripts/get-design-fonts.sh")

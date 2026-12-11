@@ -8,6 +8,20 @@ import Toybox.Lang;
 // records to its section here.
 (:test)
 module FrameEquality {
+    // Indexed by Field, in the order of the face config.
+    const TARGET_FIELDS = ["left-arc", "right-arc", "left-bubble", "right-bubble", "pool"]
+        as Array<String>;
+
+    function longPressSection(targets as Array<LongPressTarget>) as Dictionary<String, String> {
+        var parts = {} as Dictionary<String, String>;
+        for (var i = 0; i < targets.size(); i++) {
+            var target = targets[i];
+            parts[TARGET_FIELDS[target.field]] = "H(" + target.x + "," + target.y + ","
+                + target.radius + "," + target.complication + ")";
+        }
+        return parts;
+    }
+
     function staticSection(layer as StaticLayer) as Dictionary<String, String> {
         var parts = {
             "ring-background" => circle(layer.background),
@@ -57,6 +71,34 @@ module FrameEquality {
     function framesEqual(a as Frame, b as Frame) as Boolean {
         return describeFrame(a).equals(describeFrame(b))
             && sectionsEqual(staticSection(a.staticLayer), staticSection(b.staticLayer));
+    }
+
+    // One comparison per awake FramePart. AOD and the fixed static geometry
+    // have separate sections. Add the reserved parts' comparisons with their
+    // content in W2-10 and W2-11.
+    function framePartEqual(part as Number, a as Frame, b as Frame) as Boolean {
+        switch (part) {
+            case PART_TIME: return text(a.time).equals(text(b.time));
+            case PART_SECONDS: return text(a.seconds).equals(text(b.seconds));
+            case PART_DATE:
+                return text(a.weekday).equals(text(b.weekday)) && text(a.date).equals(text(b.date));
+            case PART_LIT_TICKS:
+                return a.litTicks.left == b.litTicks.left && a.litTicks.right == b.litTicks.right;
+            case PART_LEFT_ARC: return goalArcsEqual(a.leftArc, b.leftArc);
+            case PART_RIGHT_ARC: return goalArcsEqual(a.rightArc, b.rightArc);
+            case PART_POOL:
+            case PART_WATERLINE:
+            case PART_BB_READOUT:
+            case PART_BATTERY:
+            case PART_STRESS:
+            case PART_HR:
+                return true;
+        }
+        return false;
+    }
+
+    function goalArcsEqual(a as GoalArcPart, b as GoalArcPart) as Boolean {
+        return text(a.number).equals(text(b.number)) && icon(a.icon).equals(icon(b.icon));
     }
 
     function sectionsEqual(a as Dictionary<String, String>, b as Dictionary<String, String>)

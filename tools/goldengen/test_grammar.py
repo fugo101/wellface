@@ -42,6 +42,11 @@ class PointRecord(unittest.TestCase):
         self.assertEqual(grammar.point(-4, 0), "P(-4,0)")
 
 
+class HitTargetRecord(unittest.TestCase):
+    def test_lists_center_radius_and_complication_type(self):
+        self.assertEqual(grammar.hit_target(20, 30, 10, 1), "H(20,30,10,1)")
+
+
 class MonkeyFunction(unittest.TestCase):
     def test_returns_the_parts_sorted_by_name_with_absent_parts_as_none(self):
         source = grammar.monkey_function(

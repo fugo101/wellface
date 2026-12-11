@@ -219,6 +219,25 @@ def goal_section(snapshot, fonts: dict) -> dict:
     }
 
 
+def long_press_section() -> dict:
+    """The design's target circles, named by field, with Garmin complication types."""
+    # Type IDs from docs/research/wellface-2-timing.md, API findings.
+    fields = {
+        "Steps": ("left-arc", 2),
+        "Intensity minutes": ("right-arc", 5),
+        "Heart rate": ("left-bubble", 18),
+        "Stress": ("right-bubble", 22),
+        "Body Battery": ("pool", 23),
+    }
+    parts = {}
+    for metric, (x, y, radius) in design.targets(SIZE).items():
+        field, complication = fields[metric]
+        parts[field] = grammar.hit_target(
+            design.half_up(x), design.half_up(y), design.half_up(radius), complication,
+        )
+    return parts
+
+
 # Each section: its name (the functions' prefix), which frames it covers,
 # and the function that describes its parts. A model slice adds its section
 # here (README.md, "Adding a section").
@@ -262,6 +281,7 @@ def render(fonts: dict | None = None) -> str:
             if covers(snapshot):
                 name = grammar.function_name(section, path)
                 functions.append(grammar.monkey_function(name, path, describe(snapshot, fonts)))
+    functions.append(grammar.monkey_function("long_press", "targets.svg", long_press_section()))
     return HEADER + "\n".join(functions) + "}\n"
 
 

@@ -56,10 +56,13 @@ A section of a frame is a set of parts, each described by one record. The FrameE
 - `L(x1,y1,x2,y2,pen,color)`: a line from `(x1,y1)` to `(x2,y2)` with the given pen width.
 - `I(kind,x,y,color)`: one icon glyph (`footprint` or `chevron`) at its design anchor.
 - `N(count)`: the lit-tick count for one arc.
+- `H(x,y,radius,complication)`: a long-press circle in whole pixels and the Garmin complication type ID. The part name identifies the field by position.
 - `none`: a part not drawn in that frame, such as asleep seconds or a goal icon without a positive goal.
 - Part names are the design's roles. Integers are decimal, with a leading `-` when negative and no `+`.
 
 In Monkey C each section of each frame is one function of the top-level `(:test) module GoldenValues`, named `<section>_<theme>_<frame>()` (the frame's catalog name with `-` as `_`, for example `clock_mint_bb_0()` or `aod_volt_aod_0808()`), returning a `Dictionary<String, String>` of records by part name, keys sorted. Functions follow the catalog's order, sections in the order of `SECTIONS`. There is no shared constant and no mutable state.
+
+The default config has one `long_press()` section shared across awake frames and themes. It uses the master design's `targets()` (bubble radius plus 12 px) and the complication type IDs documented in `docs/research/wellface-2-timing.md` under "API findings".
 
 ## Sections, parts and tiers
 
@@ -77,6 +80,7 @@ In Monkey C each section of each frame is one function of the top-level `(:test)
 | `goal` | every awake 416 catalog frame, every theme | `steps`, `im` | `T`, numbers in the Text font | minute |
 | | | `steps-icon`, `im-icon` | `I` or `none` | minute |
 | | | `steps-lit`, `im-lit` | `N`, from the design's `goal_ticks()` | static |
+| `long_press` | shared 416 target grid | `left-arc`, `right-arc`, `left-bubble`, `right-bubble`, `pool` | `H` | input |
 
 The tiers follow `Drawing.count`, with Q74 placing the lit ticks in the static buffer and rebuilding it only when a count changes.
 
