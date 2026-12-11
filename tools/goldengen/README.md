@@ -81,6 +81,7 @@ The default config has one `long_press()` section shared across awake frames and
 | | | `offset` | `P`, the burn-in shift `aod_offset(hours × 60 + minutes)` already applied to the other parts | Always On |
 | `static` | every awake 416 catalog frame, every theme | `ring-background`, `well`, `lip` | `C` | static |
 | | | `steps-ticks-0` through `steps-ticks-14`, `im-ticks-0` through `im-ticks-14` | `L`, in fill order from the foot of each arc | static |
+| | | `steps-lit-ticks-0` through `steps-lit-ticks-14`, `im-lit-ticks-0` through `im-lit-ticks-14` | `L` from the design's `lit-tick` lines in fill order, or `none` from the lit count onward | static |
 | `goal` | every awake 416 catalog frame, every theme | `steps`, `im` | `T`, numbers in the Text font | minute |
 | | | `steps-icon`, `im-icon` | `I` or `none` | minute |
 | | | `steps-lit`, `im-lit` | `N`, from the design's `goal_ticks()` | static |

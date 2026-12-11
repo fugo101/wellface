@@ -2,6 +2,7 @@ import Toybox.Lang;
 
 // The Wellface 2 fields, named by position, never by the metric they show
 // (glossary: Field). Each shows one metric, chosen by the face config.
+(:wellface2)
 enum Field {
     // The goal arc on the left of the upper half.
     FIELD_LEFT_ARC,
@@ -19,6 +20,7 @@ enum Field {
 // each field. A plain value, so an on-watch menu only needs to build one;
 // FaceModel resolves it before anything uses it. It starts with the
 // design's metric in every field (FaceConfigs.DEFAULT_METRICS).
+(:wellface2)
 class FaceConfig {
     public var themeName as String;
     // Indexed by field.
@@ -40,6 +42,7 @@ class FaceConfig {
 
 // A face config after FaceModel.resolve: a known theme and the metric of
 // every field. Every FaceModel entry point takes one.
+(:wellface2)
 class ResolvedFaceConfig {
     public var theme as Theme;
     // Indexed by field.
@@ -55,6 +58,7 @@ class ResolvedFaceConfig {
     }
 }
 
+(:wellface2)
 module FaceConfigs {
     // The design's metric in each field, indexed by field (one entry per
     // field): steps and weekly intensity minutes on the left and right goal

@@ -8,6 +8,9 @@ class CaptureApp extends Application.AppBase {
     }
 
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
+        if (CaptureScenario.WELLFACE2) {
+            return [new Wellface2CaptureView()];
+        }
         return [new CaptureView()];
     }
 }

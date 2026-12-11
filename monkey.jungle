@@ -21,4 +21,5 @@ round-360x360.sourcePath = $(round-360x360.sourcePath);source-round-360x360
 # The timing build (scripts/build-timing.sh) adds timing.jungle, which swaps
 # the (:timing) code in for its (:notiming) no-op stand-in. Every other build
 # leaves the timing code out.
-base.excludeAnnotations = timing
+# W2-14 removes wellface2 when the shipped face switches to the new renderer.
+base.excludeAnnotations = timing;wellface2;capture

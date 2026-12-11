@@ -4,6 +4,7 @@ import Toybox.Lang;
 
 // The data a frame is computed from. Built by the data reader from the
 // watch's clock and sensors; FaceModel never reads them itself.
+(:wellface2)
 class Snapshot {
     // The clock, read on every update. 0-23, whatever the watch's 12/24 h
     // setting is.
@@ -46,6 +47,7 @@ class Snapshot {
 // baseline: FaceModel.lineTop), the side it is justified to, the font, the
 // tracking (px added between glyphs, not after the last one) and the color.
 // An empty string is not drawn.
+(:wellface2)
 class TextPart {
     public var text as String = "";
     public var x as Number = 0;
@@ -64,6 +66,7 @@ class TextPart {
 }
 
 // A filled circle (pen 0) or a circle outline.
+(:wellface2)
 class CirclePart {
     public var x as Number = Layout.CENTER_X;
     public var y as Number = Layout.CENTER_Y;
@@ -78,6 +81,7 @@ class CirclePart {
     }
 }
 
+(:wellface2)
 class RectBounds {
     public var x as Number;
     public var y as Number;
@@ -93,6 +97,7 @@ class RectBounds {
 }
 
 // A filled rectangle (pen 0) or an outline, with square or rounded corners.
+(:wellface2)
 class RectPart extends RectBounds {
     public var corner as Number;
     public var pen as Number;
@@ -108,6 +113,7 @@ class RectPart extends RectBounds {
 }
 
 // The well circle filled through a clip from the snapped level down.
+(:wellface2)
 class PoolPart {
     public var circle as CirclePart;
     public var clip as RectBounds;
@@ -118,6 +124,7 @@ class PoolPart {
     }
 }
 
+(:wellface2)
 class LinePart {
     public var x1 as Number;
     public var y1 as Number;
@@ -139,23 +146,33 @@ class LinePart {
 
 // The theme-dependent disc, well, lip and unlit goal ticks. Tick arrays
 // run from the foot of each arc toward twelve.
+(:wellface2)
 class StaticLayer {
     public var background as CirclePart;
     public var well as CirclePart;
     public var lip as CirclePart;
     public var leftTicks as Array<LinePart>;
     public var rightTicks as Array<LinePart>;
+    public var leftLit as Array<LinePart>;
+    public var rightLit as Array<LinePart>;
 
-    function initialize(theme as Theme, leftTicks as Array<LinePart>, rightTicks as Array<LinePart>) {
+    function initialize(theme as Theme) {
         background = new CirclePart(Layout.DISC_RADIUS, 0, theme.background);
         well = new CirclePart(Layout.WELL_RADIUS, 0, theme.well);
         lip = new CirclePart(Layout.LIP_RADIUS, Layout.LIP_PEN, theme.lip);
-        self.leftTicks = leftTicks;
-        self.rightTicks = rightTicks;
+        leftTicks = FaceModel.goalTicks(-1, theme.track, Layout.UNLIT_TICK_INNER_RADIUS,
+            Layout.UNLIT_TICK_OUTER_RADIUS);
+        rightTicks = FaceModel.goalTicks(1, theme.track, Layout.UNLIT_TICK_INNER_RADIUS,
+            Layout.UNLIT_TICK_OUTER_RADIUS);
+        leftLit = FaceModel.goalTicks(-1, theme.accent, Layout.LIT_TICK_INNER_RADIUS,
+            Layout.LIT_TICK_OUTER_RADIUS);
+        rightLit = FaceModel.goalTicks(1, theme.accent, Layout.LIT_TICK_INNER_RADIUS,
+            Layout.LIT_TICK_OUTER_RADIUS);
     }
 }
 
 // One glyph, positioned at the anchor the design draws its icon around.
+(:wellface2)
 class IconPart {
     public var kind as IconKind;
     public var x as Number = 0;
@@ -168,6 +185,7 @@ class IconPart {
     }
 }
 
+(:wellface2)
 class BbReadoutPart {
     public var number as TextPart = new TextPart(FONT_BODY_BATTERY, Graphics.TEXT_JUSTIFY_LEFT, 0);
     public var bolt as IconPart;
@@ -182,6 +200,7 @@ class BbReadoutPart {
     }
 }
 
+(:wellface2)
 class GoalArcPart {
     public var number as TextPart;
     // A missing or nonpositive goal leaves the number alone.
@@ -196,21 +215,25 @@ class GoalArcPart {
 // How many ticks to light from the foot of each arc. Kept apart from both
 // the unlit ticks and the goal numbers and icons because only a count
 // change needs to rebuild the static buffer (Q74).
+(:wellface2)
 class LitTicksPart {
-    public var left as Number = 0;
-    public var right as Number = 0;
+    public var left as Number;
+    public var right as Number;
 
-    function initialize() {
+    function initialize(left as Number, right as Number) {
+        self.left = left;
+        self.right = right;
     }
 }
 
 // The high-power frame: what to draw. FaceModel fills in every member and
 // updates a frame and its existing parts in place.
+(:wellface2)
 class Frame {
     public var staticLayer as StaticLayer;
     public var leftArc as GoalArcPart = new GoalArcPart(Layout.STEPS_X, Graphics.TEXT_JUSTIFY_LEFT);
     public var rightArc as GoalArcPart = new GoalArcPart(Layout.IM_X, Graphics.TEXT_JUSTIFY_RIGHT);
-    public var litTicks as LitTicksPart = new LitTicksPart();
+    public var litTicks as LitTicksPart = new LitTicksPart(0, 0);
     public var pool as PoolPart? = null;
     public var waterline as Array<RectPart> = [] as Array<RectPart>;
     public var bbReadout as BbReadoutPart;
@@ -234,6 +257,7 @@ class Frame {
 
 // The Always On frame (Q67, Q68): the time and the date only, on black, in
 // the AOD ink, all moved by the burn-in shift of the current minute.
+(:wellface2)
 class AodFrame {
     public var time as TextPart = new TextPart(FONT_TIME, Graphics.TEXT_JUSTIFY_CENTER, 0);
     public var weekday as TextPart =
@@ -249,6 +273,7 @@ class AodFrame {
 }
 
 // One field's circular long-press area and the Garmin page it opens (Q71).
+(:wellface2)
 class LongPressTarget {
     public var field as Field;
     public var x as Number;
@@ -269,7 +294,9 @@ class LongPressTarget {
 // Pure logic: everything the face shows is decided here, from a snapshot
 // and a resolved face config, with integer math only. This is the face's
 // only test seam.
+(:wellface2)
 module FaceModel {
+    const AOD_BLACK = Graphics.COLOR_BLACK;
     // Indexed by the weekday number - 1 (1 = Sunday).
     const ENGLISH_WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
     const MINUTES_PER_HOUR = 60;
@@ -567,8 +594,7 @@ module FaceModel {
     // the static layer and where the time, seconds and date are anchored,
     // and their colors.
     function newFrame(theme as Theme) as Frame {
-        var frame = new Frame(new StaticLayer(theme, unlitTicks(-1, theme.track),
-            unlitTicks(1, theme.track)), newBbReadout());
+        var frame = new Frame(new StaticLayer(theme), newBbReadout());
         frame.time.x = Layout.CENTER_X;
         frame.time.y = lineTop(Layout.TIME_BASELINE_Y, FONT_TIME);
         frame.time.color = theme.accent;
@@ -586,17 +612,18 @@ module FaceModel {
         return frame;
     }
 
-    function unlitTicks(side as Number, color as Number) as Array<LinePart> {
+    function goalTicks(side as Number, color as Number, inner as Number, outer as Number)
+            as Array<LinePart> {
         var ticks = new Array<LinePart>[Layout.TICK_COUNT];
         for (var i = 0; i < ticks.size(); i++) {
             var direction = Layout.TICK_DIRECTIONS[i];
             var dx = side * direction[0];
             var dy = -direction[1];
             ticks[i] = new LinePart(
-                tickCoordinate(Layout.CENTER_X, Layout.UNLIT_TICK_INNER_RADIUS, dx),
-                tickCoordinate(Layout.CENTER_Y, Layout.UNLIT_TICK_INNER_RADIUS, dy),
-                tickCoordinate(Layout.CENTER_X, Layout.UNLIT_TICK_OUTER_RADIUS, dx),
-                tickCoordinate(Layout.CENTER_Y, Layout.UNLIT_TICK_OUTER_RADIUS, dy),
+                tickCoordinate(Layout.CENTER_X, inner, dx),
+                tickCoordinate(Layout.CENTER_Y, inner, dy),
+                tickCoordinate(Layout.CENTER_X, outer, dx),
+                tickCoordinate(Layout.CENTER_Y, outer, dy),
                 Layout.TICK_PEN, color);
         }
         return ticks;

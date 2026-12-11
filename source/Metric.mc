@@ -5,6 +5,7 @@ import Toybox.Lang;
 // intensity minutes on the goal arcs, heart rate and stress in the bubbles,
 // Body Battery in the pool. Which field shows which is the face config's
 // choice (FaceConfig).
+(:wellface2)
 enum Metric {
     METRIC_STEPS,
     METRIC_INTENSITY_MINUTES,
@@ -14,12 +15,14 @@ enum Metric {
 }
 
 // Glyphs shown beside metric numbers (Q64, Q74).
+(:wellface2)
 enum IconKind {
     ICON_FOOTPRINT,
     ICON_CHEVRON,
     ICON_BOLT
 }
 
+(:wellface2)
 module Metrics {
     function readsEverySecond(metric as Metric) as Boolean {
         return metric == METRIC_HEART_RATE;

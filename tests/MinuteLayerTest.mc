@@ -45,4 +45,27 @@ module MinuteLayerTest {
         Test.assert(RefreshPlan.staticLayerChanged(previous, next));
         return true;
     }
+
+    (:test)
+    function savedLitTickCountsDetectInPlaceChanges(logger as Test.Logger) as Boolean {
+        var config = FaceModel.resolve(FaceConfigs.defaultConfig());
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.stepsGoal = 1500;
+        snapshot.steps = 599;
+        var frame = FaceModel.compute(snapshot, config);
+        var before = new LitTicksPart(frame.litTicks.left, frame.litTicks.right);
+
+        snapshot.steps = 600;
+        var updated = FaceModel.update(frame, snapshot, config, CHANGE_MINUTE_DATA);
+        Test.assert(updated == frame);
+        Test.assert(RefreshPlan.staticLayerChanged(before, updated));
+        Test.assert(!RefreshPlan.staticLayerChanged(frame, updated));
+
+        before = new LitTicksPart(frame.litTicks.left, frame.litTicks.right);
+        snapshot.steps = 601;
+        updated = FaceModel.update(frame, snapshot, config, CHANGE_MINUTE_DATA);
+        Test.assert(updated == frame);
+        Test.assert(!RefreshPlan.staticLayerChanged(before, updated));
+        return true;
+    }
 }

@@ -22,7 +22,8 @@ module FrameEquality {
         return parts;
     }
 
-    function staticSection(layer as StaticLayer) as Dictionary<String, String> {
+    function staticSection(frame as Frame) as Dictionary<String, String> {
+        var layer = frame.staticLayer;
         var parts = {
             "ring-background" => circle(layer.background),
             "well" => circle(layer.well),
@@ -30,9 +31,11 @@ module FrameEquality {
         } as Dictionary<String, String>;
         for (var i = 0; i < layer.leftTicks.size(); i++) {
             parts["steps-ticks-" + i] = line(layer.leftTicks[i]);
+            parts["steps-lit-ticks-" + i] = i < frame.litTicks.left ? line(layer.leftLit[i]) : "none";
         }
         for (var i = 0; i < layer.rightTicks.size(); i++) {
             parts["im-ticks-" + i] = line(layer.rightTicks[i]);
+            parts["im-lit-ticks-" + i] = i < frame.litTicks.right ? line(layer.rightLit[i]) : "none";
         }
         return parts;
     }
@@ -97,7 +100,7 @@ module FrameEquality {
 
     function framesEqual(a as Frame, b as Frame) as Boolean {
         return describeFrame(a).equals(describeFrame(b))
-            && sectionsEqual(staticSection(a.staticLayer), staticSection(b.staticLayer));
+            && sectionsEqual(staticSection(a), staticSection(b));
     }
 
     // One comparison per awake FramePart. AOD and the fixed static geometry

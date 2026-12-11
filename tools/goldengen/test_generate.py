@@ -117,12 +117,24 @@ class Sections(unittest.TestCase):
         # The first left tick is at 292 degrees; the last right tick is at
         # 12 degrees. Their endpoints use radii 192 and 200, rounded half up.
         static = exporter.static_section(self.catalog["416/mint/normal.svg"], self.fonts)
-        self.assertEqual(len(static), 33)
         self.assertEqual(static["ring-background"], "C(208,208,208,0,1C2D25)")
         self.assertEqual(static["well"], "C(208,208,184,0,0A100D)")
         self.assertEqual(static["lip"], "C(208,208,186,3,406653)")
         self.assertEqual(static["steps-ticks-0"], "L(30,136,23,133,4,4E7D65)")
         self.assertEqual(static["im-ticks-14"], "L(248,20,250,12,4,4E7D65)")
+
+        # floor(15 * 1147 / 3110) = 5 left and floor(15 * 95 / 150) = 9 right.
+        # The left angles are 292 to 308 degrees, the right 68 to 36, in
+        # 4-degree steps. At each end of those runs, round (208 + r*sin(a),
+        # 208 - r*cos(a)) for r = 190 and 202. Both use pen 4 and mint accent.
+        self.assertEqual(static["steps-lit-ticks-0"], "L(32,137,21,132,4,8EE3B8)")
+        self.assertEqual(static["steps-lit-ticks-4"], "L(58,91,49,84,4,8EE3B8)")
+        self.assertEqual(static["im-lit-ticks-0"], "L(384,137,395,132,4,8EE3B8)")
+        self.assertEqual(static["im-lit-ticks-8"], "L(320,54,327,45,4,8EE3B8)")
+        for part, count in (("steps", 5), ("im", 9)):
+            for index in range(count, 15):
+                self.assertIsNone(static[f"{part}-lit-ticks-{index}"])
+        self.assertEqual(len(static), 63)
 
     def test_goals_of_the_default_frame(self):
         # The Text base is 27. In the bitmap, 1.147 advances 8+6+8+13+12,

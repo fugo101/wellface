@@ -1,0 +1,2 @@
+# The timing capture uses real Timing and leaves out capture counters.
+base.excludeAnnotations = notiming;capture
