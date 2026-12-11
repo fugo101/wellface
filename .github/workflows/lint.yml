@@ -66,11 +66,34 @@ jobs:
         # tools/timing/summary.py splits the static paint into its screen and
         # buffer readings, for new logs and old ones.
         run: python3 -I -m unittest discover -s tools/timing -p 'test_*.py'
+      - name: Design check (design/wellface-2/, tools/goldengen/)
+        # The Wellface 2 design and its golden values. A venv with the
+        # pinned fontTools and Pillow (tools/fontgen/requirements.txt, the
+        # versions gen-fonts.sh installs), the Saira fonts at the pinned
+        # google/fonts commit (network, checked against fonts.sha256), the
+        # design checker, the exporter's unit tests, then goldengen again:
+        # a hand edit of tests-round-416x416/GoldenValues.mc fails here.
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --quiet -r tools/fontgen/requirements.txt
+          scripts/get-design-fonts.sh
+          .venv/bin/python design/wellface-2/check.py
+          .venv/bin/python -I -m unittest discover -s tools/goldengen -p 'test_*.py'
+          scripts/gen-golden.sh
+          git diff --exit-code
+          untracked="$(git status --porcelain --untracked-files=all -- tests-round-416x416)"
+          if [[ -n "$untracked" ]]; then
+            echo "goldengen wrote files git does not track: $untracked" >&2
+            exit 1
+          fi
       - name: Generated files are up to date
         # Reruns layoutgen for every generated size and contourgen for every
         # size (416x416 included) in a temporary copy and compares: a hand
         # edit fails here. Passing on Linux also shows that contourgen
-        # reproduces the contours committed from macOS byte for byte.
+        # reproduces the contours committed from macOS byte for byte. The
+        # design check above leaves the .venv and the design fonts, so the
+        # golden values are compared here too.
         env:
           PYTHON: python3
         run: scripts/check-generated.sh

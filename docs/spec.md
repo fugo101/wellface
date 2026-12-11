@@ -386,7 +386,7 @@ All fonts are loaded once at startup. Garmin's system fonts are not used.
 
   | File | Covers |
   |---|---|
-  | `tests-round-416x416/GoldenValues.mc` | pins every member of the default face's frames, static layer and long-press grid in the Mint theme (`TestConfigs.mintDefault`), so tests hold whichever theme the built-in config names. Re-record only for an intended change to what is drawn |
+  | `tests-round-416x416/v1/GoldenValues.mc` | pins every member of the default face's frames, static layer and long-press grid in the Mint theme (`TestConfigs.mintDefault`), so tests hold whichever theme the built-in config names. Re-record only for an intended change to what is drawn |
   | `tests/FrameEquality.mc` | checks that `update` equals `compute` over every frame member |
   | `tests/FaceModelTest.mc`, `tests-round-416x416/FaceModelPositionTest.mc` | the frame, Always On frame, static layer and long-press targets (the second file pins the 416x416 positions, sizes and font metrics) |
   | `tests/FieldMappingTest.mc`, `tests-round-416x416/FieldMappingPositionTest.mc` | a metric's look follows it to any accepted field (the second file pins the 416x416 geometry) |

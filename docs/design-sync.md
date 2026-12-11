@@ -1,6 +1,6 @@
 # Design sync: where the built face differs from the final design
 
-The final design is `design/claude-design/FR265 Watch Face.dc.html` (Claude Design). This file lists where the face on the watch still differs from it, so the design can be brought up to date. When a change departs from the design, add a row under "Open differences"; when the design catches up, move it to "Resolved". The Wellface 2 design (issue #21) is in `design/wellface-2/`, with its generator and frames, and is not built yet. Add rows for Wellface 2 under "Open differences" once implementation starts.
+The final design is `design/claude-design/FR265 Watch Face.dc.html` (Claude Design). This file lists where the face on the watch still differs from it, so the design can be brought up to date. When a change departs from the design, add a row under "Open differences"; when the design catches up, move it to "Resolved". The Wellface 2 design (issue #21) is in `design/wellface-2/`, with its generator and frames, and is not built yet; its differences have their own section, "Wellface 2", below.
 
 ## Open differences
 
@@ -14,13 +14,22 @@ The final design is `design/claude-design/FR265 Watch Face.dc.html` (Claude Desi
 | Bezel tick endpoints | Fractional, `polar` rounded to 0.01 px | Whole pixels: the exact position (208 + r·sin, 208 − r·cos) rounded half up, because `drawLine` drops the fraction of its endpoints (simulator, SDK 9.3.0). Four ordinary ticks (i = 7, 22, 23, 38) have one inner-end coordinate at 342.495: the face draws 342, where rounding the design's 342.50 would give 343 | second design update |
 | Lit bezel ticks | Each tick drawn once, lit or unlit | Unlit ticks sit in the static layer and lit ticks are drawn over them, so their anti-aliased edges can differ slightly from the design; the lead tick, longer and at least pen 4, covers its unlit tick | second design update |
 | Time position | `08:42` starts at x 113.5 | Whole pixels: starts at x 114 (208 − 189 / 2 in integer math), half a pixel to the right | Q8/Q16 |
-| Wellface 2 time ink | Fractional Saira outlines on fixed cells | Bitmap coverage rounds the ink edges to whole pixels. The 360 px atlas includes a faint outer column on the right of `4`, extending the centered outline envelope by about 1.3 px. Both sizes keep the design's cell advances | W2-05 (#28) |
 | Long-press targets | "Hold zones": the three round wells (R + 6), the bottom field's pill and the bezel ring; holding opens the matching Garmin page | The bezel ring is no target, and the bottom field's target is its pill padded 10 px left, right and below and 4 px above (116, 332, 184, 54, half-circle ends): both were too hard to hold on the watch | Q45 |
 | Contour line joins | Each contour line one polyline with round joins | Each segment a separate flat-ended `drawLine`, so the lines meet at mitred joins (a small notch or overlap where a line turns), and the pen varies a little with the segment's angle (Q43 accepts both) | Q43 |
 | Contour texture | 40 closed lines of 64 points (rounded to 0.1 px), drawn whole under the wells and the edge mask | Lines 1–30 only (the only ones that reach the background disc), cut at build time into 93 pieces (404 segments) that stay at least half a pen inside r 194 and at least a pen (plus 0.75 px for rounding) outside every well rim and the battery well, endpoints in whole pixels; pieces shorter than 3 px dropped. So the lines stop a few pixels short of each rim instead of running under it. Drawn with `drawLine`: filled strips (`fillPolygon`) were tried and were about 6 times slower on the FR265 | Q43 |
 | Screen sizes other than 416×416 | Only the 416×416 canvas is designed | Derived from the 416×416 design by the layout generator's rules, then the size's override file (`docs/spec.md` › Screen sizes): positions, radii, box sizes and font sizes scaled by W/416 and rounded half up; strokes, the well and its rim, letter spacing, the Always On offsets and long-press paddings kept in pixels; angles and counts unchanged. So strokes look slightly heavier relative to the face, a value can be up to a pixel off the exact proportion (some centers half a pixel off), the fonts are regenerated at the scaled size and the contour lines are cut again for the scaled wells. 360×360 (FR265S) overrides `BATTERY_INSET` (22, scaled 24) so the battery caps clear the time band's rim, and `CENTER_RING_PEN` (10, scaled 12) so the center number fits its ring | Q54 |
 
 On the FR265, only the first row changes what the face shows noticeably, and only past 100.000 steps in a day.
+
+## Wellface 2
+
+Where Wellface 2 as built differs from `design/wellface-2/generate.py`. The golden values (`tests-round-416x416/GoldenValues.mc`) come from the design with only its `measure()` swapped for the generated bitmap fonts' advances (`tools/goldengen/README.md`), so each text whose whole-pixel position moves with that swap has a row here; `tools/goldengen/test_generate.py` fails on a move without one, or on a move of more than 1 px. Positions are the text's anchor rounded half up.
+
+| Element | Design | Built face | Source |
+|---|---|---|---|
+| Battery percentage `78%` | Starts at x 203 (203.19): the group of outline, nub and text is centered on the outline's ink and the text's vector ink right edge | Starts at x 204 (203.5), centered on the bitmap glyphs' ink right edge; the outline and nub move with it. Every frame with the sample battery of 78% | W2-06 (#29) |
+| Body Battery `42` | Starts at x 194 (194.16): the bolt and number centered as one group on x 208 with the vector advance | Starts at x 195 (194.5) with the bitmap advance (`4` 22 px and `2` 21 px); the bolt moves with it. Frame `bb-42` | W2-06 (#29) |
+| Wellface 2 time ink | Fractional Saira outlines on fixed cells | Bitmap coverage rounds the ink edges to whole pixels. The 360 px atlas includes a faint outer column on the right of `4`, extending the centered outline envelope by about 1.3 px. Both sizes keep the design's cell advances | W2-05 (#28) |
 
 ## Resolved
 

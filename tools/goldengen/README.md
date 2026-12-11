@@ -1,0 +1,70 @@
+# goldengen: the Wellface 2 golden values
+
+`tools/goldengen/generate.py` writes `tests-round-416x416/GoldenValues.mc`, the Wellface 2 golden values. Run it through `scripts/gen-golden.sh`; never edit its output by hand. `scripts/check-generated.sh` and the Lint job's design check rerun it and fail when the file in the tree differs.
+
+A golden value must come from a computation independent of the code under test (`CODING_STANDARDS.md`). Here that computation is the design itself, `design/wellface-2/generate.py`: the exporter imports it, draws every 416×416 frame of its `frame_catalog()` with `face_drawing()`, and turns what each frame draws into descriptions. It copies no layout code from the design, and it reads nothing from `source/` or the Monkey C build, only the design and the generated font files. Only the master size has golden values (`CLAUDE.md`, Testing); the 360×360 frames are left out.
+
+Files:
+
+| File | What it holds |
+|---|---|
+| `generate.py` | the exporter: loads the design, swaps `measure()`, describes each section, writes the Monkey C |
+| `grammar.py` | the description grammar and its Monkey C form (standard library only) |
+| `bitmap.py` | text advance and ink from a generated `.fnt` (standard library only) |
+| `test_*.py` | unit tests: `.venv/bin/python -I -m unittest discover -s tools/goldengen -p 'test_*.py'` |
+
+`test_generate.py` needs the design fonts (`scripts/get-design-fonts.sh`) and is skipped without them; the Lint job's design check fetches them, so it always runs there.
+
+## The `measure()` substitution
+
+The design measures text with the Saira outlines' fractional advances. The watch draws bitmap fonts whose advances are whole pixels, so a centered group of texts can land half a pixel elsewhere. For the duration of a run, and nowhere else, the exporter replaces the design module's `measure(face, text, px, tracking)` with one that answers from the generated bitmap font for that face and size (`resources-round-416x416/fonts/`, through `fonts.xml`):
+
+- the advance is the sum of the glyphs' `xadvance` values, which are exactly FontCatalog's widths, plus `tracking` between glyphs (not after the last one), as the design does;
+- the ink box is the union of the glyphs' bitmap rectangles (`xoffset`, `yoffset`, `width`, `height`), relative to a left-anchored baseline (`base` px below the line top).
+
+Which bitmap a text uses follows the design's `BITMAPS` roles: `Time`, `Body Battery` (the resource `BodyBattery`), `Text` and `Small`, each at its pixel size on the master. A face and size with no bitmap is an error.
+
+Nothing else in the design is replaced: `glyph_metrics()`, `time_cells()` and every layout function run as written. The time is placed glyph by glyph in the design (`xs`, the centers of the fixed digit and colon cells); the watch draws it as one string, so the exporter checks that the Time bitmap's cells put every glyph's center where the design does and stops otherwise (the fonts are then out of date: `scripts/gen-fonts.sh`).
+
+`test_generate.py` runs every 416×416 catalog frame twice, with the design's `measure()` and with the bitmap one, and compares every text's whole-pixel anchor: no text may move more than 1 px, and each one that moves must have a row in `docs/design-sync.md` › Wellface 2. The clock and Always On texts do not move.
+
+## Rounding and the text top
+
+- **Half up.** Every coordinate is rounded with the design's `half_up()` (`floor(v + 1/2)`), the rule of the whole design (Q54, Q72): 206.5 → 207, where Python's `round()` would give 206.
+- **Baseline to top.** The design places text on its baseline; `drawText` takes the line top. A text's `y` is its rounded baseline minus the bitmap font's `base` (the BMFont `base`, FontCatalog's `base`): the time's baseline 264 with the Time base 191 gives 73.
+- `x` is the design's anchor, rounded, with the justification the anchor names: the start of a left-justified text, the center of a centered one, the end of a right-justified one.
+
+## The grammar
+
+A section of a frame is a set of parts, each described by one record. The FrameEquality describers of the model slices write the same records from `FaceModel`'s output, so a golden test compares strings, part by part.
+
+- `T(x,y,justify,font,tracking,color,string)`: one `drawText`. `x`, `y` whole pixels, `y` the line top; `justify` `L`, `C` or `R`; `font` the FontCatalog name (`Time`, `Text`, `Small`, `BodyBattery`); `tracking` px between glyphs (2 for the date, else 0); `color` six upper-case hex digits; `string` exactly as drawn. A string never holds `,` `|` `(` `)` `"` or `\`.
+- `P(x,y)`: a point or an offset, in whole pixels, signed.
+- `none`: a part not drawn in that frame (the seconds while the face gets no per-second updates).
+- Part names are the design's roles. Integers are decimal, with a leading `-` when negative and no `+`.
+
+In Monkey C each section of each frame is one function of the top-level `(:test) module GoldenValues`, named `<section>_<theme>_<frame>()` (the frame's catalog name with `-` as `_`, for example `clock_mint_bb_0()` or `aod_volt_aod_0808()`), returning a `Dictionary<String, String>` of records by part name, keys sorted. Functions follow the catalog's order, sections in the order of `SECTIONS`. There is no shared constant and no mutable state.
+
+## Sections, parts and tiers
+
+| Section | Frames | Part | Record | Tier |
+|---|---|---|---|---|
+| `clock` | every awake 416 catalog frame, every theme | `time` | `T`, the Time font, centered on the face's center | minute |
+| | | `seconds` | `T`, the Small font, or `none` without a second | second |
+| | | `weekday` | `T`, the Text font, tracking 2, accent | minute |
+| | | `date` | `T`, the Text font, tracking 2, white (`dd/mm`) | minute |
+| `aod` | every Always On 416 catalog frame, every theme | `time` | `T`, shifted, AOD ink | Always On |
+| | | `weekday`, `date` | `T`, shifted, AOD ink | Always On |
+| | | `offset` | `P`, the burn-in shift `aod_offset(hours × 60 + minutes)` already applied to the other parts | Always On |
+
+The tiers are the design's draw-call tiers (`Drawing.count`): static (drawn once into the static layer), minute (the minute layer), second (drawn over the minute layer every second) and Always On. The clock section has no static part.
+
+## Adding a section
+
+A model slice that models a new part of the face adds its section here, in the same PR as its describers:
+
+1. Write `<name>_section(snapshot, fonts)` in `generate.py`, returning `{part: record or None}` for one frame. Take the values from the design's drawing (`face_drawing(snapshot)`, inside `bitmap_measure(fonts)`) or from the design's own functions; never recompute a layout rule here.
+2. Add a record kind to `grammar.py` if the section draws something new (a circle, an arc, a rectangle, a polygon), with a test, and describe it in "The grammar" above. Existing records and part names never change: the golden values of earlier slices depend on them.
+3. Add `(name, covers, describe)` to `SECTIONS`, with `covers(snapshot)` choosing the frames.
+4. Add a worked example to `test_generate.py`: one frame's section computed by hand from the design's rules and the fonts' tables, not copied from the output.
+5. Run `scripts/gen-golden.sh`, and add a `docs/design-sync.md` row for every text the substitution test reports as moved.
