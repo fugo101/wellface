@@ -294,4 +294,141 @@ module Layout {
     const CONTOUR_SPACING = 11; // @len
     const CONTOUR_PEN = 2; // @px
     const CONTOUR_MAJOR_PEN = 3; // @px
+
+    // Wellface 2 geometry (Q56-Q72), checked against design/wellface-2/out/spec.json.
+    // The screen dimensions and center are shared with V1 above.
+    const DISC_RADIUS = 180; // @len
+    const WELL_RADIUS = 159; // @len
+    const LIP_RADIUS = 161; // @len
+    const LIP_PEN = 3; // @px
+
+    // Time, plain date and awake seconds. The four font sizes are bitmap pixel sizes.
+    const TIME_SIZE = 145; // @len
+    const TIME_BASELINE_Y = 228; // @y
+    const TEXT_SIZE = 21; // @len
+    const SMALL_SIZE = 16; // @len
+    const DATE_BASELINE_Y = 74; // @y
+    const DATE_TRACKING = 2; // @px
+    const DATE_GAP = 7; // @len
+    const DATE_WIDTH_LIMIT = 173; // @len
+    const SECONDS_X = 312; // @x
+    const SECONDS_BASELINE_Y = 144; // @y
+
+    // Scale the pool endpoints before interpolating and snapping the level.
+    const POOL_FULL_Y = 239; // @y
+    const POOL_EMPTY_Y = 336; // @y
+    const LEVEL_STEP = 2; // @px
+    const WATERLINE_PEN = 3; // @px
+    const WATERLINE_GAP = 6; // @px
+    const WATERLINE_MIN_PIECE = 21; // @len
+    const WATERLINE_BUBBLE_GUARD = 3; // @px
+    const PERCENT_MAX = 100; // @count
+    const BB_RED_END = 14; // @count
+    const BB_ORANGE_END = 24; // @count
+
+    // Goal ticks fill from the first angle toward the second, measured clockwise from twelve.
+    const TICK_COUNT = 15; // @count
+    const STEPS_ANGLES = [292, 348] as Array<Number>; // @angle
+    const IM_ANGLES = [68, 12] as Array<Number>; // @angle
+    const UNLIT_TICK_INNER_RADIUS = 166; // @len
+    const UNLIT_TICK_OUTER_RADIUS = 173; // @len
+    const LIT_TICK_INNER_RADIUS = 164; // @len
+    const LIT_TICK_OUTER_RADIUS = 175; // @len
+    const TICK_PEN = 4; // @px
+    const TURN = 360; // @angle
+    const GOAL_BASELINE_Y = 109; // @y
+    const STEPS_X = 61; // @x
+    const IM_X = 299; // @x
+    const GOAL_ICON_GAP = 11; // @len
+    const GOAL_ICON_Y = 101; // @y
+    const FOOT_SEPARATION_X = 7; // @len
+    const FOOT_SEPARATION_Y = 4; // @len
+    const FOOT_SOLE_WIDTH = 6; // @len
+    const FOOT_SOLE_HEIGHT = 10; // @len
+    const FOOT_HEEL_RADIUS = 2; // @len
+    const FOOT_HEEL_DROP = 7; // @len
+    const CHEVRON_OFFSET = 3; // @len
+    const CHEVRON_HALF_WIDTH = 5; // @len
+    const CHEVRON_HALF_HEIGHT = 3; // @len
+    const ICON_PEN = 2; // @px
+
+    // The battery icon and percentage at the top, including the missing-data dashes.
+    const BATTERY_Y = 38; // @y
+    const BATTERY_TEXT_GAP = 3; // @len
+    const BATTERY_BASELINE_Y = 43; // @y
+    const BATTERY_WIDTH = 16; // @len
+    const BATTERY_HEIGHT = 8; // @len
+    const BATTERY_NUB_WIDTH = 2; // @len
+    const BATTERY_NUB_HEIGHT = 3; // @len
+    const BATTERY_CORNER = 2; // @len
+    const BATTERY_PEN = 2; // @px
+    const BATTERY_FILL_INSET = 2; // @len
+    const BATTERY_MIN_FILL = 1; // @px
+    const BATTERY_RED_END = 10; // @count
+    const BATTERY_ORANGE_END = 20; // @count
+    const BATTERY_DASH_COUNT = 2; // @count
+    const BATTERY_DASH_WIDTH = 4; // @len
+    const BATTERY_DASH_HEIGHT = 2; // @len
+    const BATTERY_DASH_GAP = 1; // @px
+    const BATTERY_DASH_RISE = 5; // @len
+
+    // Heart-rate and stress bubbles and their icons.
+    const HR_CENTER_X = 102; // @x
+    const HR_CENTER_Y = 263; // @y
+    const STRESS_CENTER_X = 258; // @x
+    const STRESS_CENTER_Y = 263; // @y
+    const BUBBLE_RADIUS = 28; // @len
+    const BUBBLE_RING_RADIUS = 24; // @len
+    const BUBBLE_RING_PEN = 3; // @px
+    const STRESS_FILL_RADIUS = 23; // @len
+    const STRESS_THRESHOLDS = [50, 75] as Array<Number>; // @count
+    const BUBBLE_ICON_RISE = 9; // @len
+    const BUBBLE_BASELINE_DROP = 15; // @len
+    const HEART_HALF_SIZE = 5; // @len
+    // Lobe [x offset, y offset, radius] and tip [x, y] vertices in thousandths of HEART_HALF_SIZE.
+    const HEART_LOBE_X1000 = [480, -180, 520] as Array<Number>; // @count
+    const HEART_TIP_X1000 = [ // @count
+        [-980, -50], [980, -50], [0, 950]
+    ] as Array<Array<Number> >;
+    const STRESS_ICON_WIDTH = 17; // @len
+    const STRESS_ICON_AMPLITUDE = 2; // @len
+    const STRESS_ICON_HALF_CYCLES = 3; // @count
+    const STRESS_ICON_SEGMENTS = 12; // @count
+
+    // Body Battery readout, its reserved capsule and the bolt cell.
+    const BB_CENTER_X = 180; // @x
+    const BB_BASELINE_DROP = 12; // @len
+    const BB_SIZE = 35; // @len
+    const BB_CAPSULE_HEIGHT = 38; // @len
+    const BB_CAPSULE_PADDING = 9; // @len
+    const BOLT_HALF_SIZE = 10; // @len
+    const BOLT_CELL = 10; // @len
+    const BOLT_GAP = 3; // @len
+    const BOLT_CENTER_INSET = 4; // @len
+    // Bolt [x, y] vertices in thousandths of BOLT_HALF_SIZE.
+    const BOLT_VERTICES_X1000 = [ // @count
+        [250, -1000], [-700, 120], [-20, 120], [-250, 1000], [700, -150], [20, -150]
+    ] as Array<Array<Number> >;
+
+    // Always On ink luma and multiplier in thousandths, RGB luma weights in ten-thousandths.
+    const AOD_INK_LUMA_X1000 = 380; // @count
+    const AOD_MAX_MULTIPLIER_X1000 = 750; // @count
+    const LUMA_WEIGHTS_X10000 = [2126, 7152, 722] as Array<Number>; // @count
+    const AOD_SHIFT_RADIUS = 4; // @px
+    // One [x, y] pixel offset each minute, indexed by minutes since midnight mod 32.
+    const AOD_OFFSETS = [ // @px
+        [-4, 0], [-4, 1], [-3, 1], [-3, 2], [-2, 2], [-2, 3], [-1, 3], [-1, 4],
+        [0, 4], [0, 3], [1, 3], [1, 2], [2, 2], [2, 1], [3, 1], [3, 0],
+        [4, 0], [4, -1], [3, -1], [3, -2], [2, -2], [2, -3], [1, -3], [1, -4],
+        [0, -4], [0, -3], [-1, -3], [-1, -2], [-2, -2], [-2, -1], [-3, -1], [-3, 0]
+    ] as Array<Array<Number> >;
+
+    // Long-press targets. Heart rate and stress use their bubble centers.
+    const TARGET_PADDING = 12; // @px
+    const BB_TARGET_X = 180; // @x
+    const BB_TARGET_Y = 298; // @y
+    const STEPS_TARGET_X = 97; // @x
+    const STEPS_TARGET_Y = 102; // @y
+    const IM_TARGET_X = 263; // @x
+    const IM_TARGET_Y = 102; // @y
 }
