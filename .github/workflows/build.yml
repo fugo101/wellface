@@ -21,7 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Connect IQ SDK 9.3.0 needed Ubuntu 22.04 (its simulator failed on 24.04;
-    # 9.3.1's release notes say its simulator runs on 24.04, not yet tried here;
+    # 9.3.1's simulator links WebKitGTK 4.1, which 22.04 also packages, and its
+    # release notes say it runs on 24.04, not yet tried here;
     # the hosted ubuntu-22.04 runner label retires in 2027-04), so the job runs
     # in a container. The digest pins the tag; Dependabot does not update it.
     container:
@@ -68,7 +69,7 @@ jobs:
           apt-get update -qq
           # The last five are for the simulator under Xvfb (the unit tests).
           apt-get install -y -qq --no-install-recommends ca-certificates curl git openjdk-17-jre-headless openssl perl unzip \
-            libsm6 libusb-1.0-0 libwebkit2gtk-4.0-37 procps xvfb
+            libsm6 libusb-1.0-0 libwebkit2gtk-4.1-0 procps xvfb
           # GitHub sets HOME=/github/home in containers, and the SDK Manager CLI
           # writes the device files under $HOME/.Garmin, but monkeyc reads
           # ~/.Garmin from root's home directory. Link the two.
