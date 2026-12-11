@@ -5,13 +5,14 @@
 # found from the tree (each source-round-<W>x<H>/Layout.mc): layoutgen is
 # rerun for every size but 416x416 (the hand-written master), contourgen for
 # every size. Fonts are left out: generating them downloads from Google Fonts.
+# The Wellface 2 constants at both sizes are also checked against spec.json.
 #
 # It regenerates into a temporary copy (the generators, the master and the
 # override files), then compares the copy's output with the tree, so the
 # working tree is never touched and a hand edit of an untracked generated
 # file is caught too (git diff would miss it). Exit 0 when everything
-# matches, 1 when a file differs or is missing (each one is named), 2 when a
-# generator fails. Standard library only, no network.
+# matches, 1 when a file differs or is missing or the spec check fails, 2 when
+# a generator fails. Standard library only, no network.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -92,5 +93,8 @@ for size in "${sizes[@]+"${sizes[@]}"}"; do
 done
 if [[ $status -eq 0 ]]; then
     echo "generated files are up to date for ${sizes[*]+"${sizes[*]}"}"
+fi
+if ! "$PYTHON" -I "$ROOT/tools/layoutgen/check_spec.py"; then
+    status=1
 fi
 exit "$status"

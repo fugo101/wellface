@@ -164,7 +164,7 @@ class Rules(TempRoot):
         scaled_lines = {c.line for c in consts.values() if c.tag in ("len", "x", "y")}
         changed = {i + 1 for i, (a, b) in enumerate(zip(master_lines, body_lines)) if a != b}
         self.assertLessEqual(changed, scaled_lines)
-        self.assertEqual(len(changed), 48)
+        self.assertEqual(len(changed), 113)
         self.assertEqual(result.scaled_count, len(scaled_lines))
 
     def test_output_loads_strictly(self):
