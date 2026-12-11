@@ -6,9 +6,10 @@
 # rerun for every size but 416x416 (the hand-written master), contourgen for
 # every size. Fonts are left out: generating them downloads from Google Fonts.
 # The Wellface 2 constants at both sizes are also checked against spec.json.
-# The Wellface 2 golden values (tests-round-416x416/GoldenValues.mc) are
-# rerun with tools/goldengen when the design fonts and the .venv are there
-# (it then uses the .venv's fontTools); otherwise a "skip:" line says so.
+# The Wellface 2 golden values (tests-round-416x416/GoldenValues.mc) and the
+# catalog snapshots (catalog/CatalogSnapshots.mc) are rerun with
+# tools/goldengen when the design fonts and the .venv are there (it then uses
+# the .venv's fontTools); otherwise a "skip:" line says so.
 #
 # It regenerates into a temporary copy (the generators, the master and the
 # override files), then compares the copy's output with the tree, so the
@@ -98,28 +99,33 @@ if [[ $status -eq 0 ]]; then
     echo "generated files are up to date for ${sizes[*]+"${sizes[*]}"}"
 fi
 
-# The Wellface 2 golden values: goldengen runs the design, which needs the
-# design fonts (scripts/get-design-fonts.sh, network) and fontTools (the
-# .venv), so without either this check is skipped, with a line that says so.
+# The Wellface 2 golden values and catalog snapshots: goldengen runs the
+# design, which needs the design fonts (scripts/get-design-fonts.sh, network)
+# and fontTools (the .venv), so without either this check is skipped, with a
+# line that says so.
 golden=tests-round-$MASTER/GoldenValues.mc
+snapshots=catalog/CatalogSnapshots.mc
 design_fonts="$ROOT/design/wellface-2/fonts"
 golden_python="$ROOT/.venv/bin/python"
 if [[ ! -f "$design_fonts/SairaExtraCondensed-SemiBold.ttf" || ! -f "$design_fonts/SairaSemiCondensed-SemiBold.ttf" ]]; then
-    echo "skip: $golden not checked (no design fonts: run scripts/get-design-fonts.sh)"
+    echo "skip: $golden and $snapshots not checked (no design fonts: run scripts/get-design-fonts.sh)"
 elif [[ ! -x "$golden_python" ]]; then
-    echo "skip: $golden not checked (no .venv: run scripts/gen-golden.sh once)"
+    echo "skip: $golden and $snapshots not checked (no .venv: run scripts/gen-golden.sh once)"
 else
-    run "goldengen" "$golden_python" -I "$ROOT/tools/goldengen/generate.py" --out "$work/$golden"
-    if cmp -s "$work/$golden" "$ROOT/$golden"; then
-        echo "$golden is up to date"
-    else
-        if [[ -e "$ROOT/$golden" ]]; then
-            echo "$golden differs from what tools/goldengen writes: regenerate with scripts/gen-golden.sh" >&2
+    run "goldengen" "$golden_python" -I "$ROOT/tools/goldengen/generate.py" \
+        --out "$work/$golden" --snapshots-out "$work/$snapshots"
+    for file in "$golden" "$snapshots"; do
+        if cmp -s "$work/$file" "$ROOT/$file"; then
+            echo "$file is up to date"
         else
-            echo "$golden is missing (tools/goldengen writes it): regenerate with scripts/gen-golden.sh" >&2
+            if [[ -e "$ROOT/$file" ]]; then
+                echo "$file differs from what tools/goldengen writes: regenerate with scripts/gen-golden.sh" >&2
+            else
+                echo "$file is missing (tools/goldengen writes it): regenerate with scripts/gen-golden.sh" >&2
+            fi
+            status=1
         fi
-        status=1
-    fi
+    done
 fi
 if ! "$PYTHON" -I "$ROOT/tools/layoutgen/check_spec.py"; then
     status=1

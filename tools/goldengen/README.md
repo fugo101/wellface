@@ -1,6 +1,6 @@
 # goldengen: the Wellface 2 golden values
 
-`tools/goldengen/generate.py` writes `tests-round-416x416/GoldenValues.mc`, the Wellface 2 golden values. Run it through `scripts/gen-golden.sh`; never edit its output by hand. `scripts/check-generated.sh` and the Lint job's design check rerun it and fail when the file in the tree differs.
+`tools/goldengen/generate.py` writes `tests-round-416x416/GoldenValues.mc`, the Wellface 2 golden values, and `catalog/CatalogSnapshots.mc`, the catalog's snapshots (see "The catalog snapshots"). Run it through `scripts/gen-golden.sh`; never edit its output by hand. `scripts/check-generated.sh` and the Lint job's design check rerun it and fail when a file in the tree differs.
 
 A golden value must come from a computation independent of the code under test (`CODING_STANDARDS.md`). Here that computation is the design itself, `design/wellface-2/generate.py`: the exporter imports it, draws every 416×416 frame of its `frame_catalog()` with `face_drawing()`, and turns what each frame draws into descriptions. It copies no layout code from the design, and it reads nothing from `source/` or the Monkey C build, only the design and the generated font files. Only the master size has golden values (`CLAUDE.md`, Testing); the 360×360 frames are left out.
 
@@ -8,12 +8,18 @@ Files:
 
 | File | What it holds |
 |---|---|
-| `generate.py` | the exporter: loads the design, swaps `measure()`, describes each section, writes the Monkey C |
+| `generate.py` | the exporter: loads the design, swaps `measure()`, describes each section, writes the Monkey C golden values and catalog snapshots |
 | `grammar.py` | the description grammar and its Monkey C form (standard library only) |
 | `bitmap.py` | text advance and ink from a generated `.fnt` (standard library only) |
 | `test_*.py` | unit tests: `.venv/bin/python -I -m unittest discover -s tools/goldengen -p 'test_*.py'` |
 
 `test_generate.py` needs the design fonts (`scripts/get-design-fonts.sh`) and is skipped without them; the Lint job's design check fetches them, so it always runs there.
+
+## The catalog snapshots
+
+`catalog/CatalogSnapshots.mc` holds every sample of the design's `frame_catalog()`, the union of its 416×416 and 360×360 frames, as the Monkey C `Snapshot` that `FaceModel` takes: one function per sample, named after its frames (`-` as `_`, for example `normal()`, `aod_0808()` or `bb_60()`, which only 360×360 draws), with a comment naming the sizes and themes of the frames that draw it. A frame's theme and size are not part of its snapshot, so every frame of one name must hold the same sample. The golden tests pair each golden function with the snapshot of its frame. The conversion is direct: the time's hours and minutes, the second (`null` without one), the weekday as its number (Sunday is 1) and, as its name, the design's form (`THU`), the day and month from `dd/mm`, and every reading as it is (`null` when missing). The design gives each heart rate its zone, not the watch's zone thresholds, so every snapshot with a zone gets the sample lower bounds `HR_ZONES`, and the exporter stops unless each heart rate falls in the design's zone under them (the zone being the number of lower bounds at or below it).
+
+The file is for the test build and the capture face only. `catalog/` is in no source path of `monkey.jungle`: the test build adds it through `test.jungle`, the capture face's jungle lists it, and the release build leaves it out (`docs/build.md`, "Golden values (Wellface 2)").
 
 ## The `measure()` substitution
 

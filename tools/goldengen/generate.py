@@ -9,6 +9,10 @@ run, for one that measures with the generated bitmap fonts' advances
 (resources-round-416x416/fonts/*.fnt, the widths FontCatalog.mc holds), so
 the values are what the watch can draw exactly.
 
+It also writes catalog/CatalogSnapshots.mc: every sample of the catalog, at
+both sizes, as the Monkey C Snapshot that FaceModel takes, for the tests and
+the capture face (the release build leaves that folder out).
+
 Reads the design and the generated fonts only, never source/ or the Monkey C
 build. Needs fontTools (the design imports it) and the design fonts
 (scripts/get-design-fonts.sh). Run it through scripts/gen-golden.sh.
@@ -20,7 +24,7 @@ import argparse
 import importlib.util
 import sys
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -31,6 +35,7 @@ DESIGN = ROOT / "design" / "wellface-2" / "generate.py"
 SIZE = 416
 FONT_DIR = ROOT / f"resources-round-{SIZE}x{SIZE}" / "fonts"
 OUTPUT = ROOT / f"tests-round-{SIZE}x{SIZE}" / "GoldenValues.mc"
+SNAPSHOTS_OUTPUT = ROOT / "catalog" / "CatalogSnapshots.mc"
 
 sys.dont_write_bytecode = True
 
@@ -205,6 +210,121 @@ def render(fonts: dict | None = None) -> str:
     return HEADER + "\n".join(functions) + "}\n"
 
 
+# --- Catalog snapshots -----------------------------------------------------------
+
+# The design's weekday forms, by the watch's weekday number - 1 (1 = Sunday).
+WEEKDAYS = ("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")
+# The lower bounds of heart-rate zones 1 to 5 that every catalog snapshot with
+# a zone gets. The design gives each heart rate its zone, not the watch's
+# thresholds, so this is a sample set, checked to put every catalog heart rate
+# in the design's zone: the zone is the number of lower bounds at or below the
+# heart rate (0 below zone 1).
+HR_ZONES = (60, 100, 120, 140, 160)
+
+
+def catalog_samples() -> dict:
+    """Every sample of the design's catalog at both sizes, by frame name in
+    catalog order, with the paths of the frames that draw it. A frame's
+    theme and size are not part of its snapshot, so every frame of one name
+    must hold the same sample."""
+    samples = {}
+    for path, snapshot in design.frame_catalog().items():
+        name = Path(path).stem
+        sample = replace(snapshot, theme=design.DEFAULT_THEME, size=SIZE)
+        known, paths = samples.setdefault(name, (sample, []))
+        if known != sample:
+            raise SystemExit(f"{path}: the frames named {name} hold different snapshots")
+        paths.append(path)
+    return samples
+
+
+def heart_rate_zones(snapshot) -> tuple | None:
+    """HR_ZONES for a snapshot with a heart-rate zone, None without one."""
+    if snapshot.hr_zone is None:
+        return None
+    zone = None if snapshot.hr is None else sum(bound <= snapshot.hr for bound in HR_ZONES)
+    if zone != snapshot.hr_zone:
+        raise SystemExit(f"heart rate {snapshot.hr} is in zone {zone} of {HR_ZONES}, "
+                         f"the design says {snapshot.hr_zone}: change HR_ZONES")
+    return HR_ZONES
+
+
+def _monkey(value) -> str:
+    if value is None:
+        return "null"
+    if type(value) is not int:
+        raise TypeError(f"a snapshot value is a whole number or missing, got {value!r}")
+    return str(value)
+
+
+def snapshot_function(name: str, snapshot, paths) -> str:
+    """One catalog snapshot as a Monkey C function that builds it, with a
+    comment naming the sizes and themes of the frames that draw it."""
+    function = name.replace("-", "_")
+    if not grammar.IDENTIFIER.fullmatch(function):
+        raise ValueError(f"not a Monkey C function name: {function!r}")
+    hours, minutes = map(int, snapshot.time.split(":"))
+    weekday, day_month = snapshot.date
+    if weekday not in WEEKDAYS:
+        raise SystemExit(f"{name}: {weekday!r} is not one of the weekdays {WEEKDAYS}")
+    day, month = map(int, day_month.split("/"))
+    zones = heart_rate_zones(snapshot)
+    zones = "null" if zones is None else f"[{', '.join(map(str, zones))}] as Array<Number>"
+    fields = (
+        ("second", _monkey(snapshot.seconds)),
+        ("day", _monkey(day)),
+        ("month", _monkey(month)),
+        ("weekday", _monkey(WEEKDAYS.index(weekday) + 1)),
+        ("weekdayName", f'"{weekday}"'),
+        ("battery", _monkey(snapshot.battery)),
+        ("bb", _monkey(snapshot.bb)),
+        ("stress", _monkey(snapshot.stress)),
+        ("hr", _monkey(snapshot.hr)),
+        ("hrZones", zones),
+        ("steps", _monkey(snapshot.steps)),
+        ("stepsGoal", _monkey(snapshot.steps_goal)),
+        ("im", _monkey(snapshot.im)),
+        ("imGoal", _monkey(snapshot.im_goal)),
+    )
+    themes = {}
+    for path in paths:
+        size, theme, _ = path.split("/")
+        themes.setdefault(size, []).append(theme)
+    frames = "; ".join(f"{size}: {', '.join(names)}" for size, names in themes.items())
+    mode = " (Always On)" if snapshot.mode == "aod" else ""
+    body = "".join(f"        s.{field} = {value};\n" for field, value in fields)
+    return (
+        f"    // {frames}{mode}\n"
+        f"    function {function}() as Snapshot {{\n"
+        f"        var s = new Snapshot({hours}, {minutes});\n"
+        f"{body}"
+        f"        return s;\n"
+        f"    }}\n"
+    )
+
+
+SNAPSHOTS_HEADER = """\
+// Generated by tools/goldengen/generate.py from design/wellface-2/generate.py.
+// Do not edit by hand: run scripts/gen-golden.sh.
+import Toybox.Lang;
+
+// Every sample of the design's frame_catalog(), at both sizes, as the
+// Snapshot FaceModel takes: one function per sample, named after its frames
+// (- as _), with the sizes and themes of the frames that draw it. A frame's
+// theme and size are not part of its snapshot. Only the test build (test.jungle) and the capture
+// build (tools/capture/monkey.jungle) compile this folder; the release build
+// leaves it out.
+module CatalogSnapshots {
+"""
+
+
+def render_snapshots() -> str:
+    """The whole CatalogSnapshots.mc."""
+    functions = [snapshot_function(name, snapshot, paths)
+                 for name, (snapshot, paths) in catalog_samples().items()]
+    return SNAPSHOTS_HEADER + "\n".join(functions) + "}\n"
+
+
 @dataclass(frozen=True)
 class Difference:
     path: str
@@ -235,14 +355,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=OUTPUT,
                         help="where to write GoldenValues.mc (default: the tree's)")
+    parser.add_argument("--snapshots-out", type=Path, default=SNAPSHOTS_OUTPUT,
+                        help="where to write CatalogSnapshots.mc (default: the tree's)")
     args = parser.parse_args(argv)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(render(), encoding="utf-8", newline="\n")
-    try:
-        shown = args.out.resolve().relative_to(ROOT)
-    except ValueError:
-        shown = args.out
-    print(f"wrote {shown}")
+    for out, source in ((args.out, render()), (args.snapshots_out, render_snapshots())):
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(source, encoding="utf-8", newline="\n")
+        try:
+            shown = out.resolve().relative_to(ROOT)
+        except ValueError:
+            shown = out
+        print(f"wrote {shown}")
     return 0
 
 

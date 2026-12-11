@@ -28,6 +28,8 @@
 # shellcheck disable=SC2329
 source "$(dirname "$0")/common.sh"
 trap 'exit 2' ERR
+# The test build: the face with the catalog snapshots (test.jungle).
+JUNGLE="$ROOT/monkey.jungle;$ROOT/test.jungle"
 
 # The Mac does not sleep while the tests run (on battery it may sleep after a
 # minute idle). The display may sleep and the screen may lock: the tests need

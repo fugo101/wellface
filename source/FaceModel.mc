@@ -1,0 +1,431 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+
+// The data a frame is computed from. Built by the data reader from the
+// watch's clock and sensors; FaceModel never reads them itself.
+class Snapshot {
+    // The clock, read on every update. 0-23, whatever the watch's 12/24 h
+    // setting is.
+    public var hour as Number;
+    public var minute as Number;
+    // 0-59 while the face gets per-second updates; null while it is asleep
+    // with the screen still lit, and in Always On (no seconds then).
+    public var second as Number? = null;
+    // Day of month, 1-31, and month, 1-12.
+    public var day as Number = 1;
+    public var month as Number = 1;
+    // The weekday number: 1 = Sunday ... 7 = Saturday.
+    public var weekday as Number = 1;
+    // The localized weekday name as the watch returns it, or null.
+    public var weekdayName as String? = null;
+
+    // The sensors, read while the screen is awake. Null means missing.
+    // Watch battery in percent, 0-100.
+    public var battery as Number? = null;
+    // Body Battery and stress, 0-100.
+    public var bb as Number? = null;
+    public var stress as Number? = null;
+    // Heart rate in bpm, and the lower bounds of heart-rate zones 1-5.
+    public var hr as Number? = null;
+    public var hrZones as Array<Number>? = null;
+    // Steps today and the watch's step goal (its own auto goal, never
+    // entered by hand); intensity minutes this week and their weekly goal.
+    public var steps as Number? = null;
+    public var stepsGoal as Number? = null;
+    public var im as Number? = null;
+    public var imGoal as Number? = null;
+
+    function initialize(hour as Number, minute as Number) {
+        self.hour = hour;
+        self.minute = minute;
+    }
+}
+
+// One drawText: the string, its anchor (x, and y as the line top, never the
+// baseline: FaceModel.lineTop), the side it is justified to, the font, the
+// tracking (px added between glyphs, not after the last one) and the color.
+// An empty string is not drawn.
+class TextPart {
+    public var text as String = "";
+    public var x as Number = 0;
+    public var y as Number = 0;
+    public var justify as Graphics.TextJustification;
+    public var font as FontId;
+    public var tracking as Number;
+    public var color as Number = 0;
+
+    function initialize(font as FontId, justify as Graphics.TextJustification,
+            tracking as Number) {
+        self.font = font;
+        self.justify = justify;
+        self.tracking = tracking;
+    }
+}
+
+// The high-power frame: what to draw over the static layer. FaceModel fills
+// in every member; FaceModel.update changes a frame in place, so its parts
+// are only allocated when a frame is made (at start and when a face config
+// is applied).
+class Frame {
+    // HH:MM as one string in the Time font, centered on the face: the
+    // font's fixed digit and colon cells place each glyph.
+    public var time as TextPart = new TextPart(FONT_TIME, Graphics.TEXT_JUSTIFY_CENTER, 0);
+    // The two-digit seconds beside the minutes, or none ("") without a
+    // second. Drawn on their own, so the time never moves.
+    public var seconds as TextPart = new TextPart(FONT_SMALL, Graphics.TEXT_JUSTIFY_LEFT, 0);
+    // The weekday and the dd/mm after it, one group centered on the face.
+    public var weekday as TextPart =
+        new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, Layout.DATE_TRACKING);
+    public var date as TextPart =
+        new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, Layout.DATE_TRACKING);
+
+    function initialize() {
+    }
+}
+
+// The Always On frame (Q67, Q68): the time and the date only, on black, in
+// the AOD ink, all moved by the burn-in shift of the current minute.
+class AodFrame {
+    public var time as TextPart = new TextPart(FONT_TIME, Graphics.TEXT_JUSTIFY_CENTER, 0);
+    public var weekday as TextPart =
+        new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, Layout.DATE_TRACKING);
+    public var date as TextPart =
+        new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, Layout.DATE_TRACKING);
+    // The burn-in shift already applied to the parts above, in px.
+    public var offsetX as Number = 0;
+    public var offsetY as Number = 0;
+
+    function initialize() {
+    }
+}
+
+// Pure logic: everything the face shows is decided here, from a snapshot
+// and a resolved face config, with integer math only. This is the face's
+// only test seam.
+module FaceModel {
+    // Indexed by the weekday number - 1 (1 = Sunday).
+    const ENGLISH_WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
+    const MINUTES_PER_HOUR = 60;
+
+    // Base letters for U+00C0-U+00FF and U+0100-U+017F, one per code point;
+    // "?" means no base letter in A-Z (for example AE, the multiplication
+    // sign, thorn, sharp s, IJ, OE). Letters with a stroke fold to their
+    // base letter too (D for the Vietnamese D with stroke).
+    const LATIN_1_BASE = "AAAAAA?CEEEEIIIIDNOOOOO?OUUUUY??AAAAAA?CEEEEIIIIDNOOOOO?OUUUUY?Y";
+    const LATIN_EXTENDED_A_BASE =
+        "AAAAAACCCCCCCCDDDDEEEEEEEEEEGGGGGGGGHHHHIIIIIIIIII??JJKK?LLLLLLLLLL" +
+        "NNNNNN?NNOOOOOO??RRRRRRSSSSSSSSTTTTTTUUUUUUUUUUUUWWYYYZZZZZZS";
+
+    // The seconds' text for each second, made once, so a per-second update
+    // never allocates one.
+    const SECONDS = [
+        "00", "01", "02", "03", "04", "05", "06", "07", "08", "09",
+        "10", "11", "12", "13", "14", "15", "16", "17", "18", "19",
+        "20", "21", "22", "23", "24", "25", "26", "27", "28", "29",
+        "30", "31", "32", "33", "34", "35", "36", "37", "38", "39",
+        "40", "41", "42", "43", "44", "45", "46", "47", "48", "49",
+        "50", "51", "52", "53", "54", "55", "56", "57", "58", "59"
+    ] as Array<String>;
+
+    // The face config to draw: the named theme (the default theme for an
+    // unknown name, Themes.named) and the metric of every field.
+    function resolve(config as FaceConfig) as ResolvedFaceConfig {
+        var count = FaceConfigs.DEFAULT_METRICS.size();
+        var metrics = new Array<Metric>[count];
+        for (var field = 0; field < count; field++) {
+            metrics[field] = config.metricOf(field as Field);
+        }
+        return new ResolvedFaceConfig(Themes.named(config.themeName), metrics);
+    }
+
+    // The high-power frame for a snapshot and a resolved face config, all of
+    // it computed.
+    function compute(snapshot as Snapshot, config as ResolvedFaceConfig) as Frame {
+        return update(null, snapshot, config, CHANGE_ALL);
+    }
+
+    // The high-power frame for a snapshot and a resolved face config,
+    // recomputing only what `changes` (ChangeKind bits) can change: the
+    // clock sets the time and the date, the second sets the seconds.
+    // `previous` is updated in place and returned; without one, a new frame
+    // is computed in full. The result equals compute(snapshot, config)
+    // provided `changes` covers every change since `previous` was computed
+    // for the same face config (a new face config needs a null previous).
+    // A change of the second alone sets the seconds' text and touches
+    // nothing else (Q41, Q44).
+    function update(previous as Frame?, snapshot as Snapshot, config as ResolvedFaceConfig,
+            changes as Number) as Frame {
+        if (previous != null && changes == CHANGE_SECOND) {
+            previous.seconds.text = secondsText(snapshot.second);
+            return previous;
+        }
+        var frame = previous;
+        if (frame == null) {
+            frame = newFrame(config.theme);
+            changes = CHANGE_ALL;
+        }
+        if ((changes & CHANGE_CLOCK) != 0) {
+            frame.time.text = timeText(snapshot);
+            setDate(frame.weekday, frame.date, snapshot, 0);
+        }
+        if ((changes & CHANGE_SECOND) != 0) {
+            frame.seconds.text = secondsText(snapshot.second);
+        }
+        return frame;
+    }
+
+    // A new frame with everything set that only the face config decides:
+    // where the time, seconds and date are anchored, and their colors.
+    function newFrame(theme as Theme) as Frame {
+        var frame = new Frame();
+        frame.time.x = Layout.CENTER_X;
+        frame.time.y = lineTop(Layout.TIME_BASELINE_Y, FONT_TIME);
+        frame.time.color = theme.accent;
+        frame.seconds.x = Layout.SECONDS_X;
+        frame.seconds.y = lineTop(Layout.SECONDS_BASELINE_Y, FONT_SMALL);
+        frame.seconds.color = theme.seconds;
+        frame.weekday.y = lineTop(Layout.DATE_BASELINE_Y, FONT_TEXT);
+        frame.weekday.color = theme.accent;
+        frame.date.y = frame.weekday.y;
+        frame.date.color = theme.white;
+        return frame;
+    }
+
+    // The Always On frame for a snapshot and a resolved face config:
+    // `previous` itself unless `changes` (ChangeKind bits) hold a clock
+    // change, the only one that touches it, else a new one. A new face
+    // config needs a null previous.
+    function updateAod(previous as AodFrame?, snapshot as Snapshot,
+            config as ResolvedFaceConfig, changes as Number) as AodFrame {
+        if (previous != null && (changes & CHANGE_CLOCK) == 0) {
+            return previous;
+        }
+        return computeAod(snapshot, config);
+    }
+
+    // The Always On frame for the snapshot's clock: the awake time and date
+    // at their awake places, in the AOD ink, moved by the burn-in shift of
+    // the minute, path[(hours x 60 + minutes) mod 32] (Q68). No sensor value
+    // and, of the face config, only the theme is used.
+    function computeAod(snapshot as Snapshot, config as ResolvedFaceConfig) as AodFrame {
+        var frame = new AodFrame();
+        var offset = aodOffset(snapshot.hour, snapshot.minute);
+        frame.offsetX = offset[0];
+        frame.offsetY = offset[1];
+        var ink = config.theme.aod;
+        frame.time.text = timeText(snapshot);
+        frame.time.x = Layout.CENTER_X + frame.offsetX;
+        frame.time.y = lineTop(Layout.TIME_BASELINE_Y, FONT_TIME) + frame.offsetY;
+        frame.time.color = ink;
+        frame.weekday.y = lineTop(Layout.DATE_BASELINE_Y, FONT_TEXT) + frame.offsetY;
+        frame.weekday.color = ink;
+        frame.date.y = frame.weekday.y;
+        frame.date.color = ink;
+        setDate(frame.weekday, frame.date, snapshot, frame.offsetX);
+        return frame;
+    }
+
+    // The burn-in shift [x, y] in px for a time of day: one step of the
+    // 32-step staircase loop each minute (Layout.AOD_OFFSETS).
+    function aodOffset(hour as Number, minute as Number) as Array<Number> {
+        var path = Layout.AOD_OFFSETS;
+        return path[(hour * MINUTES_PER_HOUR + minute) % path.size()];
+    }
+
+    // The line top that puts a font's baseline at `baseline`: drawText
+    // takes the line top, the design places text on its baseline, and the
+    // two are the font's base apart. The one baseline-to-top conversion of
+    // the model.
+    function lineTop(baseline as Number, font as FontId) as Number {
+        return baseline - FontCatalog.entry(font).base;
+    }
+
+    // Always 24 h with a leading zero, for example "08:42" (Q58).
+    function timeText(snapshot as Snapshot) as String {
+        return snapshot.hour.format("%02d") + ":" + snapshot.minute.format("%02d");
+    }
+
+    // The seconds as two digits, from the fixed table; a second outside
+    // 0-59 is clamped to it. None ("") without a second (Q58).
+    function secondsText(second as Number?) as String {
+        if (second == null) {
+            return "";
+        }
+        return SECONDS[clamp(second, 0, SECONDS.size() - 1)];
+    }
+
+    // Sets the weekday's and the dd/mm's texts (dateParts) and places them
+    // as one group: the weekday, the date gap, then the dd/mm, centered on
+    // the face's center moved by `dx`, its left end rounded half up as in
+    // the design.
+    function setDate(weekday as TextPart, date as TextPart, snapshot as Snapshot, dx as Number)
+            as Void {
+        var parts = dateParts(snapshot);
+        weekday.text = parts[0];
+        date.text = parts[1];
+        var weekdayWidth = trackedWidth(weekday.text, FONT_TEXT, Layout.DATE_TRACKING);
+        var group = weekdayWidth + Layout.DATE_GAP
+            + trackedWidth(date.text, FONT_TEXT, Layout.DATE_TRACKING);
+        // half_up(center + dx - group / 2) = floor((2 (center + dx) - group + 1) / 2),
+        // and the numerator is positive.
+        weekday.x = (2 * (Layout.CENTER_X + dx) - group + 1) / 2;
+        date.x = weekday.x + weekdayWidth + Layout.DATE_GAP;
+    }
+
+    // The date's two texts: the weekday and the date as dd/mm (each with a
+    // leading zero, whatever the watch's date format). The weekday is the
+    // watch's name folded to A-Z (foldWeekday) in its usual short form
+    // (shortenVietnamese); a name that is missing or empty, that cannot be
+    // folded, that the Text font cannot draw, or that would make the group
+    // wider than its limit (Q58) falls back to the English abbreviation of
+    // the weekday number.
+    function dateParts(snapshot as Snapshot) as Array<String> {
+        var dayMonth = snapshot.day.format("%02d") + "/" + snapshot.month.format("%02d");
+        var name = foldWeekday(snapshot.weekdayName);
+        if (name != null) {
+            name = shortenVietnamese(name);
+            if (name.length() > 0 && drawable(name, FONT_TEXT)
+                    && trackedWidth(name, FONT_TEXT, Layout.DATE_TRACKING) + Layout.DATE_GAP
+                        + trackedWidth(dayMonth, FONT_TEXT, Layout.DATE_TRACKING)
+                        <= Layout.DATE_WIDTH_LIMIT) {
+                return [name, dayMonth] as Array<String>;
+            }
+        }
+        var english = ENGLISH_WEEKDAYS[clamp(snapshot.weekday, 1, ENGLISH_WEEKDAYS.size()) - 1];
+        return [english, dayMonth] as Array<String>;
+    }
+
+    // Vietnamese weekdays in their usual short form (Q21): "THU 2" ... "THU 7"
+    // (folded from "Thứ 2" ... "Thứ 7") become "T2" ... "T7", and "CHU NHAT"
+    // (Sunday) becomes "CN". Every other name is returned as it is.
+    function shortenVietnamese(name as String) as String {
+        if (name.equals("CHU NHAT")) {
+            return "CN";
+        }
+        if (name.length() == 5 && "THU ".equals(name.substring(0, 4))) {
+            var digit = name.toCharArray()[4];
+            if (digit >= '2' && digit <= '7') {
+                return "T" + digit;
+            }
+        }
+        return name;
+    }
+
+    // The weekday folded code point by code point to A-Z, keeping spaces and
+    // the digits 0-9 and dropping combining marks. Null if any other
+    // character remains.
+    function foldWeekday(name as String?) as String? {
+        if (name == null) {
+            return null;
+        }
+        var folded = "";
+        var chars = name.toCharArray();
+        for (var i = 0; i < chars.size(); i++) {
+            var code = chars[i].toNumber();
+            if (isCombiningMark(code)) {
+                continue; // its base letter came before it
+            }
+            var c = foldChar(code);
+            if (c == null) {
+                return null;
+            }
+            folded += c;
+        }
+        return folded;
+    }
+
+    // The combining diacritical mark blocks: the main one, its extended and
+    // supplement blocks, and the marks for symbols.
+    function isCombiningMark(c as Number) as Boolean {
+        return (c >= 0x0300 && c <= 0x036F) || (c >= 0x1AB0 && c <= 0x1AFF)
+            || (c >= 0x1DC0 && c <= 0x1DFF) || (c >= 0x20D0 && c <= 0x20FF);
+    }
+
+    // One code point folded: its base letter in A-Z, itself for a space or
+    // digit, or null if it has none.
+    function foldChar(c as Number) as Char? {
+        if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ') {
+            return c.toChar();
+        }
+        if (c >= 'a' && c <= 'z') {
+            return (c - 32).toChar();
+        }
+        if (c >= 0x00C0 && c <= 0x00FF) {
+            return baseFromTable(LATIN_1_BASE, c - 0x00C0);
+        }
+        if (c >= 0x0100 && c <= 0x017F) {
+            return baseFromTable(LATIN_EXTENDED_A_BASE, c - 0x0100);
+        }
+        if (c == 0x01A0 || c == 0x01A1) {
+            return 'O'; // Vietnamese O with horn
+        }
+        if (c == 0x01AF || c == 0x01B0) {
+            return 'U'; // Vietnamese U with horn
+        }
+        if (c >= 0x0218 && c <= 0x021B) {
+            return c < 0x021A ? 'S' : 'T'; // Romanian S and T with comma below
+        }
+        if (c >= 0x1EA0 && c <= 0x1EF9) {
+            return vietnameseBase(c - 0x1EA0);
+        }
+        return null;
+    }
+
+    // The base letter at `offset` in a fold table, null for "?".
+    function baseFromTable(table as String, offset as Number) as Char? {
+        var c = table.toCharArray()[offset];
+        return c == '?' ? null : c;
+    }
+
+    // Latin Extended Additional U+1EA0-U+1EF9, the Vietnamese letters with
+    // tone marks, upper and lower case alternating: 24 A, 16 E, 4 I, 24 O,
+    // 14 U and 8 Y.
+    function vietnameseBase(offset as Number) as Char {
+        if (offset < 24) {
+            return 'A';
+        }
+        if (offset < 40) {
+            return 'E';
+        }
+        if (offset < 44) {
+            return 'I';
+        }
+        if (offset < 68) {
+            return 'O';
+        }
+        return offset < 82 ? 'U' : 'Y';
+    }
+
+    // Whether the font has a glyph for every character of the text.
+    function drawable(text as String, font as FontId) as Boolean {
+        var widths = FontCatalog.entry(font).widths;
+        var chars = text.toCharArray();
+        for (var i = 0; i < chars.size(); i++) {
+            if (!widths.hasKey(chars[i])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Width of text drawn in a generated font with `tracking` px between
+    // glyphs (not after the last one): the sum of its glyphs' advances plus
+    // the tracking. A glyph missing from the font counts as 0 (dateParts and
+    // the glyph-coverage test make sure none is).
+    function trackedWidth(text as String, font as FontId, tracking as Number) as Number {
+        var widths = FontCatalog.entry(font).widths;
+        var chars = text.toCharArray();
+        var total = 0;
+        for (var i = 0; i < chars.size(); i++) {
+            var w = widths[chars[i]];
+            if (w != null) {
+                total += w;
+            }
+        }
+        return chars.size() > 1 ? total + tracking * (chars.size() - 1) : total;
+    }
+
+    function clamp(value as Number, low as Number, high as Number) as Number {
+        return value < low ? low : (value > high ? high : value);
+    }
+}
