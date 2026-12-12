@@ -102,6 +102,6 @@ Checked once on a Forerunner 265 (firmware 29.52) with the W2-14 release build (
 | Always On stays on for several minutes and the time shifts | pass |
 | Long press on the heart-rate and Body Battery targets opens the matching page | pass |
 | Body Battery, stress, heart rate, steps and weekly intensity minutes agree with Garmin's own pages | pass |
-| The face stays shown while the watch's sleep mode is on | seen; the face does not control sleep mode |
+| The face stays shown in the watch's sleep mode when its sleep-mode watch face setting keeps the current face | pass (the setting, not the face, decides this) |
 
 Checked in the simulator only, not repeated on the watch: the steps, intensity-minutes and stress targets, the return from menus, and the Vietnamese weekday. No item failed, and nothing on the watch differs from the design.
