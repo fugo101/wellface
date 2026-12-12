@@ -2,7 +2,7 @@
 
 Usage: compare.py [--tolerance N] <before dir> <after dir> [<capture>...]
 A capture is a path relative to both folders, without ".png" (for example
-fr265/mint/frame1, as scripts/capture.sh lays them out, or just frame1 for two
+fr265/mint/normal, as scripts/capture.sh lays them out, or just normal for two
 flat folders). Without any, every PNG under <after dir> is compared.
 Prints the number of differing pixels per capture, ignoring the window's
 title bar and status bar (the status bar shows the app's memory use) and its

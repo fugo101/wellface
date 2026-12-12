@@ -52,8 +52,3 @@ def scale_position(v: int, master_center: int, target_center: int, f: Fraction) 
     d = v - master_center
     sign = -1 if d < 0 else 1
     return target_center + sign * round_half_up(abs(d) * f)
-
-
-def scale_font(px: int, f: Fraction) -> int:
-    """A font's pixel size: px * f rounded half up (26 at 45/52 -> 22.5 -> 23)."""
-    return round_half_up(px * f)

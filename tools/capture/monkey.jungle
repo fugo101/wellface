@@ -23,9 +23,9 @@ base.resourcePath = ../../resources
 # relative to tools/capture/, and family folders are picked up on their own
 # only next to the jungle itself, so both are listed.
 round-416x416.sourcePath = $(round-416x416.sourcePath);../../source-round-416x416
-round-416x416.resourcePath = $(round-416x416.resourcePath);../../resources-round-416x416
+round-416x416.resourcePath = $(base.resourcePath);../../resources-wellface2/round-416x416
 round-360x360.sourcePath = $(round-360x360.sourcePath);../../source-round-360x360
-round-360x360.resourcePath = $(round-360x360.resourcePath);../../resources-round-360x360
+round-360x360.resourcePath = $(base.resourcePath);../../resources-wellface2/round-360x360
 
-# The legacy capture uses the V1 sources and resources only.
-base.excludeAnnotations = timing;nocapture;wellface2;nov1;appview
+# Captures use the draw counters instead of timing instrumentation.
+base.excludeAnnotations = timing;nocapture;appview

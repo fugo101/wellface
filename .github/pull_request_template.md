@@ -1,5 +1,5 @@
 <!--
-Title: Conventional Commits, for example "fix(fields): ..." or "docs: ...".
+Title: Conventional Commits, for example "fix(layout): ..." or "docs: ...".
 It becomes the commit subject on main (squash merge). See CONTRIBUTING.md.
 Never paste personal data here (names, emails, machine paths, your own watch's
 numbers, your developer key); this repository is public.
@@ -28,8 +28,8 @@ Closes #
 - [ ] New logic is in `FaceModel` with a test; drawing and sensor code stay thin (`CODING_STANDARDS.md`)
 - [ ] Colors come from the theme, no literal colors
 - [ ] Render-path change: timing measured against B0 and evaluated against Q74 (`docs/build.md`, "Timing gate")
-- [ ] Generated files (fonts, font catalog, contours, scaled layouts, Wellface 2 golden values) regenerated with the scripts (`scripts/gen-golden.sh` for the golden values), not edited by hand; `scripts/check-generated.sh` passes
-- [ ] V1 golden values re-recorded only for an intended change, and checked against an independent computation; Wellface 2 golden values changed only through the design, the fonts or `tools/goldengen/`, with the changed values named in the summary
+- [ ] Generated files (fonts, font catalog, scaled layouts, Wellface 2 golden values) regenerated with the scripts (`scripts/gen-golden.sh` for the golden values), not edited by hand; `scripts/check-generated.sh` passes
+- [ ] Golden values changed only through the design, the fonts or `tools/goldengen/`, with the changed values named in the summary
 - [ ] Wellface 2 capture gate checked on FR265 and FR265S (`scripts/capture.sh <dir> --gate --compare <baseline dir>`). Intended FR265 pixel changes are declared and have a before/after sheet for maintainer approval
 - [ ] Device port: simulator screenshots, contact sheet, Always On heat map, graphics-pool check, on-watch confirmation, and I am listed in `CODEOWNERS` for the device's screen size
 - [ ] `docs/spec.md`, `docs/design-sync.md`, `docs/build.md` or `GLOSSARY.md` updated where this change alters them

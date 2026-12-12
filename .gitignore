@@ -16,9 +16,6 @@ developer_key*
 .DS_Store
 .vscode/
 
-# Design handoff bundle: duplicate of the extracted design/claude-design/
-design/*.zip
-
 # Python virtual environment for the font generator
 .venv/
 

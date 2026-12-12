@@ -1,5 +1,2 @@
-# The test build keeps both model suites and the design snapshots.
+# The test build adds the design snapshots.
 base.sourcePath = $(base.sourcePath);catalog
-base.excludeAnnotations = timing;capture;nov1;diagnostics;nowellface2
-round-416x416.resourcePath = $(round-416x416.resourcePath);resources-round-416x416
-round-360x360.resourcePath = $(round-360x360.resourcePath);resources-round-360x360

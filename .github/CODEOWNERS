@@ -6,6 +6,7 @@
 # accepted:
 # /source-round-<W>x<H>/ @porter-github-login
 # /resources-round-<W>x<H>/ @porter-github-login
+# /resources-wellface2/round-<W>x<H>/ @porter-github-login
 # /tools/layoutgen/overrides/round-<W>x<H>.toml @porter-github-login
 # Device folders, if the device has any:
 # /resources-<id>/ @porter-github-login

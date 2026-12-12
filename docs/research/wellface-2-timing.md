@@ -37,7 +37,7 @@ What the replay leaves out:
 
 - **FaceModel compute.** There is no snapshot, no sensor read, no change kinds and no `compute`/`update`. The spike's numbers are therefore **optimistic**: real code can only add to them. W2-14 (#37) measures again with real code against the same B0.
 - **The `frame` reading.** The spike computes no frame, so B0's `update+frame` and `update-frame` cannot be split for it. The per-second update is compared as plain `update`.
-- **The contour texture.** Wellface 2 drops it (Q57). The spike's `first`, `staticScreen` and `staticBuffer` are faster than B0 partly because of this and partly because there is no FaceModel. Those rows are not like-for-like comparisons.
+- **First and static paints.** The spike draws less background detail than B0 and runs without FaceModel, so these timings include different work.
 - **`BitmapTexture` fills (Q57) are deferred.** The design uses none, and the spike does not measure them. Q57 allows them only once a timing spike shows they fit the wake budget, so they need their own measurement before any frame uses one.
 
 ### Runs
@@ -65,12 +65,7 @@ These runs follow the ticket's plan (both devices, alternating builds). The main
 
 ### The static split
 
-`tools/timing/summary.py` used to report `static` as one median over two very different paints: the screen paint (about 35–160 ms in B0) and the buffer paint (about 250–1,400 ms). The median landed in the gap and swung by ±30% between identical builds (#43). As #24 asks, the summary now reports two kinds:
-
-- `staticScreen`: the static layer painted on the screen;
-- `staticBuffer`: the static layer painted into its buffer.
-
-The split is on `main` since #45: `source/Timing.mc` records the buffer paint under its own code, and `tools/timing/summary.py` files a reading from an older log by whether a `contoursBuffer` reading sits inside it. B0's logs are read that way.
+The summary reports two kinds for the static layer. `staticScreen` times drawing to the screen, and `staticBuffer` times drawing into its buffer. B0 logs used one outer code. The summary uses the nested buffer marker to recover the destination.
 
 ## Timing results
 
@@ -91,7 +86,6 @@ The kinds the ticket names, plus the static split:
 | aod | 8.0 / 13.8 (33) | 6.0 / 9.0 (35) |
 | staticScreen | 131.0 / 163.0 (15) | 100.0 / 138.6 (15) |
 | staticBuffer | 969.0 / 1211.0 (15) | 668.0 / 920.6 (15) |
-| contoursBuffer (inside staticBuffer) | 787.0 / 984.4 (15) | 528.0 / 719.6 (15) |
 | minute | 45.5 / 70.3 (38) | 37.0 / 47.6 (35) |
 | perWake | 271.0 / 361.8 (15) | 226.0 / 280.2 (15) |
 
@@ -107,7 +101,7 @@ In the simulator the heart rate changes nearly every second, so nearly every B0 
 | first | 158.0 / 192.8 (15) | 52.0 / 83.8 (15) | 56.0 / 73.2 (15) | −67.1% / −64.6% | Faster; not like-for-like |
 | aod | 8.0 / 13.8 (33), band 6.0–9.0 | 13.0 / 19.5 (36) | 12.5 / 22.1 (34) | +62.5% / +56.2% | **Fail** both (about +5 ms): outside the band, the rerun confirms |
 | staticScreen | 131.0 / 163.0 (15) | 24.0 / 38.6 (15) | 20.0 / 35.0 (15) | −81.7% / −84.7% | Faster; not like-for-like |
-| staticBuffer | 969.0 / 1211.0 (15) | 81.0 / 103.0 (15) | 75.0 / 98.6 (15) | −91.6% / −92.3% | Faster; not like-for-like (no contour texture) |
+| staticBuffer | 969.0 / 1211.0 (15) | 81.0 / 103.0 (15) | 75.0 / 98.6 (15) | −91.6% / −92.3% | Faster with less background drawing |
 | minute | 45.5 / 70.3 (38), band 45.0–48.0 | 112.5 / 136.5 (36) | 143.5 / 191.0 (36) | +147.3% / +215.4% | **Fail** both: outside the band, the rerun confirms |
 | perWake | 271.0 / 361.8 (15), band 249.0–305.0 | 354.0 / 444.4 (15) | 379.0 / 769.6 (15) | +30.6% / +39.9% | **Fail** both: outside the band, the rerun confirms |
 

@@ -2,7 +2,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-(:wellface2, :appview)
+(:appview)
 class WellfaceApp extends Application.AppBase {
     function initialize() {
         AppBase.initialize();

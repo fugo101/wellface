@@ -1,29 +1,26 @@
 # Wellface
 
-<img src="docs/images/wellface-fr265.png" alt="The Wellface watch face on a Garmin Forerunner 265, in the Platinum theme: the time 08:42 on a wide band, the date, three round fields, a steps pill and a ring of bezel ticks" width="280" align="right">
+<img src="design/wellface-2/out/hero.svg" alt="Wellface 2 in the Mint theme, with the time above the Body Battery pool on a round display" width="280" align="right">
 
-A custom Connect IQ watch face for round AMOLED Garmin watches. Every element sits inside a black well, hence the name: a well, and wellness. Colors come from a theme, so nothing in the code is tied to one color.
+A custom Connect IQ watch face for round AMOLED Garmin watches. A dark round well holds the time, readouts and Body Battery pool. Colors come from the active theme.
 
 The project is developed with Claude Code. Garmin, Forerunner and Connect IQ are trademarks of Garmin Ltd. or its subsidiaries; Wellface is not affiliated with Garmin.
 
 ## What it shows
 
-- The time as `08:42` in a large condensed font on a wide band, and the seconds while the screen is awake. The time is always 24-hour.
-- A date pill with the weekday (in the watch language) and `dd/mm`.
-- Three round fields: stress, Body Battery (large, in the middle) and heart rate as five zone segments.
-- A bottom pill with today's steps and the step goal, read from the watch.
-- A bezel ring of 60 ticks that fill up with step progress, and a ten-segment battery bar at the top.
-- Topographic contour lines on the background, visible only between the wells.
-- Ten themes (Mint, Volt, Sage, Aqua, Glacier, Steel, Periwinkle, Lavender, Orchid, Platinum), each a single accent color. The screenshot uses Platinum.
-- Warning colors for high stress, low Body Battery and low battery.
-- An Always On mode that draws only the time and the date, dimmed, and moves them a few pixels each minute to limit burn-in.
-- Long-pressing a field opens the matching Garmin page.
+- A large 24-hour clock with seconds during per-second updates, above the Body Battery pool.
+- The weekday in the watch's language and the date as `dd/mm`.
+- Goal arcs for today's steps and this week's intensity minutes, using the goals from the watch.
+- Heart rate and stress in two bubbles, and the watch battery percentage at the top.
+- Six themes (Mint, Volt, Aqua, Glacier, Lavender and Platinum), with warning colors for high stress, low Body Battery and low battery.
+- Always On shows a dimmed clock and date and shifts them one pixel per minute to limit burn-in.
+- A long press on a metric opens the corresponding Garmin page.
 
-The design is in [`design/claude-design/`](design/claude-design/); [`docs/decisions.md`](docs/decisions.md) records every agreed design decision, and [`GLOSSARY.md`](GLOSSARY.md) the vocabulary.
+The [Wellface 2 design](design/wellface-2/) defines the face. [Design decisions](docs/decisions.md) and the [glossary](GLOSSARY.md) describe the design and its vocabulary.
 
 ## Status and supported devices
 
-Wellface is a community project with one maintainer. It is not on the Connect IQ Store; you install it by sideloading a `.prg` file over USB. It has no settings page in the phone app: the theme and the metric in each field are set in code (`FaceConfigs.defaultConfig` in `source/FaceConfig.mc`).
+Wellface is a community project with one maintainer. It is not on the Connect IQ Store; you install it by sideloading a `.prg` file over USB. It has no settings page in the phone app: the theme and metric assignments are set in code (`FaceConfigs.defaultConfig` in `source/FaceConfig.mc`).
 
 | Device | Screen | Support | Notes |
 | --- | --- | --- | --- |
@@ -53,7 +50,7 @@ scripts/run-sim.sh        # debug build, loaded into the simulator
 scripts/sideload.sh       # release build, copied to a watch over USB
 ```
 
-[`docs/build.md`](docs/build.md) has every script, the font and contour generators, simulator and Always On checks, profiling and the sideload steps. The scripts are developed and verified on macOS; other systems are untested.
+[`docs/build.md`](docs/build.md) has every script, the font and layout generators, simulator and Always On checks, profiling and the sideload steps. The scripts are developed and verified on macOS; other systems are untested.
 
 ## Documentation
 
@@ -71,4 +68,4 @@ Issues and pull requests are welcome; see [`CONTRIBUTING.md`](CONTRIBUTING.md). 
 
 ## License
 
-Apache-2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The bitmap fonts are under the SIL Open Font License 1.1, and `design/claude-design/support.js` is not part of the project's work; `NOTICE` has the details.
+Apache-2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The bitmap fonts are under the SIL Open Font License 1.1.

@@ -1,17 +1,16 @@
 """Reads the constants of a size's Layout.mc, with their scaling tags.
 
 Each screen size has its own source-round-<W>x<H>/Layout.mc holding every
-numeric constant (decision M12); the shared source/v1/Layout.mc holds the
-types and functions and, as constants, only arrays of enum names.
+numeric constant (decision M12).
 size_layout() and load_size() find and load a size's file.
 
 A small evaluator for the `const` statements of `module Layout`, shared by
-contourgen, fontgen and later layoutgen. It does not use eval(). Each
+fontgen and layoutgen. It does not use eval(). Each
 constant is either:
 
 - a literal: an integer, a negative integer or an array of them, whose first
   line ends with exactly one scaling tag comment, for example
-  `const BAND_Y = 78; // @y`;
+  `const DATE_BASELINE_Y = 86; // @y`;
 - a formula: named constants (earlier constants and enum members),
   parentheses, `+ - * /`, and `2` only as a halving divisor. A formula has
   no tag; it follows from its inputs.
@@ -28,7 +27,7 @@ The tags (decision M14):
 - `@angle`: design degrees, unchanged;
 - `@count`: unchanged.
 
-Import it by path (contourgen and fontgen run with `python3 -I`, which
+Import it by path (fontgen runs with `python3 -I`, which
 leaves the script's folder off sys.path):
 
     spec = importlib.util.spec_from_file_location("layoutmc", ROOT / "tools/layoutgen/layoutmc.py")

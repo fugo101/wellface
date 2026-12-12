@@ -14,14 +14,12 @@
 # display must stay awake and the screen unlocked: the window server draws no
 # window otherwise, and the script stops (exit 2) with the reason.
 #
-# Usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir> [--tolerance N]]
+# Usage: scripts/capture.sh <out dir> (--gate | --w2 <frame>) [--compare <dir> [--tolerance N]]
 #                           [--build-only [--timing]] [--app-path]
 #   Writes <out dir>/<device>/<theme>/<scenario>.png.
-#   With no mode flag: the legacy V1 capture set, retained for the transition.
 #   --gate: normal, widest, missing, warn-orange, warn-red and aod-0808
 #   for every theme in source/Theme.mc (36 captures per device).
-#   CAPTURE_THEME selects one theme for a single-frame capture or the legacy
-#   set; it does not apply to --gate.
+#   CAPTURE_THEME selects one theme for a single catalog frame.
 #   --compare <dir>: also compares each capture with the one at the same path
 #   under <dir> and reports the number of differing pixels (title bar and
 #   status bar excluded).
@@ -64,7 +62,6 @@
 JUNGLE="$(cd "$(dirname "$0")/.." && pwd)/tools/capture/monkey.jungle"
 source "$(dirname "$0")/common.sh"
 
-SCENARIOS=(frame1 frame1sec00 frame2 frame3 frame5 frame7 frame11 frame11b frame12 goalReached warning longSteps steps100000)
 GATE_SCENARIOS=(normal widest missing warn-orange warn-red aod-0808)
 SCENARIO_DIR="$ROOT/tools/capture/scenario"
 # The capture face's own app id, so it never replaces Wellface.
@@ -76,19 +73,18 @@ READY_TIMEOUT=60
 SETTLE=1
 # The line the face's renderer logs when CAPTURE_FULL_REPAINT=1 forces its
 # full repaint (Renderer.fallBack).
-FORCED_LINE="wellface: no room for the minute layer (forced), full repaint"
+FORCED_LINE="wellface: full repaint (forced)"
 # How many times a device's captures start over when the simulator window
 # comes out at another size (another display scale) during the run.
 SIZE_RESTARTS=2
 
-USAGE="usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir> [--tolerance N]] [--build-only [--timing]] [--app-path]"
+USAGE="usage: scripts/capture.sh <out dir> (--gate | --w2 <frame>) [--compare <dir> [--tolerance N]] [--build-only [--timing]] [--app-path]"
 [[ $# -ge 1 && "$1" != -* ]] || die "$USAGE"
 OUT="$1"
 shift
 GATE=0
 BEFORE=""
 TOLERANCE=0
-W2=false
 W2_FRAME=""
 BUILD_ONLY=false
 TIMED=false
@@ -103,7 +99,7 @@ while [[ $# -gt 0 ]]; do
             fi
             TOLERANCE=$((10#$2)); shift 2 ;;
         --w2) [[ $# -ge 2 && "$2" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "$USAGE"
-            W2=true; W2_FRAME="$2"; shift 2 ;;
+            W2_FRAME="$2"; shift 2 ;;
         --build-only) BUILD_ONLY=true; shift ;;
         --timing) TIMED=true; shift ;;
         --app-path) APP_PATH=true; shift ;;
@@ -112,11 +108,12 @@ while [[ $# -gt 0 ]]; do
 done
 [[ "$TOLERANCE" == 0 || -n "$BEFORE" ]] || die "--tolerance needs --compare"
 if [[ "$GATE" == 1 ]]; then
-    [[ "$W2" == false ]] || die "--gate already selects the Wellface 2 frames"
-    W2=true
+    [[ -z "$W2_FRAME" ]] || die "--gate already selects the gate frames"
+else
+    [[ -n "$W2_FRAME" ]] || die "$USAGE"
 fi
 if [[ "$APP_PATH" == true ]]; then
-    if [[ "$W2" != true || "$GATE" == 1 || "$TIMED" == true || "$W2_FRAME" == all || "$W2_FRAME" == snap-bb-* ]]; then
+    if [[ "$GATE" == 1 || "$TIMED" == true || "$W2_FRAME" == all || "$W2_FRAME" == snap-bb-* ]]; then
         die "--app-path needs one --w2 catalog frame"
     fi
 fi
@@ -129,13 +126,11 @@ else
     caffeinate -di -w $$ &
 fi
 if [[ "$TIMED" == true ]]; then
-    if [[ "$BUILD_ONLY" != true || "$W2" != true || "$GATE" == 1 || "$W2_FRAME" == aod* || "$W2_FRAME" == all ]]; then
+    if [[ "$BUILD_ONLY" != true || "$GATE" == 1 || "$W2_FRAME" == aod* || "$W2_FRAME" == all ]]; then
         die "--timing needs --build-only and an awake Wellface 2 frame"
     fi
     [[ "${CAPTURE_FULL_REPAINT:-}" != 1 ]] || die "--timing needs the buffer ladder"
     JUNGLE="$JUNGLE;$ROOT/tools/capture/timing.jungle"
-elif [[ "$W2" == true ]]; then
-    JUNGLE="$JUNGLE;$ROOT/tools/capture/wellface2.jungle"
 fi
 if [[ -n "$BEFORE" ]]; then
     [[ -d "$BEFORE" ]] || die "$BEFORE is not a folder"
@@ -144,25 +139,16 @@ if [[ -n "$BEFORE" ]]; then
     fi
 fi
 
-# Unknown names would silently fall back to mint.
-if [[ "$W2" == true ]]; then
-    THEMES="$(wellface_themes)"
-    FORCED_LINE="wellface: full repaint (forced)"
-    if [[ "$GATE" == 1 ]]; then
-        SCENARIOS=("${GATE_SCENARIOS[@]}")
-    else
-        SCENARIOS=("$W2_FRAME")
-        if [[ "$W2_FRAME" == all || "$W2_FRAME" == snap-bb-* ]]; then
-            [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to this Wellface 2 set"
-            if [[ "$W2_FRAME" == snap-bb-* ]]; then
-                export CIQ_DEVICE="${CIQ_DEVICE:-fr265s}"
-            fi
-        elif ! grep -qF "    function ${W2_FRAME//-/_}() as Snapshot {" "$ROOT/catalog/CatalogSnapshots.mc"; then
-            die "unknown Wellface 2 frame: $W2_FRAME"
+THEMES="$(wellface_themes)"
+if [[ "$GATE" == 0 ]]; then
+    if [[ "$W2_FRAME" == all || "$W2_FRAME" == snap-bb-* ]]; then
+        [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to this Wellface 2 set"
+        if [[ "$W2_FRAME" == snap-bb-* ]]; then
+            export CIQ_DEVICE="${CIQ_DEVICE:-fr265s}"
         fi
+    elif ! grep -qF "    function ${W2_FRAME//-/_}() as Snapshot {" "$ROOT/catalog/CatalogSnapshots.mc"; then
+        die "unknown Wellface 2 frame: $W2_FRAME"
     fi
-else
-    THEMES="$(sed -n 's/^[[:blank:]]*const [A-Z][A-Z]* = "\([a-z][a-z]*\)";$/\1/p' "$ROOT/source/v1/Theme.mc")"
 fi
 [[ -n "$THEMES" ]] || die "no theme names found"
 is_theme() { grep -qxF "$1" <<<"$THEMES"; }
@@ -175,12 +161,12 @@ add_capture() { CAP_THEMES+=("$1"); CAP_SCENARIOS+=("$2"); CAP_BB+=("${3:-null}"
 if [[ $GATE -eq 1 ]]; then
     [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to --gate, which captures every theme"
     for theme in $THEMES; do
-        for scenario in "${SCENARIOS[@]}"; do add_capture "$theme" "$scenario"; done
+        for scenario in "${GATE_SCENARIOS[@]}"; do add_capture "$theme" "$scenario"; done
     done
 else
     THEME="${CAPTURE_THEME:-$(wellface_default_theme)}"
     is_theme "$THEME" || die "unknown theme \"$THEME\" in CAPTURE_THEME (theme names are lowercase)"
-    for scenario in "${SCENARIOS[@]}"; do add_capture "$THEME" "$scenario"; done
+    add_capture "$THEME" "$W2_FRAME"
 fi
 
 prepare_device() {
@@ -232,7 +218,7 @@ build_capture() {
     fi
 
     local snapshot=normal
-    if [[ "$W2" == true && "$4" == null ]]; then
+    if [[ "$4" == null ]]; then
         snapshot="${2//-/_}"
     fi
     cat >"$SCENARIO_DIR/Scenario.mc" <<EOF
@@ -241,10 +227,8 @@ module CaptureScenario {
     const THEME = "$1";
     const FULL_REPAINT = $FULL_REPAINT;
     const TIMED = $TIMED;
-    (:wellface2)
     const BB = $4;
 
-    (:wellface2)
     function snapshot() as Snapshot {
         return CatalogSnapshots.$snapshot();
     }
@@ -353,12 +337,12 @@ shoot() {
         mode_error) err="could not switch to Always-On after the app's first paint" ;;
     esac
     # A forced full repaint must show in the log, or the run would silently
-    # capture the per-second path. frame12 paints only the Always On frame.
-    if [[ -z "$err" && "$FULL_REPAINT" == true && "$4" != frame12 && "$4" != aod* ]] \
+    # capture the per-second path. Always On paints directly.
+    if [[ -z "$err" && "$FULL_REPAINT" == true && "$4" != aod* ]] \
             && ! grep -qxF "$FORCED_LINE" "$log"; then
         err="CAPTURE_FULL_REPAINT=1, but the capture face did not log \"$FORCED_LINE\""
     fi
-    if [[ -z "$err" && "$W2" == true ]]; then
+    if [[ -z "$err" ]]; then
         if grep -qF 'wellface: no room for the ' "$log"; then
             err="the Wellface 2 renderer fell back after a graphics pool allocation failed"
         elif [[ "$APP_PATH" == false ]] && ! grep -xE 'capture: (draws|budget) static=[0-9]+ minute=[0-9]+ second=[0-9]+' \

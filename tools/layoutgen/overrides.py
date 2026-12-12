@@ -4,21 +4,11 @@ Overrides fix what scaling gets wrong for one size (decision M13), such as
 text that no longer fits. One entry per value, each with its reason:
 
     [layout]
-    BATTERY_INSET = { value = 23, reason = "..." }
+    TEXT_SIZE = { value = 20, reason = "..." }
 
-    [fonts]
-    NumberMedium = { value = 22, reason = "..." }
-
-`[layout]` sets a literal constant of the master's Layout.mc; `[fonts]` sets
-a font's pixel size by role (tools/fontgen/roles.py). Everything else fails
-with an OverrideError that names the file and the key: another table, an
-entry that is not a table or holds another key, a missing, empty or
-multi-line reason, a value that is not an integer (true and false
-included), a font size of 0 or less, an unknown constant or role, a formula
-constant (override its inputs), an array, SCREEN_WIDTH or SCREEN_HEIGHT, and
-Icons (override ICON_SIZE in [layout]). The master is never overridden: an
-override file for 416x416 fails too (tools/layoutgen/generate.py checks
-that, and that an override does not equal the value scaling gives).
+`[layout]` sets a literal constant of the master, with its reason. An
+override of a formula, array or screen dimension fails. The generator
+also rejects overrides of the master and values that scaling already gives.
 
 Needs Python 3.11 or later (tomllib). Standard library only.
 """
@@ -57,7 +47,6 @@ def _load(name: str, path: Path):
 
 
 layoutmc = _load("layoutmc", _HERE / "layoutmc.py")
-fontroles = _load("fontroles", _HERE.parent / "fontgen" / "roles.py")
 
 # Where the override files live, relative to the repository root.
 FOLDER = Path("tools") / "layoutgen" / "overrides"
@@ -74,24 +63,16 @@ class Entry:
     reason: str
 
 
-@dataclass(frozen=True)
-class Overrides:
-    layout: dict[str, Entry]  # constant name -> entry, in file order
-    fonts: dict[str, Entry]   # font role -> entry, in file order
-
-
 def path_for(root, size: str) -> Path:
     """root/tools/layoutgen/overrides/round-<W>x<H>.toml."""
     return Path(root) / FOLDER / f"round-{size}.toml"
 
 
-def load(path, consts: dict, roles) -> Overrides:
-    """The overrides in `path`, checked against the master's constants
-    `consts` (layoutmc.Const by name) and the font roles `roles`. A missing
-    file holds none."""
+def load(path, consts: dict) -> dict[str, Entry]:
+    """Overrides in file order, checked against the master's constants."""
     path = Path(path)
     if not path.is_file():
-        return Overrides({}, {})
+        return {}
     where = (FOLDER / path.name).as_posix()
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -99,8 +80,8 @@ def load(path, consts: dict, roles) -> Overrides:
         raise OverrideError(f"{where}: {e}") from None
 
     for table, body in data.items():
-        if table not in ("layout", "fonts"):
-            raise OverrideError(f"{where}: [{table}]: unknown table (only [layout] and [fonts])")
+        if table != "layout":
+            raise OverrideError(f"{where}: [{table}]: unknown table (only [layout])")
         if not isinstance(body, dict):
             raise OverrideError(f"{where}: {table}: must be a table, [{table}]")
 
@@ -120,19 +101,7 @@ def load(path, consts: dict, roles) -> Overrides:
             fail(f"{key} is an array: array overrides are not supported")
         layout[key] = entry
 
-    fonts: dict[str, Entry] = {}
-    for key, raw in data.get("fonts", {}).items():
-        def fail(message: str, key=key):
-            raise OverrideError(f"{where}: [fonts] {key}: {message}")
-        entry = _entry(raw, fail)
-        if key == fontroles.ICON_ROLE:
-            fail(f"{key} is not a font role: its size is ICON_SIZE; override ICON_SIZE in [layout]")
-        if key not in roles:
-            fail(f"unknown role {key} (one of {', '.join(roles)})")
-        if entry.value <= 0:
-            fail(f"a font size must be 1 px or more, not {entry.value}")
-        fonts[key] = entry
-    return Overrides(layout, fonts)
+    return layout
 
 
 def _entry(raw, fail) -> Entry:

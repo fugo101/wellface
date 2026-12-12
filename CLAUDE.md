@@ -5,7 +5,7 @@ A custom Connect IQ watch face, written in Monkey C, for round AMOLED Garmin wat
 The name refers to the single dark well that holds the face and to wellness. There are several themes (Q42), so keep names, code and docs free of a fixed color. Colors go through a palette/theme.
 
 ## Language and personal data
-- Everything in the repo is English: code, comments, docs, commit messages, issues and PRs. Exceptions (Q51): data the watch returns (Vietnamese weekday forms) and the Claude Design export in `design/claude-design/`, kept as exported.
+- Everything in the repo is English: code, comments, docs, commit messages, issues and PRs. The watch can return localized data such as Vietnamese weekday forms.
 - The repo is public. Use placeholders and made-up values for names, emails, machine paths (`/Users/...`), the developer key's location and health numbers (steps, heart rate, goals).
 - The Garmin SDK, device files and Garmin fonts stay out of the repo (the Connect IQ developer agreement does not allow redistributing them).
 
@@ -15,19 +15,18 @@ Read `docs/decisions.md` before coding. Reach for the others when their topic co
 | Doc | What it holds |
 |---|---|
 | `docs/decisions.md` | Every agreed decision (Q1–Q75). Only the maintainer changes one, in the same PR as the change that needs it; ask in the issue first |
-| `docs/spec.md` | The face as built: layout, fields, themes, refresh plan, Always On, testing |
-| `GLOSSARY.md` | The project vocabulary: fields are named by position, the metric decides how a field is drawn |
+| `docs/spec.md` | The face as built: layout, metrics, themes, refresh plan, Always On, testing |
+| `GLOSSARY.md` | The project vocabulary: names for the face's parts and metrics |
 | `docs/research/connect-iq-platform.md` | Verified Connect IQ platform facts for the FR265, with sources and open questions |
 | `docs/research/ci-and-distribution.md` | CI, licensing, multi-device and release findings |
 | `docs/build.md` | Build, test, simulator, profiling, release, CI and sideload commands (`scripts/`) |
 | `docs/design-sync.md` | Where the built face differs from the final design. Add a row whenever a change departs from the design |
-| `docs/design-brief.md` | The brief given to Claude Design (historical) |
 | `CONTRIBUTING.md` | Issue-first rules, device support, PR flow |
 | `CODING_STANDARDS.md` | The rules reviewers hold changes to |
 
 ### The design file
 
-`design/wellface-2/` holds the current design. Run `scripts/get-design-fonts.sh`, then use `.venv/bin/python` with `design/wellface-2/generate.py` to produce the gallery, frames and `out/spec.json`, and with `design/wellface-2/check.py` to verify them. The generated spec records geometry, themes, snapshots and draw counts. The V1 Claude Design export remains in `design/claude-design/` until its separate retirement work.
+`design/wellface-2/` holds the current design. Run `scripts/get-design-fonts.sh`, then use `.venv/bin/python` with `design/wellface-2/generate.py` to produce the gallery, frames and `out/spec.json`, and with `design/wellface-2/check.py` to verify them. The generated spec records geometry, themes, snapshots and draw counts.
 
 ## Device and platform (verified)
 - FR265: Connect IQ API **5.2**, round 416×416 AMOLED. Store: deviceTypeId 272, partNumber `006-B4257-00`.
@@ -49,22 +48,22 @@ Community project: the maintainer guarantees only the Forerunner 265. Another de
 
 ## Testing
 
-- **`FaceModel` is the single test seam.** It resolves the config and takes a snapshot of the clock, readings, goals and heart-rate zones. It describes the awake and Always On frames, the read plan, the change kinds that invalidate parts and the long-press targets. Incremental updates match a full compute for the same snapshot. The 416×416 Wellface 2 goldens come from the design generator with bitmap advances. A model slice adds its golden section through `tools/goldengen`. The independent V1 golden suite remains in the test build through W2-16 (#39).
+- **`FaceModel` is the single test seam.** It resolves the config and takes a snapshot of the clock, readings, goals and heart-rate zones. It describes the awake and Always On frames, the read plan, the change kinds that invalidate parts and the long-press targets. Incremental updates match a full compute for the same snapshot. The 416×416 Wellface 2 goldens come from the design generator with bitmap advances. A model slice adds its golden section through `tools/goldengen`.
 - Keep data reading, drawing and complication dispatch thin. Use the simulator to check the sleep/wake transitions, the read and press logs, the fixed-snapshot app path, Always On and the capture gate. The commands are in `docs/build.md`.
 - Before a PR, run `scripts/build-release.sh` with zero warnings and `scripts/run-tests.sh`. For visual changes, run `scripts/capture.sh <dir> --gate` before and after. See `docs/build.md` › FR265 gate (M3).
-- Run `scripts/gen-fonts.sh` for fonts, resource declarations and the font catalog, `scripts/gen-contours.sh` for contours and their counts, `scripts/gen-size.sh` for scaled layouts, and `scripts/gen-golden.sh` for Wellface 2 golden values and catalog snapshots. Never edit generated files or golden values by hand.
+- Run `scripts/gen-fonts.sh` for fonts, resource declarations and the font catalog, `scripts/gen-size.sh` for scaled layouts, and `scripts/gen-golden.sh` for Wellface 2 golden values and catalog snapshots. Never edit generated files or golden values by hand.
 - A change to `source-round-416x416/Layout.mc` or `tools/layoutgen/` regenerates every size with `scripts/gen-size.sh` with no argument. `scripts/check-generated.sh` must pass.
 
 ## Performance
 
 - The view shows seconds during per-second updates and clears them when the face sleeps. The hour and minute stay at the same anchors. Only heart rate uses the per-second sensor cadence. The other readings use the minute and wake cadences. Always On reads the clock and draws the time and date.
 - The static buffer holds background, well, lip and both sets of goal ticks. It is stale when either lit count changes. The minute buffer adds the minute-rate content, including the pool. Steady updates copy that buffer and overlay seconds and the heart-rate bubble. When a layer becomes stale, the renderer paints the current frame on screen first and builds at most one buffer per following update. A graphics allocation failure uses direct drawing for stale layers.
-- Keep bitmap fonts to the glyphs in use. The shipped builds exclude V1 code and its resource declarations. The font loader and timing instrumentation serve both versions during the transition.
+- Keep bitmap fonts to the glyphs in use.
 - Use the Q74 timing gate for render-path changes and record the Q67 heat map and gamma luma for Always On changes. See `docs/build.md`.
 
 ## Workflow
 - Default branch `main`. Work on a branch; every change goes through a PR, squash-merged, with a Conventional Commits title (`type(scope): summary`). CI and the PR template: `CONTRIBUTING.md`, `docs/build.md` › CI.
-- Open an issue before a port, a new metric, field kind or theme, a layout or color change, or a change to `FaceModel`, the render path or the refresh plan.
+- Open an issue before a port, a new metric or theme, a layout or color change, or a change to `FaceModel`, the render path or the refresh plan.
 
 ## Agent skills
 

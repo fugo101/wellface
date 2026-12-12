@@ -33,7 +33,6 @@ module RefreshPlanTest {
         return true;
     }
 
-    (:wellface2)
     function assertDrawTiers(face as FaceConfig, secondBubbles as Number, minuteCalls as Number,
             secondCalls as Number) as Void {
         var config = FaceModel.resolve(face);

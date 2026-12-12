@@ -25,7 +25,7 @@ Do not include your developer key, Garmin account details or health data in a re
 
 In scope:
 
-- the face code in `source/`, `tests/` and the size folders (`source-round-*/`, `tests-round-*/`, `resources-round-*/`). The face runs on the watch, reads heart rate, stress, Body Battery, steps and the heart-rate zones (permissions `ComplicationSubscriber` and `UserProfile`) and makes no network requests, so a way to make it leak or send data off the watch would be a vulnerability;
+- the face code in `source/`, `tests/` and the size folders (`source-round-*/`, `tests-round-*/`, `resources-round-*/`, `resources-wellface2/`). The face runs on the watch, reads heart rate, stress, Body Battery, steps and the heart-rate zones (permissions `ComplicationSubscriber` and `UserProfile`) and makes no network requests, so a way to make it leak or send data off the watch would be a vulnerability;
 - the scripts in `scripts/` and the tools in `tools/`, including the libmtp sideload helper written in C (`tools/sideload/`): for example command injection, unsafe handling of file names or a developer key path leaking into logs or output;
 - the CI workflows in `.github/workflows/`: for example a way to run untrusted code with secrets, or to leak a secret;
 - the release process: a way for a published `.prg` to differ from what the documented build produces.
@@ -33,7 +33,6 @@ In scope:
 Out of scope:
 
 - bugs in Garmin's firmware, the Connect IQ SDK, the simulator or the Garmin apps. Report those to Garmin;
-- `design/claude-design/support.js`, the Claude Design runtime, which is not part of the project's work (see [`NOTICE`](NOTICE)). Report problems in it to Anthropic;
 - attacks that need physical access to a watch or a computer, a compromised machine on the reporter's side, or social engineering of the maintainer;
 - vulnerabilities in a third-party dependency that have no effect on Wellface. Report those upstream. If Wellface is affected, report it here.
 

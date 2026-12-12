@@ -2,7 +2,6 @@ import Toybox.Lang;
 
 // Sensor reads for a resolved config and power mode. The clock is read
 // separately.
-(:wellface2)
 class ReadPlan {
     // The mapped metrics, each once, in field order.
     public var everySecond as Array<Metric> = [] as Array<Metric>;
@@ -22,7 +21,6 @@ class ReadPlan {
 
 // What changed since a frame was computed, as bits: a set of change kinds is
 // their bitwise or (a Number). A face config change counts as all of them.
-(:wellface2)
 enum ChangeKind {
     // The clock: hour, minute, date or weekday name.
     CHANGE_CLOCK = 1,
@@ -40,7 +38,6 @@ enum ChangeKind {
 // The parts of the frames, as bits; a set of parts is their bitwise or (a
 // Number). Named after the golden description grammar's parts
 // (tools/goldengen/README.md).
-(:wellface2)
 enum FramePart {
     // The time.
     PART_TIME = 1,
@@ -65,26 +62,21 @@ enum FramePart {
 }
 
 // The renderer and FaceModel use the same parts and tiers (Q74).
-(:wellface2)
 module RefreshPlan {
-    (:wellface2)
     const BUBBLE_PARTS = PART_HR | PART_STRESS;
     const MINUTE_DATA_PARTS = PART_LEFT_ARC | PART_RIGHT_ARC | PART_POOL
         | PART_WATERLINE | PART_BB_READOUT | PART_BATTERY;
 
-    (:wellface2)
     function invalidated(changes as Number, config as ResolvedFaceConfig) as Number {
         return invalidatedForBubbles(changes, secondBubbleParts(config));
     }
 
-    (:wellface2)
     function secondBubbleParts(config as ResolvedFaceConfig) as Number {
         var left = Metrics.readsEverySecond(config.metricOf(FIELD_LEFT_BUBBLE)) ? PART_HR : 0;
         var right = Metrics.readsEverySecond(config.metricOf(FIELD_RIGHT_BUBBLE)) ? PART_STRESS : 0;
         return left | right;
     }
 
-    (:wellface2)
     function invalidatedForBubbles(changes as Number, secondBubbles as Number) as Number {
         var parts = 0;
         if ((changes & CHANGE_CLOCK) != 0) {
@@ -102,18 +94,15 @@ module RefreshPlan {
         return parts;
     }
 
-    (:wellface2)
     function everySecondParts(config as ResolvedFaceConfig) as Number {
         return PART_SECONDS | secondBubbleParts(config);
     }
 
     // The parts painted over the static buffer when building the minute layer.
-    (:wellface2)
     function everyMinuteParts(config as ResolvedFaceConfig) as Number {
         return PART_TIME | PART_DATE | MINUTE_DATA_PARTS | (BUBBLE_PARTS & ~secondBubbleParts(config));
     }
 
-    (:wellface2)
     function minuteLayerChanged(changes as Number, config as ResolvedFaceConfig) as Boolean {
         return (invalidated(changes, config) & everyMinuteParts(config)) != 0;
     }

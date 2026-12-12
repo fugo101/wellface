@@ -2,7 +2,6 @@ import Toybox.Graphics;
 import Toybox.Lang;
 
 // The bubble's fixed geometry and its current paints.
-(:wellface2)
 class BubblePart {
     public var moat as CirclePart;
     public var track as CirclePart?;
