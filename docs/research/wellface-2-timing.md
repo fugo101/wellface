@@ -11,7 +11,7 @@ The spike code lives on the throwaway branch `spike/wellface-2` and is never mer
 | Baseline B0 recorded | **Met.** B0 is commit `5fd3b5a`, the face before Wellface 2. Every later PR rebuilds B0 and compares against it in the same simulator session |
 | B0 measured with `scripts/timing-sim.sh`, 5 loads × 2, fr265 and fr265s, median and p90 | **Met, with one gap.** Three runs of 5 loads per device ([B0 baseline](#b0-baseline)). `update-frame` has only 3–4 readings per device. `scripts/timing-sim.sh` never hides and shows the view, so there is no `show` reading (the first frame after a show) |
 | The prototype meets the Q74 rule for every kind | **Not met as designed; met for `normal` after the maintainer's levers.** As replayed, the per-second update passes on the FR265 and fails on the FR265S, and the minute-layer rebuild, the update at a new minute, AOD and the cost per wake fail on both devices. A per-role bench found the cost in anti-aliased lines drawn into the buffer. The maintainer chose to move the lit ticks to the static layer and to draw the icons as icon-font glyphs, and to accept the AOD cost of the 168 px time. With those changes `normal` meets the rule; `widest` still does not on the once-a-minute kinds. See [Failing kinds and decisions](#failing-kinds-and-decisions) |
-| Simulator heat map at 08:08 (and the 24 h peak) under 6%, 6 themes × 2 sizes | **Met at 08:08**: 3.71–4.05% Luminance Usage in the simulator, 5.12–5.31% mean gamma luma over the screen disc. **24 h peak not measured**: the spike replays one fixed 08:08 frame with no burn-in shift, so the 24-Hour Simulation would not show a real day |
+| Simulator heat map at 08:08 (and the 24 h peak) under 6%, 6 themes × 2 sizes | **Met at 08:08**: 3.71–4.05% Luminance Usage in the simulator, 5.12–5.31% mean gamma luma over the screen disc. **24 h met** on the shipped face (W2-16 release builds, 2026-12-13): 2.71–3.46% Luminance Usage after the simulator's 24-Hour Simulation, Burn-in State NO in every case. The spike itself could not run it, since it replays one fixed 08:08 frame. See [24-hour simulation](#24-hour-simulation-shipped-face) |
 | Both full-screen buffers plus the Saira fonts allocate on fr265 and fr265s; pool bytes per font role recorded | **Allocation met**: both buffers and the four Saira fonts load on both devices, and "no room for the" never printed. **Pool bytes per font role not measured**: the fill probe reads only what is left, and View Memory → Graphics Pool cannot be read by script. The font page sizes are recorded instead |
 | `setClip` inside a buffer clips the pool as in `bb-100.svg` | **Met** (checked by eye) |
 | Weekly intensity-minutes value and goal API, and the five complication types, named with evidence | **Met** from the SDK docs and simulator probes. Device files carry no per-device complication list, so availability on the watch is still unchecked |
@@ -214,7 +214,24 @@ All 12 are under 6% by both readings: at most 4.05% in the simulator, and 5.31% 
 
 - The screenshot figures sit up to 0.18 points above `check.py`, probably because of the simulator's color handling and anti-aliasing.
 - The simulator's Luminance Usage is lower than the disc mean for the same frame, so it is a different metric. Q67's 6% holds under either.
-- The 24-hour peak is still open. It needs the real AOD path with its per-minute shift.
+- The 24-hour reading needs the real AOD path with its per-minute shift, so it was taken later on the shipped face (below).
+
+### 24-hour simulation (shipped face)
+
+Measured on 2026-12-13 with the W2-16 (#39) release build of each theme (`WELLFACE_THEME=<theme> scripts/build-release.sh`), SDK 9.3.1. The build runs the real AOD path: the clock and calendar reads, the 32-step burn-in staircase and direct drawing to the screen.
+
+For each theme and size, a script restarted the simulator, loaded the PRG, switched to Settings → Display Mode → Always-On, opened File → View Screen Heat Map and pressed Start under 24-Hour Simulation. It polled the progress indicator every 10 seconds until it stopped moving (about 5.5 minutes per run), then read the window text. Every run ended with Power Mode Always-On, Screen Protection ON and Burn-in State NO.
+
+| theme | fr265 Luminance Usage | fr265s Luminance Usage |
+|---|---|---|
+| Mint | 3.08% | 3.46% |
+| Volt | 3.36% | 3.40% |
+| Aqua | 3.26% | 2.71% |
+| Glacier | 2.93% | 2.79% |
+| Lavender | 3.21% | 3.35% |
+| Platinum | 3.25% | 3.46% |
+
+All 12 are under Q67's 6% and far under the SDK's 10% rule (Q35); the highest is 3.46%. The simulator does not say whether the figure after the 24-Hour Simulation is a peak or a mean over the day; either way it stays under both limits. The values are lower than the 08:08 spike readings above, which drew a fixed frame without the shift.
 
 ## Pool and memory
 
@@ -312,4 +329,4 @@ The view prints each tier's call count once. Every replayed frame matches `desig
 - The replay has no FaceModel, so every awake number is a lower bound for the real face.
 - These are simulator numbers on one Mac. Watch times differ, and Q74 compares only within one session.
 - The heap readings are one run per build. The pool readings are the simulator's pool.
-- No `show` reading and no 24-hour heat-map peak were taken.
+- No `show` reading was taken. The 24-hour heat map was taken later on the shipped face (see [24-hour simulation](#24-hour-simulation-shipped-face)).
