@@ -1,8 +1,10 @@
 # Design sync: where the built face differs from the final design
 
-The final design is `design/claude-design/FR265 Watch Face.dc.html` (Claude Design). This file lists where the face on the watch still differs from it, so the design can be brought up to date. When a change departs from the design, add a row under "Open differences"; when the design catches up, move it to "Resolved". The Wellface 2 design (issue #21) is in `design/wellface-2/`, with its generator and frames. The capture build's differences have their own section, "Wellface 2", below.
+The shipped face follows `design/wellface-2/generate.py`. Its built differences are under [Wellface 2](#wellface-2). Add a row there when the app departs from the design.
 
-## Open differences
+## V1 differences
+
+The following rows record the old face against `design/claude-design/FR265 Watch Face.dc.html`.
 
 | Element | Design | Built face | Source |
 |---|---|---|---|

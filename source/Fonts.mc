@@ -6,7 +6,7 @@ import Toybox.WatchUi;
 // renderer draws a FaceModel font id with the font loaded from the same
 // catalog entry that FaceModel measured it with.
 class Fonts {
-    // Indexed by FontId.
+    // Indexed by the catalog index returned by FontCatalog.index.
     private var _loaded as Array<FontResource?>;
 
     function initialize() {
@@ -14,7 +14,7 @@ class Fonts {
     }
 
     function get(id as FontId) as FontResource {
-        var index = id as Number;
+        var index = FontCatalog.index(id);
         var font = _loaded[index];
         if (font == null) {
             font = WatchUi.loadResource(FontCatalog.entry(id).resource) as FontResource;

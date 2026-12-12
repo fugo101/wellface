@@ -11,6 +11,7 @@ import Toybox.WatchUi;
 // painted, it prints a ready marker line ("capture: ready <theme>
 // <scenario>"), once, for scripts/capture.sh, which waits for it before
 // capturing.
+(:v1)
 class CaptureView extends WatchUi.WatchFace {
     private var _config as V1.ResolvedFaceConfig;
     private var _renderer as V1.Renderer;

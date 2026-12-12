@@ -1,0 +1,2 @@
+# Debug builds log the API reads and complication presses without printing values.
+base.excludeAnnotations = timing;capture;v1;nodiagnostics;nowellface2

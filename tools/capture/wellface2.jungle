@@ -1,2 +1,4 @@
 # Wellface 2 captures: the Wellface 2 code and the capture counters.
-base.excludeAnnotations = timing;nocapture;nowellface2
+base.excludeAnnotations = timing;nocapture;nowellface2;v1;appview
+round-416x416.resourcePath = $(base.resourcePath);../../resources-wellface2/round-416x416
+round-360x360.resourcePath = $(base.resourcePath);../../resources-wellface2/round-360x360

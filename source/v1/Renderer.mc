@@ -2,6 +2,7 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
 
+(:v1)
 module V1 {
 // Paints FaceModel output as-is. No display rules live here.
 //

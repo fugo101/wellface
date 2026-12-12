@@ -1,5 +1,6 @@
 import Toybox.Lang;
 
+(:v1)
 module V1 {
 // The refresh plan: what the face reads, how often, and which part of a
 // frame each kind of change makes stale. FaceModel derives all of it from

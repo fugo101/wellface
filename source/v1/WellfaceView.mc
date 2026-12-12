@@ -3,6 +3,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
+(:v1)
 module V1 {
 // Owns the applied face config: the delegate reads it from here, and
 // applyConfig is the only place that changes it.

@@ -1,6 +1,7 @@
 import Toybox.Lang;
 import Toybox.Math;
 
+(:v1)
 module V1 {
 // The data a frame is computed from. Built by the data reader from the
 // watch's clock and sensors; FaceModel never reads them itself.

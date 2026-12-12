@@ -1,38 +1,38 @@
 # Wellface
 
-A custom watch face for a round AMOLED Garmin watch. Every element sits inside a black well. Colors come from a theme, so no term here is tied to a specific color.
+A custom watch face for a round AMOLED Garmin watch. A dark round well holds the time and readouts. Colors come from a theme, so no term here is tied to a specific color.
 
 ## Look and color
 
 **Well**:
-The black area that surrounds an element and separates it from the background. A black pill can be its own well.
-_Avoid_: Frame, outline, border
+The single dark, tinted round area that holds the time, pool and readouts. The lip marks its edge.
+_Avoid_: Pool, background
 
-**Contour texture**:
+**Contour texture** (V1, retires in W2-16 #39):
 The contour lines, like a topographic map, drawn on the background. Only visible in the gaps between wells; not drawn in AOD.
 _Avoid_: Pattern, background texture, topo
 
-**Well rim**:
+**Well rim** (V1, retires in W2-16 #39):
 The thin edge, lighter than the background, around a well, so the well keeps its shape when the watch dims the screen. Not every well has one.
 _Avoid_: Border, outline, halo
 
 **Theme**:
-A named accent from which every themed color of the face is derived. Colors that do not depend on the theme (black, white and gray text and icons, unlit tracks and ticks, warning colors, zone colors) stay the same in every theme. The face has exactly one active theme.
+A named accent and the colors derived from it. Neutral inks, warning colors and zone colors stay fixed. The face has one active theme.
 _Avoid_: Skin, color scheme
 
 **Accent**:
-The theme's one color. Every other themed color (background, contour texture, well rims, the dimmer lit bezel ticks, AOD) is derived from it. Used as-is only for the time band, the weekday in the date pill, progress (gauges, lit battery segments, the brightest lit bezel ticks) and a field whose goal is reached.
-_Avoid_: Mint, primary color, main color, highlight
+The main color of the active theme. It colors the awake time and weekday, progress and the normal Body Battery and stress treatments. Its tints supply the background, well, lip, pool, goal tracks, seconds and AOD ink.
+_Avoid_: Mint, primary color, highlight
 
 **Zone color**:
-The color of one heart-rate zone, used only for that zone's lit segment: gray, blue, green, orange and red for zones 1 to 5, in Garmin's order. The same in every theme.
-_Avoid_: HR color, heart-rate color
+The color of a heart-rate zone, used on the bubble's progress arc and heart icon. Zones 1–5 use gray, blue, green, orange and red in Garmin order.
+_Avoid_: HR color
 
 **Warning color**:
 The orange or red color an element switches to when its value crosses a threshold.
 _Avoid_: Alert color, error color
 
-## Fixed elements
+## V1 fixed elements (retire in W2-16 #39)
 
 **Time band**:
 The rounded band, filled with the accent, that holds hours:minutes.
@@ -49,14 +49,14 @@ _Avoid_: Battery gauge, battery ring
 ## Fields and metrics
 
 **Field**:
-A fixed place on the face, with its own size and well, that shows one metric. Fields are named by position, never by the metric they show.
+A position for one metric. Wellface 2 has a left and right goal arc, a left and right bubble, a pool and a top readout. Field names follow these positions. The V1 positional fields below retire in W2-16 (#39).
 _Avoid_: Slot, cell, widget, complication
 
-**Field kind**:
+**Field kind** (V1, retires in W2-16 #39):
 The shape of a field, which decides which drawing styles it accepts: a round field (left, center, right field) takes a gauge or zone segments, the bottom field and the bezel ring take a goal metric's progress. A field only shows a metric whose drawing style its kind accepts.
 _Avoid_: Field type, slot type
 
-**Drawing style**:
+**Drawing style** (V1, retires in W2-16 #39):
 How a metric is drawn, decided by the metric: a gauge, zone segments, or progress toward a goal (only for a goal metric).
 _Avoid_: Render mode, display type, widget type
 
@@ -68,39 +68,39 @@ _Avoid_: Data field, stat, value
 A metric that has a goal read from the watch, so its value can be shown as progress toward that goal (for example steps).
 _Avoid_: Target metric
 
-**Left field**:
+**Left field** (V1, retires in W2-16 #39):
 The small round field on the left.
 _Avoid_: Stress field, stress gauge
 
-**Center field**:
+**Center field** (V1, retires in W2-16 #39):
 The large round field in the middle.
 _Avoid_: Body Battery field, main gauge
 
-**Right field**:
+**Right field** (V1, retires in W2-16 #39):
 The small round field on the right.
 _Avoid_: Heart-rate field, HR gauge
 
-**Bottom field**:
+**Bottom field** (V1, retires in W2-16 #39):
 The wide pill at the bottom.
 _Avoid_: Step pill, steps field
 
-**Bezel ring**:
+**Bezel ring** (V1, retires in W2-16 #39):
 The ring of 60 bezel ticks around the edge of the face. It only shows a goal metric, as progress.
 _Avoid_: Step ring, outer ring, progress ring
 
-**Bezel tick**:
+**Bezel tick** (V1, retires in W2-16 #39):
 One of the 60 radial ticks of the bezel ring, one every 6 degrees, in three lengths like the minute track of a watch dial. A tick is lit once progress reaches it.
 _Avoid_: Notch, mark, segment
 
-**Lead tick**:
+**Lead tick** (V1, retires in W2-16 #39):
 The white, longer tick at the front of the lit bezel ticks. There is none before any progress or once the goal is reached.
 _Avoid_: Head, head dot, cursor
 
-**Comet**:
+**Comet** (V1, retires in W2-16 #39):
 The lit bezel ticks before the lead tick, dim at 12 o'clock and brighter toward the lead tick: each is the accent scaled by a factor from 0.45 (the comet base) up to 1.
 _Avoid_: Gradient, trail, fade
 
-**Edge mask**:
+**Edge mask** (V1, retires in W2-16 #39):
 The black ring over the edge of the background disc, under the bezel ticks, so nothing on the background runs under them.
 _Avoid_: Bezel track, border, vignette
 
@@ -108,19 +108,19 @@ _Avoid_: Bezel track, border, vignette
 The choices that set up the face: the active theme and the metric shown in each field. There is a built-in default; settings will later produce other face configs.
 _Avoid_: Settings, preferences, profile, layout
 
-**Gauge**:
+**Gauge** (V1, retires in W2-16 #39):
 A ring inside a field that fills from 0 to 100 according to the metric's value.
 _Avoid_: Dial, meter
 
-**Zone segments**:
+**Zone segments** (V1, retires in W2-16 #39):
 Five ring segments that light up one per heart-rate zone reached.
 _Avoid_: HR gauge, zone ring
 
-**Round cap**:
+**Round cap** (V1, retires in W2-16 #39):
 The filled circle that rounds each end of a gauge arc or zone segment, lit or unlit. A full ring has none; battery segments and bezel ticks keep flat ends.
 _Avoid_: End cap, rounded end
 
-**End dot**:
+**End dot** (V1, retires in W2-16 #39):
 The small white dot at the end of the Body Battery gauge, shown only when the value is above 0.
 _Avoid_: Head dot, knob, marker
 
@@ -162,14 +162,8 @@ _Avoid_: Patch, adjustment, tweak
 
 ## Wellface 2
 
-Terms for the Wellface 2 design (Q56–Q75), which is not built yet. A term below that shares a name with an earlier one replaces it for Wellface 2 only.
-
-**Well (Wellface 2)**:
-The single dark round area that holds the time, pool and readouts. It takes the place of the current face's separate wells around individual elements.
-_Avoid_: Pool, background
-
 **Lip**:
-The thin edge around the well and Wellface 2's counterpart of the well rim.
+The thin tinted edge around the well.
 _Avoid_: Waterline, border
 
 **Pool**:
@@ -193,5 +187,5 @@ The rounded warning shape around the Body Battery readout. Its box is reserved u
 _Avoid_: Date pill, bubble
 
 **Readout**:
-The Body Battery number beneath the bubbles, shown with a bolt in the same place at every level.
+A value arranged with its icon. Body Battery has a bolt and a number beneath the bubbles, and watch battery has the top readout.
 _Avoid_: Center field, gauge

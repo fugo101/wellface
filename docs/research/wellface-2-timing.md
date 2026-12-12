@@ -190,7 +190,7 @@ The exporter's `SPIKE_SLOW_ROLES` moves roles from the minute tier to the static
   - The steps, intensity-minutes and stress icons become icon-font glyphs, one text call each.
   - The 10% rule stays.
   - W2-12 (#35) builds it this way.
-- **AOD.** The extra cost of the 168 px time that Q67 requires is accepted. Cheap wins come first, for example clearing the screen instead of a full-screen rectangle. AOD is then gated against the spike's own AOD figure plus 10%, not against B0.
+- **AOD.** The extra cost of the 168 px time that Q67 requires is accepted. Cheap wins come first, for example clearing the screen instead of a full-screen rectangle. AOD is then gated against the spike's own AOD figure plus 10%, not against B0. (Superseded 2026-12-13: W2-14 measured the shipped face and Q74 now sets 20 ms on the FR265 and 18 ms on the FR265S.)
 - **Still open.** `widest`'s once-a-minute kinds (about +30%) and the noise floor of the per-second rule. Real code is measured against B0 in W2-14 (#37); if `widest` still fails there, the maintainer chooses the next lever with those numbers.
 
 ## Always On luminance (Q67)

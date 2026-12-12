@@ -32,8 +32,8 @@ The scripts never print the key or its path. If the VS Code extension generated 
 | `scripts/profile-sim.sh <file.prg> <dir> [run]` | `<dir>/<run>.PRF`, `.txt`, `-memory.txt` | the fixed profiling scenario in the simulator, unattended, see "Profile" |
 | `scripts/timing-sim.sh <file.prg> <log> [loads]` | `<log>` | a timing build in a fixed simulator scenario, unattended, then its summary, see "Timing build" |
 | `scripts/timing-gate.sh <base.prg> <branch.prg> <dir> [loads]` | `<dir>/b0-1.log`, `branch-1.log`, `b0-2.log` and, in round 2, `branch-2.log`, `b0-3.log` | the timing gate of Q74: B0, the branch, B0 again in one simulator session, then the comparison with a verdict per kind; a second round (the branch, B0) when a kind is near or failed, see "Timing gate" |
-| `scripts/capture.sh <dir> [--gate] [--compare <dir>]` | `<dir>/<device>/<theme>/<scenario>.png` | for every device: simulator screenshots of fixed scenarios, compared pixel by pixel; `--gate` takes the FR265 gate's 31, see "Captures" and "FR265 gate (M3)" |
-| `.venv/bin/python -I tools/capture/sheet.py <dir> <device> <sheet.png> [--crop L,T,R,B] [--width N]` | `<sheet.png>` | one device's contact sheet: `frame1` and `frame12` of every theme from a `--gate` run, tiled into one image, see "Captures" |
+| `scripts/capture.sh <dir> [--gate] [--compare <dir>]` | `<dir>/<device>/<theme>/<scenario>.png` | for every device: simulator screenshots of fixed scenarios, compared pixel by pixel; `--gate` takes the Wellface 2 gate set per device, see "Captures" and "FR265 gate (M3)" |
+| `.venv/bin/python -I tools/capture/sheet.py <dir> <device> <sheet.png> [--crop L,T,R,B] [--width N]` | `<sheet.png>` | one device's contact sheet: `frame1` and `frame12` of every theme from a legacy V1 run, tiled into one image, see "Captures" |
 | `scripts/release.sh <semver>` | `bin/release/v<semver>/wellface-<device>.prg`, `SHA256SUMS` | release builds for every device in `manifest.xml`, see "Release" |
 | `scripts/sideload.sh [file.prg]` | `GARMIN/Apps/WELLFACE.PRG` on the watch | release build, then copy it to the watch over USB (or copy the given PRG) |
 | `scripts/gen-size.sh [<W>x<H>]` | `source-round-<W>x<H>/Layout.mc` (not for 416x416), the fonts and contours below, the size's jungle lines | generate a screen size, or with no argument regenerate every size, with the fonts pinned to `tools/fontgen/FONTS_COMMIT`, see "Screen sizes" |
@@ -53,9 +53,9 @@ On Linux the simulator needs an X display, so run `xvfb-run -a scripts/run-tests
 
 ## Wellface 2 transition
 
-The shipped face and the default capture mode use `V1`. Its sources live in `source/v1/`, with shared tests in `tests/v1/` and 416×416 tests in `tests-round-416x416/v1/`. The numeric constants stay in the size-specific `Layout` modules. Constants needed by both faces have `V1_` names for the shipped face, and the 416×416 master still feeds `scripts/gen-size.sh` for both sizes. The capture gate reads its theme names from `source/v1/Theme.mc`.
+The main app builds Wellface 2. Release, debug, timing and profile exclude `(:v1)` and select the Wellface 2 resource XML for each size. The shared font catalog includes only the selected face's entries in those builds. `Fonts` uses the catalog's index and loads each requested font once. `Timing` keeps the same kind names and log format for both versions.
 
-Release, debug, timing and profile builds exclude `(:wellface2)`. Tests and the Wellface 2 captures (`scripts/capture.sh --w2`, which adds `tools/capture/wellface2.jungle` or `tools/capture/timing.jungle`) include it; the V1 captures leave it out like the shipped face, so they run with its memory (with the Wellface 2 code compiled in, the V1 capture face runs out of memory). W2-14 (#37) removes the exclusion and adds the Wellface 2 resource paths to the shipped build when it wires in the new renderer.
+The test build includes both models and both sets of resources. The older V1 capture mode is still available for the transition sheet. It compiles V1 in isolation, as in #54. Once the Wellface 2 baseline is recorded, W2-16 (#39) can remove that capture mode with V1's sources, resources and tests.
 
 ## Fonts
 
@@ -81,7 +81,7 @@ The layout evaluator (`tools/layoutgen/layoutmc.py`, standard library only, no `
 
 ## Golden values (Wellface 2)
 
-`scripts/gen-golden.sh` runs the golden exporter, `tools/goldengen/generate.py`, and writes `tests-round-416x416/GoldenValues.mc`: one Monkey C function per section and 416×416 catalog frame, in every theme, each returning its parts' descriptions. The exporter imports the design (`design/wellface-2/generate.py`), swaps its `measure()` for the generated bitmap fonts' advances (`resources-round-416x416/fonts/`), and reduces each goal icon's primitives to a glyph record. The grammar, rounding, baseline-to-top conversion and steps to add a section are in `tools/goldengen/README.md`. It fetches the design fonts when they are missing (`scripts/get-design-fonts.sh`, network) and creates the `.venv` with the pinned fontTools and Pillow when there is none; two runs give the same bytes. It also writes `catalog/CatalogSnapshots.mc`: every sample of the design's `frame_catalog()` at both sizes (360×360's `bb-60` included) as the Monkey C `Snapshot` that `FaceModel` takes, one function per sample, for the golden and model tests and the capture face. That folder is in no source path of `monkey.jungle`, so the release build leaves it out; the test build adds it with the overlay `test.jungle` (`scripts/build-test.sh` and `scripts/run-tests.sh` build with `monkey.jungle;test.jungle`), and the capture face's jungle (`tools/capture/monkey.jungle`) lists it. Run it after a change to the design, the bitmap fonts or `tools/goldengen/`, and commit the output. The 360×360 size has no golden values. V1's recorded golden values stay in `tests-round-416x416/v1/GoldenValues.mc` until the V1 face is retired.
+`scripts/gen-golden.sh` runs the golden exporter, `tools/goldengen/generate.py`, and writes `tests-round-416x416/GoldenValues.mc`: one Monkey C function per section and 416×416 catalog frame, in every theme, each returning its parts' descriptions. The exporter imports the design (`design/wellface-2/generate.py`), swaps its `measure()` for the generated bitmap fonts' advances (`resources-round-416x416/fonts/`), and reduces each goal icon's primitives to a glyph record. The grammar, rounding, baseline-to-top conversion and steps to add a section are in `tools/goldengen/README.md`. It fetches the design fonts when they are missing (`scripts/get-design-fonts.sh`, network) and creates the `.venv` with the pinned fontTools and Pillow when there is none; two runs give the same bytes. It also writes `catalog/CatalogSnapshots.mc`: every sample of the design's `frame_catalog()` at both sizes (360×360's `bb-60` included) as the Monkey C `Snapshot` that `FaceModel` takes, one function per sample, for the golden and model tests and the capture face. That folder is in no source path of `monkey.jungle`, so the release build leaves it out; the test build adds it with the overlay `test.jungle` (`scripts/build-test.sh` and `scripts/run-tests.sh` build with `monkey.jungle;test.jungle`), and the capture face's jungle (`tools/capture/monkey.jungle`) lists it, and the app debug fixture uses it when a snapshot is selected. Run it after a change to the design, the bitmap fonts or `tools/goldengen/`, and commit the output. The 360×360 size has no golden values. V1's recorded golden values stay in `tests-round-416x416/v1/GoldenValues.mc` until the V1 face is retired.
 
 `scripts/check-generated.sh` reruns the exporter into its temporary copy and compares both files (exit 1 on a difference) when `design/wellface-2/fonts/` holds the design fonts and the `.venv` exists, and prints a `skip:` line otherwise. The exporter's unit tests: `.venv/bin/python -I -m unittest discover -s tools/goldengen -p 'test_*.py'` (the tests that run the design are skipped without the design fonts). They include the substitution test: every text of every 416×416 catalog frame, placed with the bitmap advances, is at most 1 px from the design's vector placement, and every text that moves has a row in `docs/design-sync.md` › Wellface 2.
 
@@ -116,7 +116,7 @@ NumberMedium = { value = 22, reason = "..." }
 
 `[layout]` sets a literal constant of the master, `[fonts]` a font's pixel size by role. The generator fails, naming the file and the key, on another table or key, a missing, empty or multi-line reason, a value that is not an integer, an unknown constant or role, a formula (override its inputs instead), an array, `SCREEN_WIDTH` or `SCREEN_HEIGHT`, `Icons` (override `ICON_SIZE` in `[layout]`), an override equal to the value scaling already gives (stale: remove it), and any override file for 416x416 (the master is never adjusted, M2). The rules are also in `tools/layoutgen/overrides/README.md`.
 
-`scripts/gen-size.sh <W>x<H>` generates one size: layoutgen (skipped for 416x416, the master), then `gen-fonts.sh <W>x<H>` with the fonts pinned to `tools/fontgen/FONTS_COMMIT` (see "Fonts"), then `gen-contours.sh <W>x<H>`. For a size other than 416x416 it then adds the size's jungle lines when they are missing, after the last `round-<W>x<H>` path line: in `monkey.jungle`, `round-<W>x<H>.sourcePath = $(round-<W>x<H>.sourcePath);source-round-<W>x<H>`, and in `tools/capture/monkey.jungle`, `round-<W>x<H>.sourcePath = $(round-<W>x<H>.sourcePath);../../source-round-<W>x<H>` and `round-<W>x<H>.resourcePath = $(round-<W>x<H>.resourcePath);../../resources-round-<W>x<H>`. With no argument it regenerates every size that has a `source-round-<W>x<H>/Layout.mc`; run it that way after any change to the master or to `tools/layoutgen/`, and commit every size's output in the same PR. A second run changes nothing. It needs the network (fonts) and resolves the font commit before it changes anything.
+`scripts/gen-size.sh <W>x<H>` runs layoutgen (skipped for the 416×416 master), `gen-fonts.sh` with the recorded font pin and `gen-contours.sh`. For a size other than 416×416 it adds any missing size paths to the main, test and capture jungles. The main app and Wellface 2 capture select the Wellface 2 XML. The tests also load the V1 XML, and the legacy capture selects V1 resources. With no argument it regenerates all sizes. The font step needs the network. A second run with the same inputs gives the same files.
 
 `scripts/check-generated.sh` checks that nobody edited a generated layout or contour file by hand: in a temporary copy of the generators, the master and the override files, it reruns layoutgen for every size but 416x416 and contourgen for every size, all found from the tree, then compares each output with the tree (`cmp`, file by file) and names each file that differs or is missing, with the command that regenerates it (exit 1; exit 2 when a generator fails). It never touches the working tree, and unlike `git diff` it also catches an edit to a generated file not yet committed. Fonts are left out, since they need the network. The Lint job runs it on Linux (see "CI"), which also shows that contourgen there reproduces the contours committed from macOS.
 
@@ -215,7 +215,7 @@ The table has, per kind that both sides have readings for, the B0 count and pool
 | `near` | no fail, but more than 7% slower by pooled median, or a kind other than the per-second update that is more than 10% slower without being confirmed (one branch run, or a branch run inside the B0 band): confirm with round 2 |
 | `pass` | none of the above |
 
-The exit status follows: 0 every kind passes, 1 a kind fails, 3 a kind is near and none fails, 2 the run could not start. After round 1 a `near` or `fail` starts round 2; the exit status is the verdict of the last round. p90 is shown by `summary.py` but not gated. AOD kinds are compared with B0 here too; Q74's AOD allowance (the spike's figure plus 10%) is judged by hand from the table.
+The exit status follows: 0 every kind passes, 1 a kind fails, 3 a kind is near and none fails, 2 the run could not start. After round 1 a `near` or `fail` starts round 2; the exit status is the verdict of the last round. p90 is shown by `summary.py` but not gated. AOD kinds are compared with B0 here too; Q74's AOD limit (20 ms on the FR265, 18 ms on the FR265S) is judged by hand from the branch's AOD median in the table.
 
 **A/A check.** `scripts/timing-gate.sh x.prg x.prg <dir>` (the same PRG as base and branch) must pass. A `fail` there means the rule is too tight for the session's noise, not that the branch is slow; a `near` after round 1 is normal for kinds with few readings (`wake`, `first`, `minute`), and round 2 settles it. The first A/A self-test printed a fail for `wake` (B0 band 32.0 to 33.0, one branch run at 52.0) because round 1 had no confirmation; `tools/timing/fixtures/gate-aa-*.log` hold that run, and the tests check that it stays `near`.
 
@@ -223,28 +223,25 @@ For a device other than `fr265`, set `CIQ_DEVICE` for both scripts, since `timin
 
 ## Captures
 
-`scripts/capture.sh <dir>` takes simulator screenshots of the face in fixed scenarios, named after the final design's frames (their numbers in the design's frame list) and fed each frame's data, so a capture can be compared by eye with the frame: `frame1` (normal: 08:42:37, T5 12/11, stress 27, Body Battery 56, heart rate 62, 1.147 / 3.110 steps, battery 78%), `frame1sec00` (frame 1 at second 00, the widest seconds), `frame2` (level 1 warnings), `frame3` (level 2 warnings), `frame5` (active: heart rate 142 in zone 3, 17:30), `frame7` (step goal reached, 3.512), `frame11` (missing data), `frame11b` (1.147 / 10.000 steps, too long for the icon) and `frame12` (Always On), plus four cases the design has no frame for: `goalReached` (exactly the goal), `warning` (level 2 everywhere, battery 5%, heart rate in zone 5), `longSteps` (12.345 of 15.000) and `steps100000`. Each scenario goes through the renderer's per-second path, as on the watch: a frame with the second and heart rate before the scenario's, repainted until the minute layer is built from it, then a seconds-only update and a heart-rate-only update to the scenario's data. `CAPTURE_FULL_REPAINT=1` forces the renderer's full repaint instead, for every capture of the run (its fallback when the graphics pool has no room; it logs `wellface: no room for the minute layer (forced), full repaint`, and the script stops the device with exit 2 when a capture other than `frame12`, which paints only the Always On frame, does not log that line), so the two paths can be compared within one build. The per-second path draws the minute content into a buffer, and the simulator's anti-aliasing in a buffer differs slightly from drawing on the screen: up to 9 of 255 in a channel along the edges of lines, arcs and text. It builds the capture face (`tools/capture/`: the face's own FaceModel, Renderer, fonts and resources, fed a fixed snapshot instead of sensors) once per scenario and theme, loads it and captures the simulator window.
+`scripts/capture.sh <dir>` runs the legacy V1 set for the W2-14 before/after sheet. `--gate` takes 36 Wellface 2 captures per device, six frames for each of the six themes from `source/Theme.mc`. Use `--w2 <frame>` for a single Wellface 2 catalog frame. `CAPTURE_THEME=<name>` selects a lowercase theme for a single frame or the legacy set. The default is Mint. An unknown theme or `CAPTURE_THEME` with `--gate` exits 2. `--build-only` writes PRGs without launching the simulator.
 
-Each capture waits for the capture face to finish painting, not for a fixed time. Once the scenario's final frame is painted (the first repaint after the heart-rate-only update, or for `frame12` the first repaint of the Always On frame), the capture face prints one line, `capture: ready <theme> <scenario>` (for example `capture: ready mint frame1`), which `monkeydo` passes on. The script waits for that line in the log of the `monkeydo` it has just started, so the app of the previous capture, which keeps running until the new one is loaded, cannot stand in for it. It then waits 1 s more, for the simulator window to show the frame, and captures the window. If the line has not come after 60 s (the capture face crashed, for example because its minute layer was never built, or the simulator hangs), or `monkeydo` stops before it comes, the script prints `monkeydo`'s log and stops that device with exit 2. So a capture never starts before the scenario's final frame has been painted, however slow the Mac; only the window's update in that last second is still timed. If `capture.sh` is stopped (Ctrl+C), it stops the `monkeydo` it started, with the processes `monkeydo` started.
+**Devices and output.** The script runs each device in `manifest.xml` in turn. Set `CIQ_DEVICE` to select one. A failed device still lets the next one run. Each simulator build goes to `bin/<device>/capture.prg`, and each PNG goes to `<dir>/<device>/<theme>/<scenario>.png`. Keep local captures in the gitignored `captures/` directory.
 
-It runs every device in `manifest.xml` in turn (only the one `CIQ_DEVICE` names, if set) and writes `<dir>/<device>/<theme>/<scenario>.png`; each device's build goes to `bin/<device>/capture.prg`. A device that fails does not stop the next one, even a device whose files are not installed (see [Device files](#device-files)).
+**App and manifest.** The script writes `tools/capture/scenario/manifest.xml` in the gitignored scenario directory from the main manifest. It uses the capture face's own app ID and entry with the main manifest's devices and permissions. Run the script once before building `tools/capture/monkey.jungle` directly with `monkeyc`. `--app-path` builds the main app with one Wellface 2 snapshot and needs no generated capture manifest. See [App-path verification](#app-path-verification).
 
-- Without `--gate` it captures every scenario in one theme: mint, whatever theme the built-in face config names, so captures stay comparable when the face's theme changes. `CAPTURE_THEME=<theme name> scripts/capture.sh <dir>` (for example `volt`) captures another theme; the name is lowercase, as in `source/v1/Theme.mc`, and an unknown one stops the script (exit 2) instead of silently capturing mint.
-- `--gate` takes the captures of the [FR265 gate](#fr265-gate-m3): every scenario in mint, plus `frame1` (high power) and `frame12` (Always On) in each other theme named in `source/v1/Theme.mc` (the theme list is read from there), 31 captures per device with the ten themes. `CAPTURE_THEME` set together with `--gate` stops the script (exit 2) before any capture.
+**Display mode.** Capture-face runs (the gate, the catalog and legacy V1) need the simulator in its default High Power mode. If a previous run left it in Always-On, choose **Settings → Display Mode → High Power** before capturing. For an app-path AOD frame, the script loads in High Power, waits for the first high-power paint, then selects Always-On and waits for the AOD frame. It restores High Power after the capture and attempts the same reset on failure or interruption.
 
-**Contact sheet.** For a device other than the FR265, the reviewer looks at a gate run by eye (`CIQ_DEVICE=<id> scripts/capture.sh <dir> --gate`; there is no baseline to compare with). `.venv/bin/python -I tools/capture/sheet.py <dir> <device> <sheet.png>` tiles that run's `<dir>/<device>/<theme>/frame1.png` (high power) and `frame12.png` (Always On) into one PNG: the themes in `source/v1/Theme.mc`'s order, five to a row, each theme's high-power capture above its Always On capture, each tile labelled with device, theme and mode. It only reads captures; it does not compare them. Without `--crop` it cuts off the window's title and status bars; `--crop L,T,R,B` crops every capture to a box in the capture's pixels, for example the watch's screen (the box is the display location in the device's `simulator.json`, times the display scale, moved by the window's frame; the script's docstring gives the boxes for `fr265` and `fr265s` on a 2x display). `--width N` sets each tile's width (default 360). It exits 1 when a capture is missing (its tile stays empty and says so) and 2 on a usage error.
+**Ready line.** The script waits for `capture: ready <theme> <scenario>` in the log of the `monkeydo` it just started. After that line it waits 1 s for the final frame to reach the window. App-path AOD captures get a separate wait for the first high-power paint. If either wait takes more than 60 s (`READY_TIMEOUT`) or `monkeydo` exits first, the script prints its log and stops that device with exit 2. Ctrl+C stops the run and the `monkeydo` it started, including its child processes.
 
-The capture face has no manifest of its own in the repo. Before building, the script writes `tools/capture/scenario/manifest.xml` (gitignored, next to the scenario file it writes for each build) from the main `manifest.xml`, with the capture face's own app id and entry, so the capture face builds for exactly the face's devices, permissions and API level, and never replaces Wellface. (`monkeyc` refuses a device that the jungle's manifest does not list, and its `-m` manifest option cannot be combined with a jungle, SDK 9.3.0.) A direct `monkeyc` build of `tools/capture/monkey.jungle` therefore needs one run of the script first.
+**Window and scale.** The simulator runs hidden in the background. The script captures its window by ID on the main display at that display's scale. On a 2x display the FR265 window capture is 1262×1860 pixels. Before starting the simulator the script sets `WindowX` and `WindowY` in `simulator.ini` near the top-left corner of the main display. If the existing simulator window is on another display, the script restarts it on the main display.
 
-The simulator runs hidden in the background and its window is captured by its id, so the capture needs neither the front nor the mouse, and the Mac stays usable (see [Unattended scripts in the background](#unattended-scripts-in-the-background)). Captures are taken on the main display (the one with the menu bar), at its scale: 2x on a MacBook's built-in Retina display, where an FR265 capture is 1262×1860 pixels. When no simulator runs, the script sets the window position the simulator starts at (`WindowX` and `WindowY` in its `simulator.ini`) to the main display's top left corner; a running simulator whose window is on another display is quit and started again, since the script never moves a window. The warm-up capture below must be the window's size at the main display's scale, or the device stops with exit 2.
+**Warm-up and retries.** The script discards one warm-up capture per device and checks that its size matches the window at the main display's scale. A mismatch stops that device with exit 2. If a later capture differs in size from the warm-up, the script starts that device's captures again from the first scenario, up to twice (`SIZE_RESTARTS`). A further mismatch stops the device with exit 2. If the first capture differs only outside the watch screen, repeat the run before treating it as a pixel change.
 
-The first capture after the simulator starts or switches device could differ around the face, while the simulator window was not yet focused. So before each device's first capture the script loads that build, captures it once and throws that capture away; what is captured is unchanged. If a run's first capture still differs only around the face (outside the screen disc), run it again before treating that as a change.
+**Comparison.** `--compare <dir>` compares each new PNG against the same relative path under the baseline directory and reports results per capture and in total. A missing baseline PNG counts as a difference. The default tolerance is 0. With `--tolerance N`, each 8-bit RGB channel may differ by up to N. The comparator crops the window's title and status bars and outer frame. Extra files in the baseline are allowed. The standalone `.venv/bin/python -I tools/capture/compare.py [--tolerance N] <before dir> <after dir>` compares PNGs under the after directory against the same paths under before.
 
-With `--compare <dir>` it then compares each capture of the run with the file at the same path under `<dir>` (`<dir>/<device>/<theme>/<scenario>.png`), pixel by pixel, in every channel (the window's title bar and status bar, and its one-point frame at the left and right edges, left out), and prints a line per capture and a total; a capture missing under `<dir>` counts as a difference. `--tolerance N` permits a change of up to N in each 8-bit RGB channel. The default is 0 and the V1 gate uses that exact comparison. Only the run's own captures are compared, so `<dir>` may hold more (a `--gate` run under `<dir>` serves as the baseline of a plain run too). `.venv/bin/python -I tools/capture/compare.py [--tolerance N] <before dir> <after dir>` compares every PNG under the second folder with the one at the same path under the first; use it for captures in another layout, such as the flat `<dir>/<scenario>.png` of the script before the per-device folders.
+**Results.** Per device, exit 0 means all captures succeeded and any comparison passed. Exit 1 means a difference exceeded tolerance or a capture was missing. Exit 2 means the device run could not complete. The script prints a summary line per device, such as `fr265: captured, identical (all 36 captures identical)`, and exits with the highest status. Two runs of the same build on the same setup give identical captures.
 
-For each device the result is 0 when everything was captured and any comparison passed, 1 when a capture exceeds the tolerance or is missing, and 2 when it could not run (build failed, no simulator, missing permission, display asleep or screen locked). At the end it prints one summary line per device, for example `fr265: captured, identical (all 31 captures identical)`, and exits with the worst device's result (2 over 1 over 0). Two runs of the same build give identical captures.
-
-Captures are machine-specific (display scale, simulator version), so compare only captures taken on the same Mac, both on its main display. Captures taken at different display scales (the base on a 1x external display and the branch on a 2x built-in one, say) can never be pixel-equal; `--compare` reports them as `size differs ... captured at different display scales: rerun the base`. Within a run, every capture must have the size of the device's warm-up capture: if the window moves to a display with another scale during the run, the script says so and captures every scenario of that device again at the new size, up to twice, then stops the device with exit 2. The screen must stay unlocked and the display awake for the whole run (the script keeps the display awake and checks before every capture): the window server draws no window otherwise, so `screencapture` fails. Keep them in the gitignored `captures/` folder. It needs macOS and the Screen Recording permission for the app that runs it (not Accessibility), and `.venv` (created by `scripts/gen-fonts.sh`) for `--compare`.
+**Setup.** Captures depend on the Mac, simulator version and display scale. Take the base and branch captures on the same Mac and main display. For mismatched image sizes the comparator reports `size differs ... captured at different display scales: rerun the base`. Keep the screen unlocked and the display awake throughout. The capture run keeps the display awake and checks its state before each capture. Screen Recording permission is required on macOS, and `--app-path` also needs Accessibility to select the display mode. `--compare` needs `.venv` with Pillow.
 
 ### Wellface 2 capture and timing
 
@@ -342,7 +339,7 @@ for frame in normal widest; do
 done
 ```
 
-Use the gate's B0 comparison for the awake kinds. For AOD, use the pooled branch median and the W2-01 spike median plus 10%. The FR265 spike medians were 13.0 ms for `normal` and 12.5 ms for `widest`.
+Use the gate's B0 comparison for the awake kinds. For AOD, compare the pooled branch median with Q74's AOD limit: 20 ms on the FR265, 18 ms on the FR265S.
 
 For memory, build each device's release PRG on B0 and on the branch with `CIQ_DEVICE=<device> scripts/build-release.sh`. Save `bin/wellface-release.prg` from those builds under `captures/b0/<device>-release.prg` and `captures/w2-memory/<device>-release.prg`. On the branch, build and load the widest Wellface 2 capture as well. Record peak heap and graphics-pool use via **File → View Memory** and PRG bytes via `wc -c`.
 
@@ -359,18 +356,158 @@ done
 
 ## FR265 gate (M3)
 
-Every PR of the multi-device work (issue #1, decision M3) proves that the Forerunner 265 is unchanged, pixel for pixel. Run these steps on the PR's base (the commit it branches from) and on its branch, on the same Mac, and post the results in the PR. A second worktree of the base (`git worktree add <folder> <base>`) keeps both side by side; each worktree's scripts use their own `bin/`.
+`scripts/capture.sh <dir> --gate` takes 36 captures per device. It runs `normal`, `widest`, `missing`, `warn-orange`, `warn-red` and `aod-0808` in each of the six Wellface 2 themes read from `source/Theme.mc`. The gate covers the buffered awake path and direct Always On drawing. It runs on FR265 and FR265S unless `CIQ_DEVICE` selects one.
 
-1. **Tests.** `CIQ_DEVICE=fr265 scripts/run-tests.sh` passes on both, and its summary line reports the expected `Ran <n> tests`: the base's count, plus the tests the PR adds and says so.
-2. **Golden values.** The golden files are unchanged: `git diff --stat <base> -- tests-round-416x416/` shows nothing for `GoldenValues.mc` or `v1/GoldenValues.mc`, or, when the PR moves it, `git diff -M100% --stat <base>` shows a pure rename. The only exception is M18: the font renaming may change the font name strings in it by mechanical substitution (a size-based name such as the 48 px number font's becoming `NumberLarge`), and that PR shows that the reverse substitution gives the old file byte for byte.
-3. **Captures.** `CIQ_DEVICE=fr265 scripts/capture.sh <base dir> --gate` on the base, then `CIQ_DEVICE=fr265 scripts/capture.sh <branch dir> --gate --compare <base dir>` on the branch: all 31 captures identical (exit 0, `fr265: captured, identical (all 31 captures identical)`). Take both on the same Mac with the same main display, so both come out at the same scale. One gate run for `fr265` takes about 4 to 5 minutes. On a base older than `--gate`, whose `capture.sh` writes a flat `<dir>/<scenario>.png`, build the same layout with `scripts/capture.sh <base dir>/fr265/mint` and, for each other theme, `CAPTURE_THEME=<theme> scripts/capture.sh <base dir>/fr265/<theme>`.
-4. **Timings (M19)**, only when the PR changes `source/`, `resources/`, a `source-round-*/` or a `resources-round-*/` folder: on the base and on the branch, `scripts/build-timing.sh`, copy `bin/wellface-timing.prg` aside (the next build overwrites it), then `scripts/timing-gate.sh <base prg> <branch prg> <dir>` (B0, branch, B0, then the branch and B0 again if a kind is near or failed; see [Timing gate](#timing-gate)). It passes when the gate prints `gate: pass` (the gate runs its second round by itself on `near` or `fail`). Post the gate's table in the PR. The one watch measurement, after sub-issue 5, follows [Timing build](#timing-build).
+Run the gate on the PR's base and branch on the same Mac with the same SDK and display scale. The FR265 must match its base for a device port. Report the results in the PR.
 
-What the capture comparison does not cover:
+1. **Tests.** Run `scripts/run-tests.sh` on both devices for the base and branch. The branch's `Ran <n> tests` must match each device's base count plus any tests the PR adds and lists.
+2. **Golden values.** `git diff --stat <base> -- tests-round-416x416/` must show no change to `GoldenValues.mc` or `v1/GoldenValues.mc`. A pure rename is fine. For an intended change under the PR-template rule, update Wellface 2 goldens only through the design, fonts or `tools/goldengen/`. Re-record V1 goldens only for an intended change and check the values against an independent computation.
+3. **Captures.** Run `scripts/capture.sh captures/base --gate` on the base and `scripts/capture.sh captures/branch --gate --compare captures/base` on the branch. Use tolerance 0. An identical set exits 0 and reports `fr265: captured, identical (all 36 captures identical)`. For intended pixel changes, say so in the PR, attach a before/after sheet for maintainer approval and record the approved set as the baseline.
+4. **Timings (M19 / Q74).** When a PR changes `source/`, `resources/`, `source-round-*/`, `resources-round-*/` or `resources-wellface2/`, run `scripts/build-timing.sh` on the base and branch and copy each `bin/wellface-timing.prg` aside before the next build. Run `scripts/timing-gate.sh <base prg> <branch prg> <dir>` and post the table. See [Timing gate](#timing-gate) for the regression limits and device coverage. For this redesign use B0 as described in [W2-14 timing and memory](#w2-14-timing-and-memory).
 
-- The window's title bar and status bar: the top and bottom 3.5% of each capture are cropped before comparing (the status bar shows the app's memory use), so a change there is not seen. The window's one-point frame at the left and right edges is cropped too: it only shows whether the window is active.
-- The direct-drawing path. The gate captures the per-second path, where the minute layer is drawn into a buffer; the frames drawn straight on the screen (the full repaint, the renderer's fallback when the graphics pool has no room) are not compared. `CAPTURE_FULL_REPAINT=1` captures that path instead: run the gate with it on both sides when a PR touches it, and compare it only with captures of the same path (buffer and screen anti-aliasing differ).
-- Anything outside the fixed scenarios in the simulator: other data, and the watch's own rendering.
+**What the capture comparison does not cover**
+
+- The simulator window's title bar, status bar and one-point frame at the left and right edges. The comparator crops these.
+- Awake direct drawing. The default gate uses the minute buffer for awake frames and draws Always On frames directly. To check the awake fallback, run the gate with `CAPTURE_FULL_REPAINT=1` on both base and branch, then compare those captures only against the same draw path. Screen and buffer anti-aliasing can differ.
+- Data outside the fixed scenarios or rendering on the watch.
+
+W2-14 intentionally changes FR265 pixels and establishes the Wellface 2 baseline with these captures.
+
+```sh
+scripts/capture.sh captures/w2-14/gate --gate
+scripts/capture.sh captures/w2-14/v1
+scripts/capture.sh captures/w2-14/gate --w2 aod
+```
+
+The second command retains the V1 reference from the legacy capture mode. This creates a before/after sheet of the maintained device's Mint high-power and Always On frames. On a different display scale, use the actual FR265 screen crop.
+
+```sh
+.venv/bin/python -I - <<'PY'
+from pathlib import Path
+from PIL import Image, ImageDraw
+
+root = Path("captures/w2-14")
+screen = (229, 520, 1061, 1352)
+sheet = Image.new("RGB", (832, 888), "white")
+draw = ImageDraw.Draw(sheet)
+for x, title, directory, names in (
+    (0, "V1", "v1", ("frame1", "frame12")),
+    (416, "Wellface 2", "gate", ("normal", "aod")),
+):
+    for y, mode, frame in zip((0, 444), ("High power", "Always On"), names):
+        with Image.open(root / directory / "fr265" / "mint" / f"{frame}.png") as image:
+            sheet.paste(image.convert("RGB").crop(screen).resize((416, 416)), (x, y + 28))
+        draw.text((x + 12, y + 6), f"{title}  |  {mode}", fill="black")
+sheet.save(root / "fr265-before-after.png")
+PY
+```
+
+The two Always On captures both show 08:42. Record the gate directory after the sheet is approved.
+
+## App-path verification
+
+`WELLFACE_THEME=<name> scripts/build-release.sh` selects the theme for that build. `scripts/build-debug.sh` and `scripts/run-sim.sh` accept the same switch and can take `WELLFACE_SNAPSHOT=<catalog-frame>` or `WELLFACE_FULL_REPAINT=1`. A debug snapshot replaces the live reader with a fixed `CatalogSnapshots` input and keeps the normal lifecycle, model updates and renderer. Release supports only the theme override and has no fixture source path. The scripts write the overlay under `bin/<device>/app-options/` and use it only for builds with explicit switches. The default build is Mint with live readings.
+
+For the default snapshot comparison on both devices, use the actual app ID, entry, view and delegate with that fixture. The script selects High Power and waits until the app has the minute buffer.
+
+```sh
+git worktree add --detach ../wellface-w2-13 1af1da7
+reference="$PWD/captures/w2-14/reference"
+(cd ../wellface-w2-13 && scripts/capture.sh "$reference" --w2 normal)
+scripts/capture.sh captures/w2-14/app --w2 normal --app-path --compare "$reference"
+```
+
+**Always On.** For heat maps, run the following for each device and theme. While each app is attached, select **Settings → Display Mode → Always-On**, then **File → View Screen Heat Map**. Confirm the displayed time is 08:08 and record the number below 6%. Close the heat map and detach with Ctrl+C before the next build.
+
+```sh
+for device in fr265 fr265s; do
+    for theme in mint volt aqua glacier lavender platinum; do
+        CIQ_DEVICE="$device" WELLFACE_THEME="$theme" WELLFACE_SNAPSHOT=aod-0808 scripts/run-sim.sh
+    done
+done
+```
+
+Measure mean gamma luma on the actual app path at 08:08 and 08:42. The capture script selects Always-On mode, so the view and OS stay in low power. The limit is 6% in each frame. Keep the heat map closed while capturing and adjust the crop if the simulator window differs.
+
+```sh
+for device in fr265 fr265s; do
+    case "$device" in
+        fr265) box=229,520,1061,1352 ;;
+        fr265s) box=227,486,947,1206 ;;
+    esac
+    for theme in mint volt aqua glacier lavender platinum; do
+        for frame in aod-0808 aod; do
+            CIQ_DEVICE="$device" CAPTURE_THEME="$theme" scripts/capture.sh \
+                captures/w2-14/luma --w2 "$frame" --app-path
+            png="captures/w2-14/luma/$device/$theme/$frame.png"
+            printf '%s ' "$png"
+            .venv/bin/python -I tools/capture/luma.py --crop "$box" "$png"
+        done
+    done
+done
+```
+
+**Press and read logs.** Start live debug builds and save their logs. Run one at a time and detach with Ctrl+C.
+
+```sh
+mkdir -p captures/w2-14
+CIQ_DEVICE=fr265 scripts/run-sim.sh | tee captures/w2-14/fr265-debug.log
+CIQ_DEVICE=fr265s scripts/run-sim.sh | tee captures/w2-14/fr265s-debug.log
+rg 'wellface: (read|exitTo)' captures/w2-14/*-debug.log
+```
+
+In high power, hold each [target center](spec.md#long-press) and check that the five `wellface: exitTo Complications` lines name steps, intensity minutes, heart rate, stress and Body Battery. A hold outside the targets or in Always-On adds no `exitTo` line. The simulator may lack a native page even when it logs the dispatch. Read lines use `wellface: read <mode> <read>` with the update's mode, `high power` or `aod`. Switch to Always-On and check that `wellface: read aod` lines name only the clock or calendar. Switch back to High Power and check that the wake reads include the battery, activity info, Body Battery, stress, heart rate and zones. Keep the high-power screen lit as per-second updates end, and check that the seconds disappear while the hour and minute stay in place. Also check that an awake second tick logs only the clock and heart rate between minute boundaries.
+
+## W2-14 timing and memory
+
+Build B0 (commit `5fd3b5a`) and the branch with the same SDK. The commands below run B0 and the branch twice per device, five loads per run, in alternating order in one measurement session. Use the timing gate noise rule from Q74 and re-run a near kind if needed. Compare AOD with Q74's AOD limit: 20 ms on the FR265, 18 ms on the FR265S. Report p90 from the summaries for both builds.
+
+```sh
+git worktree add --detach ../wellface-b0 5fd3b5a
+base_dir=../wellface-b0
+proof_dir="$PWD/captures/w2-14"
+for device in fr265 fr265s; do
+    run="$proof_dir/$device"
+    mkdir -p "$run"
+    (
+        cd "$base_dir"
+        CIQ_DEVICE="$device" scripts/build-timing.sh
+        cp bin/wellface-timing.prg "$run/b0-timing.prg"
+    )
+    CIQ_DEVICE="$device" scripts/build-timing.sh
+    cp bin/wellface-timing.prg "$run/app-timing.prg"
+    for round in 1 2; do
+        CIQ_DEVICE="$device" scripts/timing-sim.sh "$run/b0-timing.prg" "$run/b0-$round.log" 5
+        CIQ_DEVICE="$device" scripts/timing-sim.sh "$run/app-timing.prg" "$run/app-$round.log" 5
+    done
+    python3 -I tools/timing/summary.py "$run"/b0-*.log "$run"/app-*.log
+    python3 -I tools/timing/gate.py --b0 "$run"/b0-*.log --branch "$run"/app-*.log
+done
+```
+
+Use each device's `staticBuffer` and `minute` timing rows as evidence that both app buffers were drawn. Record peak app heap and available limit from the profiler and inspect **File → View Memory → Graphics Pool** while awake. The viewer may list a single entry for two equal-size buffers. Keep the timing rows alongside the memory result. Run the profiles twice and record release PRG sizes with `wc -c`.
+
+```sh
+for device in fr265 fr265s; do
+    run="$proof_dir/$device"
+    (
+        cd "$base_dir"
+        CIQ_DEVICE="$device" scripts/build-release.sh
+        cp bin/wellface-release.prg "$run/b0-release.prg"
+        CIQ_DEVICE="$device" scripts/build-profile.sh
+        cp bin/wellface-profile.prg "$run/b0-profile.prg"
+    )
+    CIQ_DEVICE="$device" scripts/build-release.sh
+    cp bin/wellface-release.prg "$run/app-release.prg"
+    CIQ_DEVICE="$device" scripts/build-profile.sh
+    cp bin/wellface-profile.prg "$run/app-profile.prg"
+    wc -c "$run/b0-release.prg" "$run/app-release.prg"
+    for round in 1 2; do
+        CIQ_DEVICE="$device" scripts/profile-sim.sh "$run/b0-profile.prg" "$run" "b0-profile-$round"
+        CIQ_DEVICE="$device" scripts/profile-sim.sh "$run/app-profile.prg" "$run" "app-profile-$round"
+    done
+done
+```
 
 ## Sideload to the watch
 
