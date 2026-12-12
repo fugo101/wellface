@@ -161,7 +161,8 @@ module LayoutPropertyTest {
         var batteryBottom = Layout.BATTERY_BASELINE_Y + Layout.BATTERY_HEIGHT;
         var dateBottom = Layout.DATE_BASELINE_Y + 1;
         var goalBottom = Layout.GOAL_BASELINE_Y + 1;
-        var goalIconBottom = Layout.GOAL_ICON_Y + Layout.ICON_SIZE / 2;
+        // The atlas cell bounds both goal icons, including their padding.
+        var goalIconBottom = Layout.GOAL_ICON_Y + Wellface2Fonts.ICON_ANCHOR_Y;
         var stressTop = Layout.STRESS_CENTER_Y - Layout.BUBBLE_RADIUS;
         var readoutTop = Layout.HR_CENTER_Y + Layout.BUBBLE_RADIUS;
         Test.assert(secondsTop > batteryBottom);

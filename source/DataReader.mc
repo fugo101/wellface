@@ -7,7 +7,7 @@ import Toybox.Time.Gregorian;
 import Toybox.UserProfile;
 
 // Keeps the last readings and reports the changes that the model consumes.
-(:wellface2, :appview)
+(:appview)
 class DataReader {
     private var _snapshot as Snapshot = new Snapshot(0, 0);
     private var _awakePlan as ReadPlan;

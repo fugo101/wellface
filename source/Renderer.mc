@@ -5,7 +5,6 @@ import Toybox.WatchUi;
 
 // Paints Wellface 2 frame parts. The caller passes RefreshPlan's changes
 // for the frame, preserving the previous lit counts across FaceModel.update.
-(:wellface2)
 class Renderer {
     private var _fonts as Fonts;
     private var _dateFont as FontResource? = null;

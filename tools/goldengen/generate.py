@@ -673,7 +673,6 @@ import Toybox.Lang;
 // theme and size are not part of its snapshot. Only the test build (test.jungle) and the capture
 // build (tools/capture/monkey.jungle) compile this folder; the release build
 // leaves it out.
-(:wellface2)
 module CatalogSnapshots {
 """
 
@@ -696,7 +695,7 @@ def render_snapshots() -> str:
             "    }\n"
         )
     return (SNAPSHOTS_HEADER + "\n".join(functions) + "}\n\n"
-            "(:test :wellface2)\nmodule CatalogBudgetSamples {\n"
+            "(:test)\nmodule CatalogBudgetSamples {\n"
             "    // Sample name, snapshot and size-independent adjusted draw totals.\n"
             + "\n".join(groups) + "}\n")
 

@@ -24,18 +24,14 @@ high-power update after AOD), aod (a, an AOD update), frame (f,
 FaceModel.update), aodFrame (d, FaceModel.updateAod), staticScreen (S) and
 staticBuffer (D, the static layer paint on the screen and into the buffer),
 minute (m, a rebuild of the minute layer: the static buffer
-copied into it, then the parts that change at most once a minute), contours
-(c) and contoursBuffer (b, the contour texture alone, drawn with lines on the
-screen and into the static buffer; inside a static reading), strips (C) and
-stripsBuffer (B, the same drawn as filled strips; a trial). An update's time includes the frame, static and minute readings
-taken inside it. Before the show kind existed, a show was filed as first.
+copied into it, then the parts that change at most once a minute). An
+update's time includes the frame, static and minute readings taken inside it. Before the show kind existed, a show was filed as first.
 
 Prints, for each log and, with several logs, for all of them pooled: per
 kind the count, median, 10th and 90th percentile, minimum, maximum and mean
 in ms, the high-power updates also split by whether the frame was
 recomputed in them (update+frame, update-frame) and those that rebuilt the
-minute layer (update+minute), the first updates by how their contour texture
-was drawn (first+lines, first+strips); the summed high-power update time of each
+minute layer (update+minute); the summed high-power update time of each
 time awake (perWake: a wake and the updates after it, up to the sleep flush
 that ends them); the flushes per reason; and a warning when readings are missing (a
 flush with fewer readings than its header says, or readings before the first
@@ -53,11 +49,9 @@ from pathlib import Path
 
 CODES = {"u": "update", "a": "aod", "F": "first", "A": "firstAod", "w": "wake",
          "h": "show", "f": "frame", "d": "aodFrame", "s": "static", "m": "minute", "i": "asleep",
-         "S": "staticScreen", "D": "staticBuffer",
-         "c": "contours", "b": "contoursBuffer", "C": "strips", "B": "stripsBuffer"}
+         "S": "staticScreen", "D": "staticBuffer"}
 KINDS = ["update", "wake", "show", "first", "firstAod", "aod", "asleep", "frame", "aodFrame",
-         "staticScreen", "staticBuffer", "minute", "contours", "contoursBuffer",
-         "strips", "stripsBuffer"]
+         "staticScreen", "staticBuffer", "minute"]
 # Every kind that times a whole update; the other kinds are timed inside
 # one and logged before it.
 UPDATES = {"update", "wake", "show", "first", "firstAod", "aod", "asleep"}
@@ -72,9 +66,6 @@ PER_WAKE = "perWake"
 # rebuilt the minute layer (a minute reading inside them) are also listed
 # on their own (update+minute); they are in one of the first two groups too.
 SPLIT = ["update+frame", "update-frame", "update+minute"]
-# First updates split by how the contour texture painted inside them was
-# drawn: lines or (trial) filled strips.
-FIRST_SPLIT = ["first+lines", "first+strips"]
 READING = re.compile(r"^([A-Za-z])(\d+)$")
 
 
@@ -113,12 +104,20 @@ def read(path: Path) -> Log:
 
     def reading(kind: str, ms: int) -> None:
         nonlocal expected, flush_wake, flush_awake
+        if expected is None:
+            log.orphans += 1
+        else:
+            expected -= 1
+        # B0 nests an extra buffer-only reading before its unsplit static
+        # reading. Consume the marker without reporting a retired timing kind.
+        if kind == "b":
+            inside.add("staticBuffer")
+            return
+        if kind == "c":
+            return
         if kind == "static":
-            # In old V1 logs the buffer paint always drew contours, and
-            # that nested reading stopped before the enclosing static one.
-            kind = ("staticBuffer" if inside & {"contoursBuffer", "stripsBuffer"}
-                    else "staticScreen")
-            inside.difference_update({"contoursBuffer", "stripsBuffer"})
+            kind = "staticBuffer" if "staticBuffer" in inside else "staticScreen"
+            inside.discard("staticBuffer")
         log.readings[kind].append(ms)
         if kind in HIGH_POWER:
             flush_awake += ms
@@ -127,19 +126,10 @@ def read(path: Path) -> Log:
             log.readings[SPLIT[0] if "frame" in inside else SPLIT[1]].append(ms)
             if "minute" in inside:
                 log.readings[SPLIT[2]].append(ms)
-        if kind == "first":
-            if "contours" in inside:
-                log.readings[FIRST_SPLIT[0]].append(ms)
-            elif "strips" in inside:
-                log.readings[FIRST_SPLIT[1]].append(ms)
         if kind in UPDATES:
             inside.clear()
         else:
             inside.add(kind)
-        if expected is None:
-            log.orphans += 1
-        else:
-            expected -= 1
 
     for line in path.read_text(errors="replace").splitlines():
         parts = line.split()
@@ -158,8 +148,11 @@ def read(path: Path) -> Log:
         else:
             for token in parts[1:]:
                 match = READING.match(token)
-                if match and match.group(1) in CODES:
-                    reading(CODES[match.group(1)], int(match.group(2)))
+                if not match:
+                    continue
+                code, ms = match.groups()
+                if code in CODES or code in ("b", "c"):
+                    reading(CODES.get(code, code), int(ms))
     if expected:
         log.missing += max(0, expected)
     end_flush()
@@ -176,7 +169,7 @@ def percentile(values: list[int], p: float) -> float:
 def report(title: str, log: Log) -> None:
     print(f"== {title}")
     print(f"{'kind':<12} {'n':>5} {'median':>7} {'p10':>6} {'p90':>6} {'min':>5} {'max':>5} {'mean':>7}")
-    for kind in KINDS[:1] + SPLIT + KINDS[1:4] + FIRST_SPLIT + KINDS[4:] + [PER_WAKE]:
+    for kind in KINDS[:1] + SPLIT + KINDS[1:] + [PER_WAKE]:
         values = log.readings.get(kind)
         if not values:
             continue

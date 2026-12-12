@@ -78,7 +78,7 @@ What this means for the project (a reading, not legal advice; INFERRED):
 | `actions/cache` of `Devices/` or `Fonts/` | A grey zone ("host on any ... server"): the cache is private but sits on GitHub's servers. The job does not cache, at the cost of one login per run |
 | Publish the project's own source | Not restricted. The project's code is not Program Materials |
 | A throwaway signing key made in CI | Nothing in the agreement forbids it |
-| Bitmap fonts generated from Big Shoulders and Manrope (SIL OFL 1.1), kept in `resources-round-<W>x<H>/fonts/` | Not Garmin material. Their OFL license files are in `licenses/` |
+| Bitmap fonts generated from Saira (SIL OFL 1.1), kept in `resources-round-<W>x<H>/fonts/` | Not Garmin material. The license is in `licenses/OFL-Saira.txt` |
 
 ---
 
@@ -93,7 +93,7 @@ What this means for the project (a reading, not legal advice; INFERRED):
 | `excludeAnnotations` removes annotated code per device. It does not select resource folders. | INFERRED | https://forums.garmin.com/developer/connect-iq/f/discussion/247716/using-excludeannotations-in-monkey-jungle-for-onlayout-dc |
 | Neither Crystal Face nor Segment34 has a contributing guide or a documented way for owners of other watches to add their own device. | CONFIRMED | https://api.github.com/repos/warmsound/crystal-face/contents ; https://api.github.com/repos/ludw/Segment34/contents |
 
-Implemented (Q54, not a platform fact): the manifest lists `fr265` and the experimental `fr265s`. Size-dependent values (the layout, fonts, the contour table, the 416-only tests) live in per-size folders (`source-round-<W>x<H>/`, `resources-round-<W>x<H>/`), generated from the 416×416 master, so a new size is purely additive; CI compiles every manifest device. A device that nobody has confirmed on a real watch stays experimental. The project's rules for ports are in `CONTRIBUTING.md`.
+Implemented (Q54, not a platform fact): the manifest lists `fr265` and the experimental `fr265s`. Size-dependent values (the layout, fonts and the 416-only tests) live in per-size folders (`source-round-<W>x<H>/`, `resources-round-<W>x<H>/`), generated from the 416×416 master, so a new size is purely additive; CI compiles every manifest device. A device that nobody has confirmed on a real watch stays experimental. The project's rules for ports are in `CONTRIBUTING.md`.
 
 ---
 

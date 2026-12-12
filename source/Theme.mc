@@ -1,7 +1,6 @@
 import Toybox.Lang;
 
 // The Wellface 2 palette (Q69–Q70).
-(:wellface2)
 class Theme {
     public var accent as Number;
     public var background as Number;
@@ -34,7 +33,6 @@ class Theme {
     }
 }
 
-(:wellface2)
 module Themes {
     // Precomputed channel tints from design/wellface-2/out/spec.json.
     // The names match the design's lowercase theme IDs.

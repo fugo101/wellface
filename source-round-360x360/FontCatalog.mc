@@ -3,14 +3,6 @@ import Toybox.Lang;
 
 // Stable font IDs across the app, test and capture builds.
 enum FontId {
-    FONT_V1_TIME,
-    FONT_DATE,
-    FONT_NUMBER_LARGE,
-    FONT_NUMBER_MEDIUM,
-    FONT_NUMBER_SMALL,
-    FONT_NUMBER_XSMALL,
-    FONT_GOAL,
-    FONT_ICONS,
     FONT_TIME,
     FONT_BODY_BATTERY,
     FONT_TEXT,
@@ -57,13 +49,6 @@ module FontCatalog {
     const TIME_DIGIT_ADVANCE = 58;
     const TIME_COLON_ADVANCE = 29;
 
-    // Icons are one glyph each in the icon font,
-    // 21 px square, at these Private Use Area code points.
-    const ICON_BOLT = 0xE000;
-    const ICON_STRESS = 0xE001;
-    const ICON_HEART = 0xE002;
-    const ICON_FOOT = 0xE003;
-
     // Built on first use, then kept.
     var _entries as Array<FontEntry>? = null;
 
@@ -71,77 +56,20 @@ module FontCatalog {
         return entries()[index(id)];
     }
 
-    (:v1)
     function index(id as FontId) as Number {
         return id as Number;
     }
 
-    (:nov1)
-    function index(id as FontId) as Number {
-        return (id as Number) - FONT_TIME;
-    }
-
-    // Only the active face's fonts, or both faces' fonts in tests.
     function entries() as Array<FontEntry> {
         var all = _entries;
         if (all == null) {
             all = [] as Array<FontEntry>;
-            addLegacy(all);
             addWellface2(all);
             _entries = all;
         }
         return all;
     }
 
-    (:v1)
-    function addLegacy(all as Array<FontEntry>) as Void {
-        // BigShouldersDisplay-ExtraBold 74 px.
-        all.add(new FontEntry(Rez.Fonts.V1Time, "V1Time",
-            "0123456789:",
-            { '0' => 36, '1' => 36, '2' => 36, '3' => 36, '4' => 36, '5' => 36, '6' => 36, '7' => 36, '8' => 36, '9' => 36, ':' => 18 } as Dictionary<Char, Number>,
-            73, 59, 0));
-        // Manrope-ExtraBold 15 px.
-        all.add(new FontEntry(Rez.Fonts.Date, "Date",
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/ ",
-            { 'A' => 12, 'B' => 12, 'C' => 13, 'D' => 13, 'E' => 11, 'F' => 10, 'G' => 13, 'H' => 13, 'I' => 6, 'J' => 10, 'K' => 12, 'L' => 10, 'M' => 15, 'N' => 13, 'O' => 13, 'P' => 12, 'Q' => 13, 'R' => 12, 'S' => 12, 'T' => 11, 'U' => 13, 'V' => 12, 'W' => 17, 'X' => 12, 'Y' => 11, 'Z' => 12, '0' => 12, '1' => 9, '2' => 11, '3' => 11, '4' => 11, '5' => 11, '6' => 11, '7' => 10, '8' => 11, '9' => 11, '/' => 9, ' ' => 5 } as Dictionary<Char, Number>,
-            16, 11, 2));
-        // Manrope-ExtraBold 42 px.
-        all.add(new FontEntry(Rez.Fonts.NumberLarge, "NumberLarge",
-            "0123456789-",
-            { '0' => 28, '1' => 19, '2' => 25, '3' => 25, '4' => 26, '5' => 25, '6' => 26, '7' => 23, '8' => 26, '9' => 26, '-' => 18 } as Dictionary<Char, Number>,
-            45, 30, 0));
-        // Manrope-ExtraBold 23 px.
-        all.add(new FontEntry(Rez.Fonts.NumberMedium, "NumberMedium",
-            "0123456789-",
-            { '0' => 16, '1' => 10, '2' => 14, '3' => 14, '4' => 14, '5' => 14, '6' => 14, '7' => 13, '8' => 14, '9' => 14, '-' => 10 } as Dictionary<Char, Number>,
-            25, 17, 0));
-        // Manrope-ExtraBold 19 px.
-        all.add(new FontEntry(Rez.Fonts.NumberSmall, "NumberSmall",
-            "0123456789.-",
-            { '0' => 13, '1' => 9, '2' => 11, '3' => 11, '4' => 12, '5' => 11, '6' => 12, '7' => 10, '8' => 12, '9' => 12, '.' => 6, '-' => 8 } as Dictionary<Char, Number>,
-            20, 14, 0));
-        // Manrope-ExtraBold 16 px.
-        all.add(new FontEntry(Rez.Fonts.NumberXSmall, "NumberXSmall",
-            "0123456789.-",
-            { '0' => 11, '1' => 7, '2' => 10, '3' => 9, '4' => 10, '5' => 9, '6' => 10, '7' => 9, '8' => 10, '9' => 10, '.' => 5, '-' => 7 } as Dictionary<Char, Number>,
-            17, 12, 0));
-        // Manrope-Bold 13 px.
-        all.add(new FontEntry(Rez.Fonts.Goal, "Goal",
-            "0123456789./ ",
-            { '0' => 9, '1' => 6, '2' => 8, '3' => 8, '4' => 8, '5' => 8, '6' => 8, '7' => 7, '8' => 8, '9' => 8, '.' => 4, '/' => 6, ' ' => 3 } as Dictionary<Char, Number>,
-            14, 9, 0));
-        // The icon font, 21 px.
-        all.add(new FontEntry(Rez.Fonts.Icons, "Icons",
-            "" + (0xE000).toChar() + (0xE001).toChar() + (0xE002).toChar() + (0xE003).toChar(),
-            { (0xE000).toChar() => 21, (0xE001).toChar() => 21, (0xE002).toChar() => 21, (0xE003).toChar() => 21 } as Dictionary<Char, Number>,
-            21, 21, 0));
-    }
-
-    (:nov1)
-    function addLegacy(all as Array<FontEntry>) as Void {
-    }
-
-    (:wellface2)
     function addWellface2(all as Array<FontEntry>) as Void {
         // Wellface2-Time 145 px.
         all.add(new FontEntry(Rez.Fonts.Time, "Time",
@@ -163,9 +91,5 @@ module FontCatalog {
             "0123456789%",
             { '0' => 9, '1' => 6, '2' => 9, '3' => 8, '4' => 9, '5' => 9, '6' => 9, '7' => 8, '8' => 9, '9' => 9, '%' => 13 } as Dictionary<Char, Number>,
             18, 11, 0));
-    }
-
-    (:nowellface2)
-    function addWellface2(all as Array<FontEntry>) as Void {
     }
 }

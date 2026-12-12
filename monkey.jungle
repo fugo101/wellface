@@ -11,8 +11,6 @@ base.resourcePath = resources
 
 # The round-416x416 family builds source-round-416x416 and the 416-only tests
 # in tests-round-416x416. A size with no folders fails to compile (M12).
-# Listing the Wellface 2 resource paths explicitly leaves the V1 resources
-# in resources-round-* out of this build.
 round-416x416.sourcePath = $(round-416x416.sourcePath);source-round-416x416;tests-round-416x416
 round-360x360.sourcePath = $(round-360x360.sourcePath);source-round-360x360
 round-416x416.resourcePath = $(base.resourcePath);resources-wellface2/round-416x416
@@ -20,4 +18,4 @@ round-360x360.resourcePath = $(base.resourcePath);resources-wellface2/round-360x
 
 # Overlays enable timing, debug logging or tests as needed.
 # The timing build adds timing.jungle to swap in (:timing) for (:notiming).
-base.excludeAnnotations = timing;capture;v1;diagnostics;nowellface2
+base.excludeAnnotations = timing;capture;diagnostics

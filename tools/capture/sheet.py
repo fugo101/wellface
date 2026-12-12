@@ -1,56 +1,26 @@
-"""Tiles one device's theme captures into a contact sheet, for review by eye.
+"""Compare one device's catalog captures with the design SVGs in a standalone HTML sheet.
 
-Usage: sheet.py <out dir> <device> <sheet.png> [--crop L,T,R,B] [--width N]
-       sheet.py <out dir> <device> <sheet.html> --w2 [--crop L,T,R,B] [--width N]
-Reads <out dir>/<device>/<theme>/frame1.png (high power) and frame12.png
-(Always On) for every theme of source/v1/Theme.mc, as legacy runs of scripts/capture.sh
-lay them out, and writes one PNG: the themes in source/v1/Theme.mc's order,
-five to a row, each theme's high-power capture above its Always On capture,
-each tile labelled with its theme and scenario. A missing capture leaves its
-tile empty, with "missing" in its label.
-  --crop L,T,R,B  crops every capture to this box, in the capture's pixels
-                  (for example to the watch's screen); without it, the
-                  window's title bar and status bar are cut off. The
-                  screen's box is the display location in the device's
-                  simulator.json, times the display scale, moved by the
-                  window's frame: on a 2x display, 229,520,1061,1352 for
-                  fr265 and 227,486,947,1206 for fr265s.
-  --width N       each tile's width in pixels (default 360); the height
-                  follows the crop's aspect ratio.
-  --w2            writes a standalone HTML sheet with the catalog captures
-                  beside their design SVGs. Crop simulator windows to the
-                  square screen. Snap-boundary captures have a separate check.
-Run it with the repo's .venv: .venv/bin/python -I tools/capture/sheet.py ...
+Usage: sheet.py <out dir> <device> <sheet.html> [--w2] [--crop L,T,R,B] [--width N]
+  --crop L,T,R,B  crops simulator windows to the square screen. On a 2x
+                  display, use 229,520,1061,1352 for fr265 and
+                  227,486,947,1206 for fr265s.
+  --w2            optional catalog-mode flag.
+  --width N       maximum width per image in pixels (default 360).
+
+Run with .venv/bin/python -I after scripts/capture.sh <out dir> --w2 all.
 Exits 1 if any capture is missing, 2 on a usage error, else 0.
 """
 
 from __future__ import annotations
 
 import base64
-import re
 import runpy
 import sys
 from html import escape
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
-
-THEME_FILE = Path(__file__).resolve().parents[2] / "source" / "v1" / "Theme.mc"
-SCENARIOS = (("frame1", "high power"), ("frame12", "Always On"))
-COLUMNS = 5
-# Rows cut off the top (title bar) and bottom (status bar) without --crop,
-# as a fraction of the capture's height, as in compare.py.
-BARS = 0.035
-LABEL = 28
-PAD = 8
-
-
-def themes() -> list[str]:
-    names = re.findall(r'^[ \t]*const [A-Z]+ = "([a-z]+)";$', THEME_FILE.read_text(), re.M)
-    if not names:
-        sys.exit(f"no theme names found in {THEME_FILE}")
-    return names
+from PIL import Image
 
 
 def usage(message: str) -> int:
@@ -63,10 +33,10 @@ def inline_image(data: bytes, mime: str, label: str) -> str:
     return f'<img alt="{escape(label)}" src="data:image/{mime};base64,{encoded}">'
 
 
-def w2_sheet(out: Path, device: str, sheet: Path, crop: tuple[int, ...] | None, width: int) -> int:
+def write_sheet(out: Path, device: str, sheet: Path, crop: tuple[int, ...] | None, width: int) -> int:
     scenarios = runpy.run_path(str(Path(__file__).with_name("scenarios.py")))
     if device not in scenarios["DEVICE_SIZES"] or sheet.suffix != ".html":
-        return usage("--w2 needs fr265 or fr265s and a .html output path")
+        return usage("expected fr265 or fr265s and a .html output path")
     size = scenarios["DEVICE_SIZES"][device]
     frames = scenarios["catalog_frames"](scenarios["read_spec"](), device)
     sections = []
@@ -119,8 +89,7 @@ def w2_sheet(out: Path, device: str, sheet: Path, crop: tuple[int, ...] | None, 
 
 def main() -> int:
     args = sys.argv[1:]
-    w2 = "--w2" in args
-    if w2:
+    if "--w2" in args:
         args.remove("--w2")
     crop: tuple[int, ...] | None = None
     width = 360
@@ -140,51 +109,9 @@ def main() -> int:
     except (IndexError, ValueError):
         return usage("--crop takes L,T,R,B with L < R and T < B; --width a positive number")
     if len(args) != 3:
-        return usage("expected <out dir> <device> <sheet.png>")
+        return usage("expected <out dir> <device> <sheet.html>")
     out, device, sheet = Path(args[0]), args[1], Path(args[2])
-    if w2:
-        return w2_sheet(out, device, sheet, crop, width)
-
-    names = themes()
-    tiles: dict[tuple[str, str], Image.Image] = {}
-    for theme in names:
-        for scenario, _ in SCENARIOS:
-            path = out / device / theme / f"{scenario}.png"
-            if not path.exists():
-                continue
-            with Image.open(path) as file:
-                image = file.convert("RGB")
-            box = crop or (0, int(image.height * BARS), image.width,
-                           int(image.height * (1 - BARS)))
-            image = image.crop(box)
-            tiles[theme, scenario] = image.resize(
-                (width, round(image.height * width / image.width)), Image.LANCZOS)
-    if not tiles:
-        print(f"no captures found under {out / device}")
-        return 1
-
-    height = max(t.height for t in tiles.values())
-    cell_w, cell_h = width + PAD, height + LABEL + PAD
-    rows = -(-len(names) // COLUMNS) * len(SCENARIOS)
-    canvas = Image.new("RGB", (COLUMNS * cell_w + PAD, rows * cell_h + PAD), "white")
-    draw = ImageDraw.Draw(canvas)
-    font = ImageFont.load_default(size=LABEL - 10)
-    missing = 0
-    for t, theme in enumerate(names):
-        for s, (scenario, mode) in enumerate(SCENARIOS):
-            x = PAD + (t % COLUMNS) * cell_w
-            y = PAD + ((t // COLUMNS) * len(SCENARIOS) + s) * cell_h
-            tile = tiles.get((theme, scenario))
-            label = f"{device} {theme}, {mode} ({scenario})"
-            if tile is None:
-                missing += 1
-                label += ": missing"
-            else:
-                canvas.paste(tile, (x, y + LABEL))
-            draw.text((x, y + 4), label, fill="black", font=font)
-    canvas.save(sheet)
-    print(f"wrote {sheet} ({len(tiles)} captures, {missing} missing)")
-    return 1 if missing else 0
+    return write_sheet(out, device, sheet, crop, width)
 
 
 if __name__ == "__main__":

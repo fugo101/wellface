@@ -1,4 +1,2 @@
 # The timing capture uses real Timing and leaves out capture counters.
-base.excludeAnnotations = notiming;capture;nowellface2;v1;appview
-round-416x416.resourcePath = $(base.resourcePath);../../resources-wellface2/round-416x416
-round-360x360.resourcePath = $(base.resourcePath);../../resources-wellface2/round-360x360
+base.excludeAnnotations = notiming;capture;appview

@@ -4,7 +4,6 @@ import Toybox.Lang;
 
 // The data a frame is computed from. Built by the data reader from the
 // watch's clock and sensors; FaceModel never reads them itself.
-(:wellface2)
 class Snapshot {
     // The clock, read on every update. 0-23, whatever the watch's 12/24 h
     // setting is.
@@ -47,7 +46,6 @@ class Snapshot {
 // baseline: FaceModel.lineTop), the side it is justified to, the font, the
 // tracking (px added between glyphs, not after the last one) and the color.
 // An empty string is not drawn.
-(:wellface2)
 class TextPart {
     public var text as String = "";
     public var x as Number = 0;
@@ -66,7 +64,6 @@ class TextPart {
 }
 
 // A filled circle (pen 0) or a circle outline.
-(:wellface2)
 class CirclePart {
     public var x as Number = Layout.CENTER_X;
     public var y as Number = Layout.CENTER_Y;
@@ -81,7 +78,6 @@ class CirclePart {
     }
 }
 
-(:wellface2)
 class RectBounds {
     public var x as Number;
     public var y as Number;
@@ -97,7 +93,6 @@ class RectBounds {
 }
 
 // A filled rectangle (pen 0) or an outline, with square or rounded corners.
-(:wellface2)
 class RectPart extends RectBounds {
     public var corner as Number;
     public var pen as Number;
@@ -113,7 +108,6 @@ class RectPart extends RectBounds {
 }
 
 // The well circle filled through a clip from the snapped level down.
-(:wellface2)
 class PoolPart {
     public var circle as CirclePart;
     public var clip as RectBounds;
@@ -124,7 +118,6 @@ class PoolPart {
     }
 }
 
-(:wellface2)
 class LinePart {
     public var x1 as Number;
     public var y1 as Number;
@@ -146,7 +139,6 @@ class LinePart {
 
 // The theme-dependent disc, well, lip and unlit goal ticks. Tick arrays
 // run from the foot of each arc toward twelve.
-(:wellface2)
 class StaticLayer {
     public var background as CirclePart;
     public var well as CirclePart;
@@ -172,7 +164,6 @@ class StaticLayer {
 }
 
 // One glyph, positioned at the anchor the design draws its icon around.
-(:wellface2)
 class IconPart {
     public var kind as IconKind;
     public var x as Number = 0;
@@ -185,7 +176,6 @@ class IconPart {
     }
 }
 
-(:wellface2)
 class BbReadoutPart {
     public var number as TextPart = new TextPart(FONT_BODY_BATTERY, Graphics.TEXT_JUSTIFY_LEFT, 0);
     public var bolt as IconPart;
@@ -200,7 +190,6 @@ class BbReadoutPart {
     }
 }
 
-(:wellface2)
 class GoalArcPart {
     public var number as TextPart = new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, 0);
     public var anchorX as Number;
@@ -217,7 +206,6 @@ class GoalArcPart {
 // How many ticks to light from the foot of each arc. Kept apart from both
 // the unlit ticks and the goal numbers and icons because only a count
 // change needs to rebuild the static buffer (Q74).
-(:wellface2)
 class LitTicksPart {
     public var left as Number;
     public var right as Number;
@@ -230,7 +218,6 @@ class LitTicksPart {
 
 // The high-power frame: what to draw. FaceModel fills in every member and
 // updates a frame and its existing parts in place.
-(:wellface2)
 class Frame {
     public var staticLayer as StaticLayer;
     public var leftArc as GoalArcPart = new GoalArcPart(Layout.STEPS_X, false);
@@ -270,7 +257,6 @@ class Frame {
 
 // The Always On frame (Q67, Q68): the time and the date only, on black, in
 // the AOD ink, all moved by the burn-in shift of the current minute.
-(:wellface2)
 class AodFrame {
     public var time as TextPart = new TextPart(FONT_TIME, Graphics.TEXT_JUSTIFY_CENTER, 0);
     public var weekday as TextPart =
@@ -286,7 +272,6 @@ class AodFrame {
 }
 
 // One field's circular long-press area and the Garmin page it opens (Q71).
-(:wellface2)
 class LongPressTarget {
     public var field as Field;
     public var x as Number;
@@ -307,7 +292,6 @@ class LongPressTarget {
 // Pure logic: everything the face shows is decided here, from a snapshot
 // and a resolved face config, with integer math only. This is the face's
 // only test seam.
-(:wellface2)
 module FaceModel {
     const AOD_BLACK = Graphics.COLOR_BLACK;
     // Indexed by the weekday number - 1 (1 = Sunday).
@@ -411,7 +395,6 @@ module FaceModel {
         return update(null, snapshot, config, CHANGE_ALL);
     }
 
-    (:wellface2)
     function drawBudget(frame as Frame or AodFrame) as DrawBudget {
         // One text call for time and one for each of the two tracked date parts.
         var clock = textCalls(frame.time) + textCalls(frame.weekday) + textCalls(frame.date);
@@ -451,22 +434,18 @@ module FaceModel {
         return new DrawBudget(staticCalls, minuteCalls, secondCalls);
     }
 
-    (:wellface2)
     function textCalls(part as TextPart) as Number {
         return part.text.length() > 0 ? 1 : 0;
     }
 
-    (:wellface2)
     function iconCalls(part as IconPart?) as Number {
         return part == null ? 0 : 1;
     }
 
-    (:wellface2)
     function rectCalls(part as RectPart?) as Number {
         return part == null ? 0 : 1;
     }
 
-    (:wellface2)
     function bubbleCalls(bubble as BubblePart) as Number {
         // The moat, optional circles and progress, and the glyph and number.
         return 1 + (bubble.track == null ? 0 : 1) + (bubble.fill == null ? 0 : 1)
@@ -532,7 +511,6 @@ module FaceModel {
         return frame;
     }
 
-    (:wellface2)
     function setBattery(part as BatteryPart, value as Number?, theme as Theme) as Void {
         var color = theme.gray;
         if (value != null && value <= Layout.BATTERY_RED_END) {
@@ -577,7 +555,6 @@ module FaceModel {
         }
     }
 
-    (:wellface2)
     function setBubble(bubble as BubblePart, metric as Metric, snapshot as Snapshot,
             theme as Theme) as Void {
         var kind = Metrics.bubbleIcon(metric);
@@ -591,7 +568,6 @@ module FaceModel {
         }
     }
 
-    (:wellface2)
     function setHeartRate(bubble as BubblePart, value as Number?, bounds as Array<Number>?,
             theme as Theme) as Void {
         var zone = 0;
@@ -606,7 +582,6 @@ module FaceModel {
         bubble.icon.color = color;
     }
 
-    (:wellface2)
     function setStress(bubble as BubblePart, value as Number?, theme as Theme) as Void {
         var critical = value != null && value > Layout.STRESS_THRESHOLDS[1];
         var color = theme.accent;

@@ -8,7 +8,6 @@ import Toybox.Lang;
 // theme and size are not part of its snapshot. Only the test build (test.jungle) and the capture
 // build (tools/capture/monkey.jungle) compile this folder; the release build
 // leaves it out.
-(:wellface2)
 module CatalogSnapshots {
     // 416: mint, volt, aqua, glacier, lavender, platinum; 360: mint
     function normal() as Snapshot {
@@ -491,7 +490,7 @@ module CatalogSnapshots {
     }
 }
 
-(:test :wellface2)
+(:test)
 module CatalogBudgetSamples {
     // Sample name, snapshot and size-independent adjusted draw totals.
     function awake() as Array<[String, Snapshot, String]> {

@@ -2,7 +2,7 @@ import Toybox.Complications;
 import Toybox.Lang;
 import Toybox.System;
 
-(:wellface2, :appview, :diagnostics)
+(:appview, :diagnostics)
 module Diagnostics {
     function clockRead(highPower as Boolean) as Void {
         read(highPower, "System.getClockTime");
@@ -35,7 +35,7 @@ module Diagnostics {
     }
 }
 
-(:wellface2, :appview, :nodiagnostics)
+(:appview, :nodiagnostics)
 module Diagnostics {
     function clockRead(highPower as Boolean) as Void {
     }

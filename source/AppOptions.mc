@@ -1,7 +1,7 @@
 import Toybox.Lang;
 
 // A separate jungle can replace these options for simulator verification.
-(:wellface2, :appview, :defaultappoptions)
+(:appview, :defaultappoptions)
 module AppOptions {
     const FULL_REPAINT = false;
 

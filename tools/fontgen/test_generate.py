@@ -49,13 +49,12 @@ def bitmap_metrics(size, role):
 class FontGenerationTest(unittest.TestCase):
     def test_forced_cells_center_the_original_advance(self):
         path = DESIGN / "fonts" / "SairaExtraCondensed-SemiBold.ttf"
-        source = fontgen.SourceFont(path, path.stem, "Saira", b"", "")
+        source = fontgen.SourceFont(path, path.stem)
         natural, _ = fontgen.render_font(
             fontgen.FontSpec("Time", "time", "TIME", "", 145, "14:"), source)
         forced, _ = fontgen.render_font(
             fontgen.FontSpec("Time", "time", "TIME", "", 145, "14:",
-                             tabular_advance=58, cells={":": 29},
-                             center_on_exact_advance=True), source)
+                             tabular_advance=58, cells={":": 29}), source)
         self.assertEqual([g.xadvance for g in forced], [58, 58, 29])
         # The source advances at 145 px are 36.975, 56.695 and 29.435.
         self.assertEqual([g.xoffset - n.xoffset for g, n in zip(forced, natural, strict=True)],

@@ -3,7 +3,6 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-(:wellface2)
 class Wellface2CaptureView extends WatchUi.WatchFace {
     private const MAX_SETTLING = 5;
     private var _config as ResolvedFaceConfig;

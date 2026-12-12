@@ -4,7 +4,7 @@ import Toybox.System;
 import Toybox.WatchUi;
 
 // Drives the model and the renderer from the watch face's lifecycle.
-(:wellface2, :appview)
+(:appview)
 class WellfaceView extends WatchUi.WatchFace {
     private var _config as ResolvedFaceConfig;
     private var _reader as DataReader;

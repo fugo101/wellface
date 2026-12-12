@@ -3,7 +3,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-(:wellface2, :appview)
+(:appview)
 class WellfaceDelegate extends WatchUi.WatchFaceDelegate {
     private var _view as WellfaceView;
 
