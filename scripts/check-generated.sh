@@ -3,7 +3,8 @@
 # Regenerates layouts in a temporary tree and checks them against this tree.
 # Also compares layout constants against the design spec. With the pinned
 # design fonts and .venv, it compares every bitmap font, its declarations
-# and metrics, the golden values and catalog snapshots byte for byte.
+# and metrics (PNG pages by pixels), the golden values and catalog snapshots
+# byte for byte.
 # Exit 1 for differences, 2 for a generator failure.
 set -euo pipefail
 
@@ -69,12 +70,29 @@ if [[ ! -f "$design_fonts/SairaExtraCondensed-SemiBold.ttf" || ! -f "$design_fon
 elif [[ ! -x "$golden_python" ]]; then
     echo "skip: fonts, $golden and $snapshots not checked (no .venv: run scripts/gen-golden.sh once)"
 else
+    # same_font_file <generated> <checked-in>: PNG pages are compared by size,
+    # mode, palette and pixels, because the zlib bundled with Pillow differs
+    # between macOS and Linux and compresses the same pixels to different
+    # bytes. Every other file is compared byte for byte.
+    same_font_file() {
+        [[ -e "$2" ]] || return 1
+        if [[ "$1" == *.png ]]; then
+            "$golden_python" -I -c '
+import sys
+from PIL import Image
+a, b = (Image.open(p) for p in sys.argv[1:])
+same = (a.size, a.mode, a.getpalette()) == (b.size, b.mode, b.getpalette()) and a.tobytes() == b.tobytes()
+sys.exit(0 if same else 1)' "$1" "$2"
+        else
+            cmp -s "$1" "$2"
+        fi
+    }
     for size in "${sizes[@]+"${sizes[@]}"}"; do
         run "fonts $size" "$golden_python" -I "$ROOT/tools/fontgen/generate.py" "$size" "$work"
         for path in "$work/resources-round-$size/fonts/"* "$work/resources-wellface2/round-$size/"* \
                     "$work/source-round-$size/"{FontCatalog,Wellface2Fonts}.mc "$work/licenses/OFL-Saira.txt"; do
             file="${path#"$work/"}"
-            if ! cmp -s "$path" "$ROOT/$file"; then
+            if ! same_font_file "$path" "$ROOT/$file"; then
                 echo "$file differs or is missing: regenerate with scripts/gen-fonts.sh $size" >&2
                 status=1
             fi

@@ -58,7 +58,7 @@ The generator takes `TIME_SIZE`, `BB_SIZE`, `TEXT_SIZE` and `SMALL_SIZE` from ea
 
 `source-round-<W>x<H>/FontCatalog.mc` contains the text resources, glyph sets, advances, baselines, cap heights and time cell widths. The model uses the same metrics as the renderer. `Wellface2Fonts.mc` defines the date and icon resources, icon anchor and glyph codes. The font loader loads each requested font once.
 
-After generating, run `.venv/bin/python -I -m unittest discover -s tools/fontgen -p 'test_*.py'` to check both sizes against the design. With the design fonts and `.venv` available, `scripts/check-generated.sh` compares the regenerated bitmaps, declarations and metrics byte for byte.
+After generating, run `.venv/bin/python -I -m unittest discover -s tools/fontgen -p 'test_*.py'` to check both sizes against the design. With the design fonts and `.venv` available, `scripts/check-generated.sh` compares the regenerated bitmaps by pixels (Pillow's zlib compresses them differently on macOS and Linux) and the declarations and metrics byte for byte.
 
 ## Golden values (Wellface 2)
 
