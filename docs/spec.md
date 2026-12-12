@@ -47,6 +47,8 @@ The pool interpolates between empty and full heights, then snaps in two-pixel st
 
 Heart rate below zone 1 uses a gray heart with an empty track. The five zones use gray, blue, green, orange and red in Garmin order. Stress uses the accent through 50, orange from 51 to 75, and a red bubble with black ink from 76 to 100. Missing heart rate or stress uses an empty track, a gray icon and dashes. Battery is gray above 20%, orange from 11% to 20% and red through 10%. A missing battery shows an empty outline and two gray dashes.
 
+Color rule (Q75, option A): a heart-rate color is an effort zone, never a warning; the warnings are the stress, Body Battery capsule and battery states. Each bubble's icon and position name its metric, so the zone-4 orange beside a stress warning reads as two different things. At Body Battery 14 or below, up to four reds can show at once (capsule, battery, stress and heart-rate zone 5); each is a separate real state and none takes priority.
+
 ## Themes and fonts
 
 Mint is the default. Volt, Aqua, Glacier, Lavender and Platinum are the other themes. The accent supplies the background at ×0.20, well at ×0.07, pool at ×0.36, lip at ×0.45, goal tracks at ×0.55 and seconds at ×0.75. Volt uses ×0.30 for its pool and Lavender uses ×0.008 for its well. Warning orange and red, zone colors and neutral inks are fixed. [Theme.mc](../source/Theme.mc) holds the rounded RGB values.
