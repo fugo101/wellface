@@ -523,6 +523,7 @@ class Drawing:
         self.style = self.node("style")
         self.defs = self.node("defs")
         self.shapes = []
+        self.rectangles = {}
         self.texts = []
         self.icon_anchors = {}
         self.clips = {}
@@ -563,7 +564,8 @@ class Drawing:
             self.count(role, "drawRoundedRectangle" if corner else "drawRectangle")
         if fill != "none":
             self.count(role, "fillRoundedRectangle" if corner else "fillRectangle")
-        self.node("rect", x=x, y=y, width=w, height=h, fill=fill, **attrs)
+        rect = self.node("rect", x=x, y=y, width=w, height=h, fill=fill, **attrs)
+        self.rectangles.setdefault(role, []).append(rect)
         if corner and corner * 2 == h and w >= h:
             points = ((x + corner, y + corner), (x + w - corner, y + corner))
             self.shapes.append(Shape(role, points, corner + pen / 2, stroke if fill == "none" else fill))
@@ -857,6 +859,7 @@ def draw_bb(art, snapshot, g, palette):
             art.rect("bb-capsule", capsule.left + 1, capsule.top + 1, width - 2, height - 2,
                      "none", pen=2, stroke=color, corner=height / 2 - 1)
     art.polygon("bb-bolt", vertices, bolt_color)
+    art.icon_anchors["bb-bolt"] = (bolt_x, y)
     art.text("bb", value, start + g.bolt_gap + g.bolt_cell, y + g.bb_baseline_drop,
              SMALL, g.bb_size, ink)
 

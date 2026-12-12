@@ -42,6 +42,15 @@ class PointRecord(unittest.TestCase):
         self.assertEqual(grammar.point(-4, 0), "P(-4,0)")
 
 
+class RectangleRecords(unittest.TestCase):
+    def test_box_lists_only_position_and_size(self):
+        self.assertEqual(grammar.box(0, 326, 416, 90), "B(0,326,416,90)")
+
+    def test_rectangle_adds_corner_pen_and_color(self):
+        self.assertEqual(grammar.rectangle(167, 337, 82, 42, 21, 2, "#ff8a3d"),
+                         "R(167,337,82,42,21,2,FF8A3D)")
+
+
 class HitTargetRecord(unittest.TestCase):
     def test_lists_center_radius_and_complication_type(self):
         self.assertEqual(grammar.hit_target(20, 30, 10, 1), "H(20,30,10,1)")

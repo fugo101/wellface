@@ -58,6 +58,33 @@ module FrameEquality {
         } as Dictionary<String, String>;
     }
 
+    function poolSection(f as Frame) as Dictionary<String, String> {
+        var pool = f.pool;
+        return {
+            "pool" => pool == null ? "none" : circle(pool.circle),
+            "pool-clip" => pool == null ? "none" : box(pool.clip)
+        } as Dictionary<String, String>;
+    }
+
+    function waterlineSection(f as Frame) as Dictionary<String, String> {
+        var parts = {} as Dictionary<String, String>;
+        for (var i = 0; i < f.waterline.size(); i++) {
+            parts["waterline-" + i] = rectangle(f.waterline[i]);
+        }
+        return parts;
+    }
+
+    function bbReadoutSection(f as Frame) as Dictionary<String, String> {
+        var readout = f.bbReadout;
+        return {
+            "bb" => text(readout.number),
+            "bb-bolt" => icon(readout.bolt),
+            "bb-capsule-box" => box(readout.capsuleBounds),
+            "bb-capsule-fill" => rectangle(readout.capsuleFill),
+            "bb-capsule-outline" => rectangle(readout.capsuleOutline)
+        } as Dictionary<String, String>;
+    }
+
     // The Always On section of a frame: its records by part name.
     function aodSection(f as AodFrame) as Dictionary<String, String> {
         return {
@@ -74,8 +101,7 @@ module FrameEquality {
     }
 
     // One comparison per awake FramePart. AOD and the fixed static geometry
-    // have separate sections. Add the reserved parts' comparisons with their
-    // content in W2-10 and W2-11.
+    // have separate sections. The battery and bubbles are reserved for W2-11.
     function framePartEqual(part as Number, a as Frame, b as Frame) as Boolean {
         switch (part) {
             case PART_TIME: return text(a.time).equals(text(b.time));
@@ -86,9 +112,9 @@ module FrameEquality {
                 return a.litTicks.left == b.litTicks.left && a.litTicks.right == b.litTicks.right;
             case PART_LEFT_ARC: return goalArcsEqual(a.leftArc, b.leftArc);
             case PART_RIGHT_ARC: return goalArcsEqual(a.rightArc, b.rightArc);
-            case PART_POOL:
-            case PART_WATERLINE:
-            case PART_BB_READOUT:
+            case PART_POOL: return sectionsEqual(poolSection(a), poolSection(b));
+            case PART_WATERLINE: return sectionsEqual(waterlineSection(a), waterlineSection(b));
+            case PART_BB_READOUT: return sectionsEqual(bbReadoutSection(a), bbReadoutSection(b));
             case PART_BATTERY:
             case PART_STRESS:
             case PART_HR:
@@ -122,7 +148,9 @@ module FrameEquality {
 
     // The frame's changing sections, in one string for comparison and diagnostics.
     function describeFrame(f as Frame) as String {
-        return describe(clockSection(f)) + "|" + describe(goalSection(f));
+        return describe(clockSection(f)) + "|" + describe(goalSection(f))
+            + "|" + describe(poolSection(f)) + "|" + describe(waterlineSection(f))
+            + "|" + describe(bbReadoutSection(f));
     }
 
     function describeAod(f as AodFrame) as String {
@@ -133,7 +161,9 @@ module FrameEquality {
     // order.
     function describe(section as Dictionary<String, String>) as String {
         var parts = ["time", "seconds", "weekday", "date", "offset",
-            "steps", "steps-icon", "steps-lit", "im", "im-icon", "im-lit"] as Array<String>;
+            "steps", "steps-icon", "steps-lit", "im", "im-icon", "im-lit", "pool", "pool-clip",
+            "waterline-0", "waterline-1", "waterline-2", "waterline-3",
+            "bb", "bb-bolt", "bb-capsule-box", "bb-capsule-fill", "bb-capsule-outline"] as Array<String>;
         var out = "";
         for (var i = 0; i < parts.size(); i++) {
             var record = section[parts[i]];
@@ -165,6 +195,18 @@ module FrameEquality {
             + part.color.format("%06X") + ")";
     }
 
+    function box(part as RectBounds) as String {
+        return "B(" + part.x + "," + part.y + "," + part.width + "," + part.height + ")";
+    }
+
+    function rectangle(part as RectPart?) as String {
+        if (part == null) {
+            return "none";
+        }
+        return "R(" + part.x + "," + part.y + "," + part.width + "," + part.height + ","
+            + part.corner + "," + part.pen + "," + part.color.format("%06X") + ")";
+    }
+
     function line(part as LinePart) as String {
         return "L(" + part.x1 + "," + part.y1 + "," + part.x2 + "," + part.y2 + ","
             + part.pen + "," + part.color.format("%06X") + ")";
@@ -174,7 +216,8 @@ module FrameEquality {
         if (part == null) {
             return "none";
         }
-        var kind = part.kind == ICON_FOOTPRINT ? "footprint" : "chevron";
+        var kind = part.kind == ICON_BOLT ? "bolt"
+            : (part.kind == ICON_FOOTPRINT ? "footprint" : "chevron");
         return "I(" + kind + "," + part.x + "," + part.y + "," + part.color.format("%06X") + ")";
     }
 

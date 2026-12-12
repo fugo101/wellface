@@ -78,6 +78,46 @@ class CirclePart {
     }
 }
 
+class RectBounds {
+    public var x as Number;
+    public var y as Number;
+    public var width as Number;
+    public var height as Number;
+
+    function initialize(x as Number, y as Number, width as Number, height as Number) {
+        self.x = x;
+        self.y = y;
+        self.width = width;
+        self.height = height;
+    }
+}
+
+// A filled rectangle (pen 0) or an outline, with square or rounded corners.
+class RectPart extends RectBounds {
+    public var corner as Number;
+    public var pen as Number;
+    public var color as Number;
+
+    function initialize(x as Number, y as Number, width as Number, height as Number,
+            corner as Number, pen as Number, color as Number) {
+        RectBounds.initialize(x, y, width, height);
+        self.corner = corner;
+        self.pen = pen;
+        self.color = color;
+    }
+}
+
+// The well circle filled through a clip from the snapped level down.
+class PoolPart {
+    public var circle as CirclePart;
+    public var clip as RectBounds;
+
+    function initialize(level as Number, color as Number) {
+        circle = new CirclePart(Layout.WELL_RADIUS, 0, color);
+        clip = new RectBounds(0, level, Layout.SCREEN_WIDTH, Layout.SCREEN_HEIGHT - level);
+    }
+}
+
 class LinePart {
     public var x1 as Number;
     public var y1 as Number;
@@ -117,13 +157,28 @@ class StaticLayer {
 
 // One glyph, positioned at the anchor the design draws its icon around.
 class IconPart {
-    public var kind as GoalIcon;
+    public var kind as IconKind;
     public var x as Number = 0;
-    public var y as Number = Layout.GOAL_ICON_Y;
+    public var y as Number;
     public var color as Number = 0;
 
-    function initialize(kind as GoalIcon) {
+    function initialize(kind as IconKind, y as Number) {
         self.kind = kind;
+        self.y = y;
+    }
+}
+
+class BbReadoutPart {
+    public var number as TextPart = new TextPart(FONT_BODY_BATTERY, Graphics.TEXT_JUSTIFY_LEFT, 0);
+    public var bolt as IconPart;
+    // The waterline reserves these bounds even when neither capsule piece draws.
+    public var capsuleBounds as RectBounds;
+    public var capsuleFill as RectPart? = null;
+    public var capsuleOutline as RectPart? = null;
+
+    function initialize(bounds as RectBounds, boltY as Number) {
+        capsuleBounds = bounds;
+        bolt = new IconPart(ICON_BOLT, boltY);
     }
 }
 
@@ -156,6 +211,9 @@ class Frame {
     public var leftArc as GoalArcPart = new GoalArcPart(Layout.STEPS_X, Graphics.TEXT_JUSTIFY_LEFT);
     public var rightArc as GoalArcPart = new GoalArcPart(Layout.IM_X, Graphics.TEXT_JUSTIFY_RIGHT);
     public var litTicks as LitTicksPart = new LitTicksPart();
+    public var pool as PoolPart? = null;
+    public var waterline as Array<RectPart> = [] as Array<RectPart>;
+    public var bbReadout as BbReadoutPart;
     // HH:MM as one string in the Time font, centered on the face: the
     // font's fixed digit and colon cells place each glyph.
     public var time as TextPart = new TextPart(FONT_TIME, Graphics.TEXT_JUSTIFY_CENTER, 0);
@@ -168,8 +226,9 @@ class Frame {
     public var date as TextPart =
         new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, Layout.DATE_TRACKING);
 
-    function initialize(staticLayer as StaticLayer) {
+    function initialize(staticLayer as StaticLayer, bbReadout as BbReadoutPart) {
         self.staticLayer = staticLayer;
+        self.bbReadout = bbReadout;
     }
 }
 
@@ -214,6 +273,8 @@ module FaceModel {
     // Indexed by the weekday number - 1 (1 = Sunday).
     const ENGLISH_WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"] as Array<String>;
     const MINUTES_PER_HOUR = 60;
+    const CAPSULE_TOP = Layout.HR_CENTER_Y + Layout.BUBBLE_RADIUS;
+    const CAPSULE_BOTTOM = CAPSULE_TOP + Layout.BB_CAPSULE_HEIGHT;
 
     // Indexed by Field. The geometry stays with the field when its metric changes.
     const TARGET_CENTERS = [
@@ -305,7 +366,8 @@ module FaceModel {
     // The high-power frame for a snapshot and a resolved face config,
     // recomputing only what `changes` (ChangeKind bits) can change: the
     // clock sets the time and the date, the second sets the seconds, and
-    // minute data sets the goal arcs and their lit counts.
+    // minute data sets the goal arcs and their lit counts, and the pool,
+    // waterline and readout.
     // `previous` is updated in place and returned; without one, a new frame
     // is computed in full. The result equals compute(snapshot, config)
     // provided `changes` covers every change since `previous` was computed
@@ -342,7 +404,163 @@ module FaceModel {
             frame.litTicks.right = setGoalArc(frame.rightArc, snapshot,
                 config.metricOf(FIELD_RIGHT_ARC), config.theme);
         }
+        // All three parts share the mapped reading and the reserved capsule box.
+        if ((parts & (PART_POOL | PART_WATERLINE | PART_BB_READOUT)) != 0) {
+            var value = Metrics.poolValue(config.metricOf(FIELD_POOL), snapshot);
+            setPoolParts(frame, value, config.theme);
+        }
         return frame;
+    }
+
+    function setPoolParts(frame as Frame, value as Number?, theme as Theme) as Void {
+        var level = value == null ? null : poolLevel(value);
+        var critical = value != null && value <= Layout.BB_RED_END;
+        var low = value != null && value <= Layout.BB_ORANGE_END;
+        var readiness = critical ? theme.red : (low ? theme.orange : theme.accent);
+        frame.pool = level == null ? null : new PoolPart(level, theme.pool);
+        var readout = frame.bbReadout;
+        frame.waterline = level == null || critical ? [] as Array<RectPart>
+            : waterlinePieces(level, readout.capsuleBounds, readiness);
+
+        var number = readout.number;
+        number.text = value == null ? "--" : value.format("%d");
+        var boltSpace = Layout.BOLT_CELL + Layout.BOLT_GAP;
+        var group = trackedWidth(number.text, number.font, number.tracking) + boltSpace;
+        // Half up on the group's start, which is a whole or half pixel.
+        var start = (2 * Layout.BB_CENTER_X - group + 1) / 2;
+        number.x = start + boltSpace;
+        readout.bolt.x = start + Layout.BOLT_CENTER_INSET;
+        number.color = value == null ? theme.white : (critical ? theme.ink : readiness);
+        readout.bolt.color = value == null ? theme.gray : number.color;
+
+        var box = readout.capsuleBounds;
+        var corner = box.height / 2;
+        readout.capsuleFill = low ? new RectPart(box.x, box.y, box.width, box.height,
+            corner, 0, critical ? theme.red : theme.well) : null;
+        // Center the 2 px outline 1 px in so it stays inside the reserved box.
+        readout.capsuleOutline = low && !critical
+            ? new RectPart(box.x + 1, box.y + 1, box.width - 2, box.height - 2,
+                corner - 1, 2, theme.orange) : null;
+    }
+
+    function poolLevel(value as Number) as Number {
+        var percent = Layout.PERCENT_MAX;
+        var step = Layout.LEVEL_STEP;
+        var raw = Layout.POOL_EMPTY_Y * percent
+            - value * (Layout.POOL_EMPTY_Y - Layout.POOL_FULL_Y);
+        var units = percent * step;
+        var rounded = step * ((raw + units / 2) / units);
+
+        // In doubled pixels, the 3 px band has an exact half-width.
+        var clearance = Layout.WATERLINE_PEN + 2 * Layout.WATERLINE_BUBBLE_GUARD;
+        if (2 * (rounded - CAPSULE_TOP).abs() < clearance) {
+            return snapAway(raw, CAPSULE_TOP, clearance);
+        }
+        if (2 * (rounded - CAPSULE_BOTTOM).abs() < clearance) {
+            return snapAway(raw, CAPSULE_BOTTOM, clearance);
+        }
+        return rounded;
+    }
+
+    function snapAway(raw as Number, edge as Number, clearance as Number) as Number {
+        var step = Layout.LEVEL_STEP;
+        var grid = 2 * step;
+        if (raw < edge * Layout.PERCENT_MAX) {
+            return step * ((2 * edge - clearance) / grid);
+        }
+        return step * ((2 * edge + clearance + grid - 1) / grid);
+    }
+
+    function waterlinePieces(level as Number, box as RectBounds, color as Number)
+            as Array<RectPart> {
+        var pen = Layout.WATERLINE_PEN;
+        var top = level - pen / 2;
+        var bottom = top + pen;
+        var radius = Layout.WELL_RADIUS;
+        // The nominal chord is at level + pen / 2, inset 1 px. Also limit
+        // the span to the chord at the rectangle's actual bottom corners.
+        var nominalDy = 2 * (level - Layout.CENTER_Y) + pen;
+        var nominalHalf = (floorRoot(4 * radius * radius - nominalDy * nominalDy, 2 * radius) - 2) / 2;
+        var bottomDy = bottom - Layout.CENTER_Y;
+        var bottomHalf = floorRoot(radius * radius - bottomDy * bottomDy, radius);
+        var half = nominalHalf < bottomHalf ? nominalHalf : bottomHalf;
+        var start = Layout.CENTER_X - half;
+        var right = Layout.CENTER_X + half;
+
+        // The gaps are ordered from the left bubble to the capsule to the
+        // right bubble. Carry the first available pixel through each gap.
+        var pieces = [] as Array<RectPart>;
+        start = breakAtBubble(pieces, start, right, top, Layout.HR_CENTER_X, Layout.HR_CENTER_Y, color);
+        if (bottom >= box.y && top <= box.y + box.height) {
+            addWaterlinePiece(pieces, start, right, box.x - Layout.WATERLINE_GAP, top, color);
+            var gapEnd = box.x + box.width + Layout.WATERLINE_GAP;
+            start = start > gapEnd ? start : gapEnd;
+        }
+        start = breakAtBubble(pieces, start, right, top, Layout.STRESS_CENTER_X,
+            Layout.STRESS_CENTER_Y, color);
+        addWaterlinePiece(pieces, start, right, right, top, color);
+        return pieces;
+    }
+
+    function breakAtBubble(pieces as Array<RectPart>, start as Number, right as Number,
+            top as Number, x as Number, y as Number, color as Number) as Number {
+        var bottom = top + Layout.WATERLINE_PEN;
+        var distance = top > y ? top - y : (bottom < y ? y - bottom : 0);
+        if (distance > Layout.BUBBLE_RADIUS + Layout.WATERLINE_BUBBLE_GUARD) {
+            return start;
+        }
+        var radius = Layout.BUBBLE_RADIUS + Layout.WATERLINE_GAP;
+        var square = radius * radius - distance * distance;
+        var half = floorRoot(square, radius);
+        // Round the gap outward on both ends to preserve the clearance.
+        if (half * half < square) {
+            half++;
+        }
+        addWaterlinePiece(pieces, start, right, x - half, top, color);
+        return start > x + half ? start : x + half;
+    }
+
+    function addWaterlinePiece(pieces as Array<RectPart>, start as Number, right as Number,
+            end as Number, top as Number, color as Number) as Void {
+        var width = (end < right ? end : right) - start;
+        if (width >= Layout.WATERLINE_MIN_PIECE) {
+            pieces.add(new RectPart(start, top, width, Layout.WATERLINE_PEN, 0, 0, color));
+        }
+    }
+
+    // Floor of the square root, with an inclusive upper bound.
+    function floorRoot(square as Number, bound as Number) as Number {
+        var low = 0;
+        var high = bound + 1;
+        while (high - low > 1) {
+            var middle = (low + high) / 2;
+            if (middle * middle <= square) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+        return low;
+    }
+
+    function newBbReadout() as BbReadoutPart {
+        var widths = FontCatalog.entry(FONT_BODY_BATTERY).widths;
+        var widest = 0;
+        for (var digit = '0'.toNumber(); digit <= '9'.toNumber(); digit++) {
+            var width = widths[digit.toChar()];
+            if (width != null && width > widest) {
+                widest = width;
+            }
+        }
+        // Two of the widest digit plus the bolt and padding, rounded out
+        // from the center to reserve a symmetric integer box at every value.
+        var half = widest + (Layout.BOLT_CELL + Layout.BOLT_GAP + 1) / 2 + Layout.BB_CAPSULE_PADDING;
+        var bounds = new RectBounds(Layout.BB_CENTER_X - half, CAPSULE_TOP, 2 * half,
+            Layout.BB_CAPSULE_HEIGHT);
+        var centerY = CAPSULE_TOP + Layout.BB_CAPSULE_HEIGHT / 2;
+        var readout = new BbReadoutPart(bounds, centerY);
+        readout.number.y = lineTop(centerY + Layout.BB_BASELINE_DROP, FONT_BODY_BATTERY);
+        return readout;
     }
 
     // A new frame with everything set that only the face config decides:
@@ -350,7 +568,7 @@ module FaceModel {
     // and their colors.
     function newFrame(theme as Theme) as Frame {
         var frame = new Frame(new StaticLayer(theme, unlitTicks(-1, theme.track),
-            unlitTicks(1, theme.track)));
+            unlitTicks(1, theme.track)), newBbReadout());
         frame.time.x = Layout.CENTER_X;
         frame.time.y = lineTop(Layout.TIME_BASELINE_Y, FONT_TIME);
         frame.time.color = theme.accent;
@@ -408,7 +626,7 @@ module FaceModel {
             if (kind == null) {
                 return lit;
             }
-            icon = new IconPart(kind);
+            icon = new IconPart(kind, Layout.GOAL_ICON_Y);
             arc.icon = icon;
         }
         var number = arc.number;

@@ -3,9 +3,9 @@ import Toybox.Test;
 
 // The Wellface 2 golden tests: every section of every 416x416 catalog frame
 // that the model computes, in every theme, against GoldenValues
-// (tools/goldengen, the design's own drawing). One test per section and
-// frame, named like its golden function, with the frame's catalog snapshot
-// (CatalogSnapshots). A model slice that adds a section adds its tests here.
+// (tools/goldengen, the design's own drawing). Tests pair golden sections
+// with the frame's catalog snapshot (CatalogSnapshots). One pool test per
+// frame checks the pool, waterline and readout sections together.
 // Long-press targets share one grid across frames.
 //
 // A failing test prints each differing part as
@@ -45,6 +45,16 @@ module GoldenTest {
             FaceModel.compute(snapshot, config(theme))), logger);
     }
 
+    function poolParts(snapshot as Snapshot, theme as String, logger as Test.Logger,
+            expectedPool as Dictionary<String, String>, expectedWaterline as Dictionary<String, String>,
+            expectedReadout as Dictionary<String, String>) as Boolean {
+        var frame = FaceModel.compute(snapshot, config(theme));
+        var pool = matches(expectedPool, FrameEquality.poolSection(frame), logger);
+        var waterline = matches(expectedWaterline, FrameEquality.waterlineSection(frame), logger);
+        var readout = matches(expectedReadout, FrameEquality.bbReadoutSection(frame), logger);
+        return pool && waterline && readout;
+    }
+
     (:test)
     function long_press(logger as Test.Logger) as Boolean {
         var targets = FaceModel.longPressTargets(config("mint"));
@@ -74,6 +84,258 @@ module GoldenTest {
             }
         }
         return same;
+    }
+
+    (:test)
+    function pool_mint_normal(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.normal(), "mint", logger,
+            GoldenValues.pool_mint_normal(), GoldenValues.waterline_mint_normal(),
+            GoldenValues.bb_readout_mint_normal());
+    }
+
+    (:test)
+    function pool_mint_normal_noseconds(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.normal_noseconds(), "mint", logger,
+            GoldenValues.pool_mint_normal_noseconds(), GoldenValues.waterline_mint_normal_noseconds(),
+            GoldenValues.bb_readout_mint_normal_noseconds());
+    }
+
+    (:test)
+    function pool_mint_warn_orange(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_orange(), "mint", logger,
+            GoldenValues.pool_mint_warn_orange(), GoldenValues.waterline_mint_warn_orange(),
+            GoldenValues.bb_readout_mint_warn_orange());
+    }
+
+    (:test)
+    function pool_mint_warn_red(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_red(), "mint", logger,
+            GoldenValues.pool_mint_warn_red(), GoldenValues.waterline_mint_warn_red(),
+            GoldenValues.bb_readout_mint_warn_red());
+    }
+
+    (:test)
+    function pool_mint_bb_0(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_0(), "mint", logger,
+            GoldenValues.pool_mint_bb_0(), GoldenValues.waterline_mint_bb_0(),
+            GoldenValues.bb_readout_mint_bb_0());
+    }
+
+    (:test)
+    function pool_mint_bb_6(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_6(), "mint", logger,
+            GoldenValues.pool_mint_bb_6(), GoldenValues.waterline_mint_bb_6(),
+            GoldenValues.bb_readout_mint_bb_6());
+    }
+
+    (:test)
+    function pool_mint_bb_10(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_10(), "mint", logger,
+            GoldenValues.pool_mint_bb_10(), GoldenValues.waterline_mint_bb_10(),
+            GoldenValues.bb_readout_mint_bb_10());
+    }
+
+    (:test)
+    function pool_mint_bb_15(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_15(), "mint", logger,
+            GoldenValues.pool_mint_bb_15(), GoldenValues.waterline_mint_bb_15(),
+            GoldenValues.bb_readout_mint_bb_15());
+    }
+
+    (:test)
+    function pool_mint_bb_20(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_20(), "mint", logger,
+            GoldenValues.pool_mint_bb_20(), GoldenValues.waterline_mint_bb_20(),
+            GoldenValues.bb_readout_mint_bb_20());
+    }
+
+    (:test)
+    function pool_mint_bb_30(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_30(), "mint", logger,
+            GoldenValues.pool_mint_bb_30(), GoldenValues.waterline_mint_bb_30(),
+            GoldenValues.bb_readout_mint_bb_30());
+    }
+
+    (:test)
+    function pool_mint_bb_42(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_42(), "mint", logger,
+            GoldenValues.pool_mint_bb_42(), GoldenValues.waterline_mint_bb_42(),
+            GoldenValues.bb_readout_mint_bb_42());
+    }
+
+    (:test)
+    function pool_mint_bb_48(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_48(), "mint", logger,
+            GoldenValues.pool_mint_bb_48(), GoldenValues.waterline_mint_bb_48(),
+            GoldenValues.bb_readout_mint_bb_48());
+    }
+
+    (:test)
+    function pool_mint_bb_56(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_56(), "mint", logger,
+            GoldenValues.pool_mint_bb_56(), GoldenValues.waterline_mint_bb_56(),
+            GoldenValues.bb_readout_mint_bb_56());
+    }
+
+    (:test)
+    function pool_mint_bb_75(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_75(), "mint", logger,
+            GoldenValues.pool_mint_bb_75(), GoldenValues.waterline_mint_bb_75(),
+            GoldenValues.bb_readout_mint_bb_75());
+    }
+
+    (:test)
+    function pool_mint_bb_90(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_90(), "mint", logger,
+            GoldenValues.pool_mint_bb_90(), GoldenValues.waterline_mint_bb_90(),
+            GoldenValues.bb_readout_mint_bb_90());
+    }
+
+    (:test)
+    function pool_mint_bb_100(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.bb_100(), "mint", logger,
+            GoldenValues.pool_mint_bb_100(), GoldenValues.waterline_mint_bb_100(),
+            GoldenValues.bb_readout_mint_bb_100());
+    }
+
+    (:test)
+    function pool_mint_stress_65(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.stress_65(), "mint", logger,
+            GoldenValues.pool_mint_stress_65(), GoldenValues.waterline_mint_stress_65(),
+            GoldenValues.bb_readout_mint_stress_65());
+    }
+
+    (:test)
+    function pool_mint_stress_90(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.stress_90(), "mint", logger,
+            GoldenValues.pool_mint_stress_90(), GoldenValues.waterline_mint_stress_90(),
+            GoldenValues.bb_readout_mint_stress_90());
+    }
+
+    (:test)
+    function pool_mint_missing(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.missing(), "mint", logger,
+            GoldenValues.pool_mint_missing(), GoldenValues.waterline_mint_missing(),
+            GoldenValues.bb_readout_mint_missing());
+    }
+
+    (:test)
+    function pool_mint_goal_reached(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.goal_reached(), "mint", logger,
+            GoldenValues.pool_mint_goal_reached(), GoldenValues.waterline_mint_goal_reached(),
+            GoldenValues.bb_readout_mint_goal_reached());
+    }
+
+    (:test)
+    function pool_mint_widest(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.widest(), "mint", logger,
+            GoldenValues.pool_mint_widest(), GoldenValues.waterline_mint_widest(),
+            GoldenValues.bb_readout_mint_widest());
+    }
+
+    (:test)
+    function pool_volt_normal(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.normal(), "volt", logger,
+            GoldenValues.pool_volt_normal(), GoldenValues.waterline_volt_normal(),
+            GoldenValues.bb_readout_volt_normal());
+    }
+
+    (:test)
+    function pool_volt_warn_orange(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_orange(), "volt", logger,
+            GoldenValues.pool_volt_warn_orange(), GoldenValues.waterline_volt_warn_orange(),
+            GoldenValues.bb_readout_volt_warn_orange());
+    }
+
+    (:test)
+    function pool_volt_warn_red(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_red(), "volt", logger,
+            GoldenValues.pool_volt_warn_red(), GoldenValues.waterline_volt_warn_red(),
+            GoldenValues.bb_readout_volt_warn_red());
+    }
+
+    (:test)
+    function pool_aqua_normal(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.normal(), "aqua", logger,
+            GoldenValues.pool_aqua_normal(), GoldenValues.waterline_aqua_normal(),
+            GoldenValues.bb_readout_aqua_normal());
+    }
+
+    (:test)
+    function pool_aqua_warn_orange(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_orange(), "aqua", logger,
+            GoldenValues.pool_aqua_warn_orange(), GoldenValues.waterline_aqua_warn_orange(),
+            GoldenValues.bb_readout_aqua_warn_orange());
+    }
+
+    (:test)
+    function pool_aqua_warn_red(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_red(), "aqua", logger,
+            GoldenValues.pool_aqua_warn_red(), GoldenValues.waterline_aqua_warn_red(),
+            GoldenValues.bb_readout_aqua_warn_red());
+    }
+
+    (:test)
+    function pool_glacier_normal(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.normal(), "glacier", logger,
+            GoldenValues.pool_glacier_normal(), GoldenValues.waterline_glacier_normal(),
+            GoldenValues.bb_readout_glacier_normal());
+    }
+
+    (:test)
+    function pool_glacier_warn_orange(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_orange(), "glacier", logger,
+            GoldenValues.pool_glacier_warn_orange(), GoldenValues.waterline_glacier_warn_orange(),
+            GoldenValues.bb_readout_glacier_warn_orange());
+    }
+
+    (:test)
+    function pool_glacier_warn_red(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_red(), "glacier", logger,
+            GoldenValues.pool_glacier_warn_red(), GoldenValues.waterline_glacier_warn_red(),
+            GoldenValues.bb_readout_glacier_warn_red());
+    }
+
+    (:test)
+    function pool_lavender_normal(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.normal(), "lavender", logger,
+            GoldenValues.pool_lavender_normal(), GoldenValues.waterline_lavender_normal(),
+            GoldenValues.bb_readout_lavender_normal());
+    }
+
+    (:test)
+    function pool_lavender_warn_orange(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_orange(), "lavender", logger,
+            GoldenValues.pool_lavender_warn_orange(), GoldenValues.waterline_lavender_warn_orange(),
+            GoldenValues.bb_readout_lavender_warn_orange());
+    }
+
+    (:test)
+    function pool_lavender_warn_red(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_red(), "lavender", logger,
+            GoldenValues.pool_lavender_warn_red(), GoldenValues.waterline_lavender_warn_red(),
+            GoldenValues.bb_readout_lavender_warn_red());
+    }
+
+    (:test)
+    function pool_platinum_normal(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.normal(), "platinum", logger,
+            GoldenValues.pool_platinum_normal(), GoldenValues.waterline_platinum_normal(),
+            GoldenValues.bb_readout_platinum_normal());
+    }
+
+    (:test)
+    function pool_platinum_warn_orange(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_orange(), "platinum", logger,
+            GoldenValues.pool_platinum_warn_orange(), GoldenValues.waterline_platinum_warn_orange(),
+            GoldenValues.bb_readout_platinum_warn_orange());
+    }
+
+    (:test)
+    function pool_platinum_warn_red(logger as Test.Logger) as Boolean {
+        return poolParts(CatalogSnapshots.warn_red(), "platinum", logger,
+            GoldenValues.pool_platinum_warn_red(), GoldenValues.waterline_platinum_warn_red(),
+            GoldenValues.bb_readout_platinum_warn_red());
     }
 
     (:test)

@@ -138,6 +138,33 @@ class Sections(unittest.TestCase):
             "im-lit": "N(9)",
         })
 
+    def test_pool_of_the_default_frame(self):
+        # BB 56 gives 325.28 before rounding to 326. The clip runs to 416.
+        # The mint pool fills the well circle with accent x 0.36.
+        pool = exporter.pool_section(self.catalog["416/mint/normal.svg"], self.fonts)
+        self.assertEqual(pool, {
+            "pool": "C(208,208,184,0,335242)",
+            "pool-clip": "B(0,326,416,90)",
+        })
+
+    def test_orange_warning_waterline_and_readout(self):
+        # BB 20 rounds to 366. The well chord limits the band to x 118–298.
+        # The reserved box at x 166–250 excludes x 160–256 with the gap.
+        # The 44 px bitmap advance plus the 16 px bolt cell and gap puts
+        # the group at x 178. The number's baseline 372 minus base 45 is 327.
+        snapshot = self.catalog["416/mint/warn-orange.svg"]
+        self.assertEqual(exporter.waterline_section(snapshot, self.fonts), {
+            "waterline-0": "R(118,365,42,3,0,0,FF8A3D)",
+            "waterline-1": "R(256,365,42,3,0,0,FF8A3D)",
+        })
+        self.assertEqual(exporter.bb_readout_section(snapshot, self.fonts), {
+            "bb": "T(194,327,L,BodyBattery,0,FF8A3D,20)",
+            "bb-bolt": "I(bolt,183,358,FF8A3D)",
+            "bb-capsule-box": "B(166,336,84,44)",
+            "bb-capsule-fill": "R(166,336,84,44,22,0,0A100D)",
+            "bb-capsule-outline": "R(167,337,82,42,21,2,FF8A3D)",
+        })
+
     def test_goal_presence_controls_icon_presence_even_when_value_is_missing(self):
         snapshot = replace(design.Snapshot(), steps=None, im_goal=0)
         goals = exporter.goal_section(snapshot, self.fonts)
@@ -170,12 +197,14 @@ class Sections(unittest.TestCase):
             aod += section == "aod"
             self.assertIn(exporter.grammar.function_name(section, path), names)
             if section == "clock":
-                self.assertIn(exporter.grammar.function_name("static", path), names)
-                self.assertIn(exporter.grammar.function_name("goal", path), names)
+                for awake_section in ("static", "goal", "pool", "waterline", "bb_readout"):
+                    self.assertIn(exporter.grammar.function_name(awake_section, path), names)
         # Mint: 21 awake frames and 2 AOD frames; five other themes: 3 and 1.
         self.assertEqual((awake, aod), (21 + 5 * 3, 2 + 5))
         self.assertIn("long_press", names)
-        self.assertEqual(len(names), 3 * awake + aod + 1)
+        self.assertIn("pool_levels", names)
+        self.assertIn("pool_snap_ranges", names)
+        self.assertEqual(len(names), 6 * awake + aod + 3)
 
 
 @unittest.skipUnless(HAVE_DESIGN, "no design fonts: run scripts/get-design-fonts.sh")

@@ -219,6 +219,74 @@ module FaceModelTest {
     }
 
     (:test)
+    function poolUsesTheMappedMetricAndUnsupportedMetricsAppearMissing(logger as Test.Logger)
+            as Boolean {
+        var face = new FaceConfig("mint");
+        var sample = CatalogSnapshots.normal();
+        var present = FaceModel.compute(sample, FaceModel.resolve(face));
+        Test.assertEqual("56", present.bbReadout.number.text);
+        Test.assert(present.pool != null);
+
+        var missing = FaceModel.compute(CatalogSnapshots.missing(), FaceModel.resolve(face));
+        var unsupported = [METRIC_HEART_RATE, METRIC_STRESS, METRIC_STEPS,
+            METRIC_INTENSITY_MINUTES] as Array<Metric>;
+        for (var i = 0; i < unsupported.size(); i++) {
+            face.setMetric(FIELD_POOL, unsupported[i]);
+            var frame = FaceModel.compute(sample, FaceModel.resolve(face));
+            Test.assert(FrameEquality.framePartEqual(PART_POOL, missing, frame));
+            Test.assert(FrameEquality.framePartEqual(PART_WATERLINE, missing, frame));
+            Test.assert(FrameEquality.framePartEqual(PART_BB_READOUT, missing, frame));
+        }
+        return true;
+    }
+
+    (:test)
+    function capsuleChangesAtTheWarningBoundaries(logger as Test.Logger) as Boolean {
+        var config = config("lavender");
+        var theme = config.theme;
+        var values = [14, 15, 24, 25] as Array<Number>;
+        var ink = [theme.ink, theme.orange, theme.orange, theme.accent] as Array<Number>;
+        var fills = [theme.red, theme.well, theme.well, null] as Array<Number?>;
+        var outlines = [null, theme.orange, theme.orange, null] as Array<Number?>;
+        var sample = CatalogSnapshots.normal();
+        var frame = FaceModel.compute(sample, config);
+        for (var i = 0; i < values.size(); i++) {
+            sample.bb = values[i];
+            FaceModel.update(frame, sample, config, CHANGE_MINUTE_DATA);
+            var label = "BB " + values[i];
+            var readout = frame.bbReadout;
+            var fill = readout.capsuleFill;
+            var outline = readout.capsuleOutline;
+            Test.assertMessage(fills[i] == (fill == null ? null : fill.color), label + " fill");
+            Test.assertMessage(outlines[i] == (outline == null ? null : outline.color), label + " outline");
+            Test.assertEqualMessage(ink[i], readout.number.color, label + " number");
+            Test.assertEqualMessage(ink[i], readout.bolt.color, label + " bolt");
+        }
+        return true;
+    }
+
+    (:test)
+    function stressLeavesThePoolAndWaterlineAlone(logger as Test.Logger) as Boolean {
+        var c = config("aqua");
+        var samples = [CatalogSnapshots.normal(), CatalogSnapshots.warn_orange(),
+            CatalogSnapshots.warn_red(), CatalogSnapshots.missing()] as Array<Snapshot>;
+        var stresses = [null, 0, 50, 51, 75, 76, 100] as Array<Number?>;
+        for (var i = 0; i < samples.size(); i++) {
+            var sample = samples[i];
+            var expected = FaceModel.compute(sample, c);
+            var frame = FaceModel.compute(sample, c);
+            for (var j = 0; j < stresses.size(); j++) {
+                sample.stress = stresses[j];
+                FaceModel.update(frame, sample, c, CHANGE_MINUTE_DATA);
+                var label = "BB " + sample.bb + ", stress " + stresses[j];
+                Test.assertMessage(FrameEquality.framePartEqual(PART_POOL, expected, frame), label);
+                Test.assertMessage(FrameEquality.framePartEqual(PART_WATERLINE, expected, frame), label);
+            }
+        }
+        return true;
+    }
+
+    (:test)
     function withoutASecondTheSecondsAreHiddenAndTheTimeStays(logger as Test.Logger) as Boolean {
         var c = config("mint");
         var awake = FrameEquality.clockSection(FaceModel.compute(CatalogSnapshots.normal(), c));
