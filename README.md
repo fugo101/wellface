@@ -18,9 +18,22 @@ The project is developed with Claude Code. Garmin, Forerunner and Connect IQ are
 
 The [Wellface 2 design](design/wellface-2/) defines the face. [Design decisions](docs/decisions.md) and the [glossary](GLOSSARY.md) describe the design and its vocabulary.
 
+## Screenshots
+
+Simulator captures of the Forerunner 265 with made-up readings.
+
+<p>
+<img src="docs/images/wellface-fr265.png" alt="Wellface in the Mint theme: the time 08:42 with small seconds, the date, steps and intensity minutes above it, heart-rate and stress bubbles, and the Body Battery pool at the bottom" width="300">
+<img src="docs/images/wellface-fr265-aod.png" alt="Wellface in Always On: a dim time 08:08 and the date on black" width="300">
+</p>
+
+The six themes: Mint, Volt, Aqua, Glacier, Lavender and Platinum.
+
+<img src="docs/images/wellface-themes.png" alt="The face in each of the six themes, side by side">
+
 ## Status and supported devices
 
-Wellface is a community project with one maintainer. It is not on the Connect IQ Store; you install it by sideloading a `.prg` file over USB. It has no settings page in the phone app: the theme and metric assignments are set in code (`FaceConfigs.defaultConfig` in `source/FaceConfig.mc`).
+Wellface is a community project with one maintainer. It is not on the Connect IQ Store; you install it by sideloading a `.prg` file over USB. It has no settings page in the phone app: the theme and metric assignments are set in code (`FaceConfigs.defaultConfig` in `source/FaceConfig.mc`). The released files use Mint; `WELLFACE_THEME=<theme> scripts/build-release.sh` builds another theme (see [`docs/build.md`](docs/build.md#app-path-verification)).
 
 | Device | Screen | Support | Notes |
 | --- | --- | --- | --- |
