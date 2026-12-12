@@ -163,7 +163,7 @@ How many full-screen buffers fit the graphics pool beside the face's own. The po
 8. A buffer's cost: on fr265 View Memory → Graphics Pool showed one buffer of 692,360 bytes, 4 bytes per pixel plus 136. Where it is not read (a scripted run reads only the heap), infer it the same way: 4 · W · H + 136 bytes (518,536 for 360×360). Mode 2's line appears only when both face buffers were made, so it shows that both fit; its count says how many more would fit beside them.
 9. Delete the scratch copy and its PRGs.
 
-If both buffers did not fit, nothing would break: the renderer falls back to a full repaint each update, logged once (`docs/spec.md` › Refresh and drawing).
+If both buffers did not fit, nothing would break: the renderer falls back to a full repaint each update, logged once ([`docs/spec.md` › Refresh plan](../spec.md#refresh-plan)).
 
 ### Drawing primitives and fonts
 

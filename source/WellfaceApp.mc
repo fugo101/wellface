@@ -2,6 +2,7 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+(:wellface2, :appview)
 class WellfaceApp extends Application.AppBase {
     function initialize() {
         AppBase.initialize();
@@ -14,7 +15,7 @@ class WellfaceApp extends Application.AppBase {
 
     function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
         // The delegate reads the face config the view owns.
-        var view = new V1.WellfaceView();
-        return [view, new V1.WellfaceDelegate(view)];
+        var view = new WellfaceView();
+        return [view, new WellfaceDelegate(view)];
     }
 }

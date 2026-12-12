@@ -1,6 +1,7 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+(:v1)
 module V1 {
 // The contour texture's pieces (Q43): short runs of the design's contour
 // lines, cut at build time (tools/contourgen/generate.py, scripts/

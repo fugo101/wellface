@@ -1,6 +1,7 @@
 import Toybox.Lang;
 import Toybox.Math;
 
+(:v1)
 module V1 {
 // The fields, named by position (Q29). The bezel ring counts as a field: it
 // shows a goal metric.

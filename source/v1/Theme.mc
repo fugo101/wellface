@@ -1,6 +1,7 @@
 import Toybox.Lang;
 import Toybox.Math;
 
+(:v1)
 module V1 {
 // A theme (glossary): one accent, from which every themed color is derived
 // on construction (Q42), plus the colors that stay the same in every theme.

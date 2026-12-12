@@ -9,8 +9,8 @@
 #      hand-written master;
 #   2. scripts/gen-fonts.sh <sizes> writes the fonts and the font catalog;
 #   3. scripts/gen-contours.sh <sizes> writes the contour pieces and counts;
-#   4. the size's jungle lines are added to monkey.jungle and
-#      tools/capture/monkey.jungle when missing (not for 416x416).
+#   4. the size's jungle paths are added to the app, test and capture
+#      jungles when missing (not for 416x416).
 # V1 fonts are read from the commit in tools/fontgen/FONTS_COMMIT unless
 # GOOGLE_FONTS_COMMIT is set; moving to another commit regenerates
 # every size (no argument) in its own PR. Needs the network (fonts).
@@ -99,8 +99,16 @@ for size in "${sizes[@]}"; do
     [[ $size != "$MASTER" ]] || continue
     add_line "$ROOT/monkey.jungle" \
         "round-$size.sourcePath = \$(round-$size.sourcePath);source-round-$size"
+    add_line "$ROOT/monkey.jungle" \
+        "round-$size.resourcePath = \$(base.resourcePath);resources-wellface2/round-$size"
+    add_line "$ROOT/test.jungle" \
+        "round-$size.resourcePath = \$(round-$size.resourcePath);resources-round-$size"
     add_line "$ROOT/tools/capture/monkey.jungle" \
         "round-$size.sourcePath = \$(round-$size.sourcePath);../../source-round-$size"
     add_line "$ROOT/tools/capture/monkey.jungle" \
         "round-$size.resourcePath = \$(round-$size.resourcePath);../../resources-round-$size"
+    for overlay in wellface2 timing; do
+        add_line "$ROOT/tools/capture/$overlay.jungle" \
+            "round-$size.resourcePath = \$(base.resourcePath);../../resources-wellface2/round-$size"
+    done
 done

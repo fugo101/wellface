@@ -6,7 +6,7 @@ the description grammar of tools/goldengen/README.md, as one Monkey C
 function per section and frame. The design stays the oracle: no layout
 code is copied here. Only its measure() is swapped, for the duration of a
 run, for one that measures with the generated bitmap fonts' advances
-(resources-round-416x416/fonts/*.fnt, the widths FontCatalog.mc holds), so
+(the bitmap resources listed in resources-wellface2/round-416x416/fonts.xml), so
 the values are what the watch can draw exactly.
 
 It also writes catalog/CatalogSnapshots.mc: every sample of the catalog, at
@@ -38,7 +38,7 @@ DESIGN = ROOT / "design" / "wellface-2" / "generate.py"
 SPEC = DESIGN.parent / "out" / "spec.json"
 # Only the master size is pinned (CLAUDE.md, Testing).
 SIZE = 416
-FONT_DIR = ROOT / f"resources-round-{SIZE}x{SIZE}" / "fonts"
+FONT_DIR = ROOT / "resources-wellface2" / f"round-{SIZE}x{SIZE}"
 OUTPUT = ROOT / f"tests-round-{SIZE}x{SIZE}" / "GoldenValues.mc"
 SNAPSHOTS_OUTPUT = ROOT / "catalog" / "CatalogSnapshots.mc"
 

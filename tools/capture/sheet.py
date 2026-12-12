@@ -3,8 +3,8 @@
 Usage: sheet.py <out dir> <device> <sheet.png> [--crop L,T,R,B] [--width N]
        sheet.py <out dir> <device> <sheet.html> --w2 [--crop L,T,R,B] [--width N]
 Reads <out dir>/<device>/<theme>/frame1.png (high power) and frame12.png
-(Always On) for every theme of source/v1/Theme.mc, as scripts/capture.sh --gate
-lays them out, and writes one PNG: the themes in source/v1/Theme.mc's order,
+(Always On) for every theme of source/v1/Theme.mc, as legacy runs of scripts/capture.sh
+lay them out, and writes one PNG: the themes in source/v1/Theme.mc's order,
 five to a row, each theme's high-power capture above its Always On capture,
 each tile labelled with its theme and scenario. A missing capture leaves its
 tile empty, with "missing" in its label.

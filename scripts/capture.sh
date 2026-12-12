@@ -6,7 +6,7 @@
 # device in manifest.xml (CIQ_DEVICE=<id> captures one device only). A device
 # that fails does not stop the next one; a summary line per device comes at
 # the end. macOS only: it uses osascript and screencapture, so the terminal
-# needs the Screen Recording permission (not Accessibility).
+# needs Screen Recording permission. --app-path also needs Accessibility.
 # It never takes the screen, the keyboard focus or the mouse: the simulator
 # runs hidden in the background and its window is captured by its id. The
 # window is placed on the main display (a simulator found elsewhere is quit
@@ -15,16 +15,13 @@
 # window otherwise, and the script stops (exit 2) with the reason.
 #
 # Usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir> [--tolerance N]]
-#                           [--build-only [--timing]]
+#                           [--build-only [--timing]] [--app-path]
 #   Writes <out dir>/<device>/<theme>/<scenario>.png.
-#   Without --gate: every scenario in one theme. The face is captured in the
-#   mint theme, whatever theme the built-in face config names, so captures
-#   stay comparable; CAPTURE_THEME=<theme name> (for example volt) captures
-#   another theme.
-#   --gate: the FR265 gate's captures (docs/build.md, "FR265 gate (M3)"):
-#   every scenario in mint, plus frame1 and frame12 in each other theme of
-#   source/v1/Theme.mc (31 captures per device with 10 themes). CAPTURE_THEME
-#   set together with --gate is an error (exit 2).
+#   With no mode flag: the legacy V1 capture set, retained for the transition.
+#   --gate: normal, widest, missing, warn-orange, warn-red and aod-0808
+#   for every theme in source/Theme.mc (36 captures per device).
+#   CAPTURE_THEME selects one theme for a single-frame capture or the legacy
+#   set; it does not apply to --gate.
 #   --compare <dir>: also compares each capture with the one at the same path
 #   under <dir> and reports the number of differing pixels (title bar and
 #   status bar excluded).
@@ -36,6 +33,10 @@
 #   snap-boundary cases (also selectable as --w2 snap-bb-<BB>).
 #   --build-only: write PRGs to the same paths instead of taking captures.
 #   --timing: build a Wellface 2 PRG for scripts/timing-sim.sh.
+#   --app-path: a single --w2 catalog frame through the actual debug app.
+#   Without --build-only, loads in High Power and switches to Always-On
+#   after the first paint for AOD frames. Restores High Power after the
+#   capture. Driving the menus also needs Accessibility permission.
 #   CAPTURE_FULL_REPAINT=1 forces the renderer's full repaint (its fallback
 #   when the graphics pool has no room) instead of the per-second path, for
 #   every capture of the run; an awake capture whose log lacks the forced
@@ -64,10 +65,7 @@ JUNGLE="$(cd "$(dirname "$0")/.." && pwd)/tools/capture/monkey.jungle"
 source "$(dirname "$0")/common.sh"
 
 SCENARIOS=(frame1 frame1sec00 frame2 frame3 frame5 frame7 frame11 frame11b frame12 goalReached warning longSteps steps100000)
-# The gate: every scenario in GATE_THEME, GATE_SCENARIOS (high power and
-# Always On) in every other theme.
-GATE_THEME=mint
-GATE_SCENARIOS=(frame1 frame12)
+GATE_SCENARIOS=(normal widest missing warn-orange warn-red aod-0808)
 SCENARIO_DIR="$ROOT/tools/capture/scenario"
 # The capture face's own app id, so it never replaces Wellface.
 CAPTURE_APP_ID="e533b2a9-e8ed-46fb-bc89-0bdf8da05e30"
@@ -83,7 +81,7 @@ FORCED_LINE="wellface: no room for the minute layer (forced), full repaint"
 # comes out at another size (another display scale) during the run.
 SIZE_RESTARTS=2
 
-USAGE="usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir> [--tolerance N]] [--build-only [--timing]]"
+USAGE="usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir> [--tolerance N]] [--build-only [--timing]] [--app-path]"
 [[ $# -ge 1 && "$1" != -* ]] || die "$USAGE"
 OUT="$1"
 shift
@@ -94,6 +92,7 @@ W2=false
 W2_FRAME=""
 BUILD_ONLY=false
 TIMED=false
+APP_PATH=false
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --gate) GATE=1; shift ;;
@@ -107,10 +106,20 @@ while [[ $# -gt 0 ]]; do
             W2=true; W2_FRAME="$2"; shift 2 ;;
         --build-only) BUILD_ONLY=true; shift ;;
         --timing) TIMED=true; shift ;;
+        --app-path) APP_PATH=true; shift ;;
         *) die "$USAGE" ;;
     esac
 done
 [[ "$TOLERANCE" == 0 || -n "$BEFORE" ]] || die "--tolerance needs --compare"
+if [[ "$GATE" == 1 ]]; then
+    [[ "$W2" == false ]] || die "--gate already selects the Wellface 2 frames"
+    W2=true
+fi
+if [[ "$APP_PATH" == true ]]; then
+    if [[ "$W2" != true || "$GATE" == 1 || "$TIMED" == true || "$W2_FRAME" == all || "$W2_FRAME" == snap-bb-* ]]; then
+        die "--app-path needs one --w2 catalog frame"
+    fi
+fi
 if [[ "$BUILD_ONLY" == true ]]; then
     [[ -z "$BEFORE" ]] || die "--compare needs captures"
 else
@@ -120,7 +129,7 @@ else
     caffeinate -di -w $$ &
 fi
 if [[ "$TIMED" == true ]]; then
-    if [[ "$BUILD_ONLY" != true || "$W2" != true || "$W2_FRAME" == aod* || "$W2_FRAME" == all ]]; then
+    if [[ "$BUILD_ONLY" != true || "$W2" != true || "$GATE" == 1 || "$W2_FRAME" == aod* || "$W2_FRAME" == all ]]; then
         die "--timing needs --build-only and an awake Wellface 2 frame"
     fi
     [[ "${CAPTURE_FULL_REPAINT:-}" != 1 ]] || die "--timing needs the buffer ladder"
@@ -135,25 +144,28 @@ if [[ -n "$BEFORE" ]]; then
     fi
 fi
 
-# The theme names in source/v1/Theme.mc, in its order. An unknown name would
-# silently capture mint (the fallback theme), so names are checked against it.
-THEMES="$(sed -n 's/^[[:blank:]]*const [A-Z][A-Z]* = "\([a-z][a-z]*\)";$/\1/p' "$ROOT/source/v1/Theme.mc")"
-[[ -n "$THEMES" ]] || die "no theme names found in source/v1/Theme.mc"
-is_theme() { grep -qx "$1" <<<"$THEMES"; }
+# Unknown names would silently fall back to mint.
 if [[ "$W2" == true ]]; then
-    [[ $GATE -eq 0 ]] || die "--gate is for the V1 captures"
+    THEMES="$(wellface_themes)"
     FORCED_LINE="wellface: full repaint (forced)"
-    if [[ "$W2_FRAME" == all || "$W2_FRAME" == snap-bb-* ]]; then
-        [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to this Wellface 2 set"
-        if [[ "$W2_FRAME" == snap-bb-* ]]; then
-            export CIQ_DEVICE="${CIQ_DEVICE:-fr265s}"
+    if [[ "$GATE" == 1 ]]; then
+        SCENARIOS=("${GATE_SCENARIOS[@]}")
+    else
+        SCENARIOS=("$W2_FRAME")
+        if [[ "$W2_FRAME" == all || "$W2_FRAME" == snap-bb-* ]]; then
+            [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to this Wellface 2 set"
+            if [[ "$W2_FRAME" == snap-bb-* ]]; then
+                export CIQ_DEVICE="${CIQ_DEVICE:-fr265s}"
+            fi
+        elif ! grep -qF "    function ${W2_FRAME//-/_}() as Snapshot {" "$ROOT/catalog/CatalogSnapshots.mc"; then
+            die "unknown Wellface 2 frame: $W2_FRAME"
         fi
-    elif ! grep -qF "    function ${W2_FRAME//-/_}() as Snapshot {" "$ROOT/catalog/CatalogSnapshots.mc"; then
-        die "unknown Wellface 2 frame: $W2_FRAME"
     fi
-    THEMES="$(sed -n 's/.*name.equals("\([a-z][a-z]*\)").*/\1/p' "$ROOT/source/Theme.mc")"$'\nmint'
-    SCENARIOS=("$W2_FRAME")
+else
+    THEMES="$(sed -n 's/^[[:blank:]]*const [A-Z][A-Z]* = "\([a-z][a-z]*\)";$/\1/p' "$ROOT/source/v1/Theme.mc")"
 fi
+[[ -n "$THEMES" ]] || die "no theme names found"
+is_theme() { grep -qxF "$1" <<<"$THEMES"; }
 
 # The captures of a run, with an optional Body Battery override.
 CAP_THEMES=()
@@ -162,14 +174,11 @@ CAP_BB=()
 add_capture() { CAP_THEMES+=("$1"); CAP_SCENARIOS+=("$2"); CAP_BB+=("${3:-null}"); }
 if [[ $GATE -eq 1 ]]; then
     [[ -z "${CAPTURE_THEME:-}" ]] || die "CAPTURE_THEME does not apply to --gate, which captures every theme"
-    is_theme "$GATE_THEME" || die "no theme \"$GATE_THEME\" in source/v1/Theme.mc"
-    for scenario in "${SCENARIOS[@]}"; do add_capture "$GATE_THEME" "$scenario"; done
     for theme in $THEMES; do
-        [[ "$theme" != "$GATE_THEME" ]] || continue
-        for scenario in "${GATE_SCENARIOS[@]}"; do add_capture "$theme" "$scenario"; done
+        for scenario in "${SCENARIOS[@]}"; do add_capture "$theme" "$scenario"; done
     done
 else
-    THEME="${CAPTURE_THEME:-mint}"
+    THEME="${CAPTURE_THEME:-$(wellface_default_theme)}"
     is_theme "$THEME" || die "unknown theme \"$THEME\" in CAPTURE_THEME (theme names are lowercase)"
     for scenario in "${SCENARIOS[@]}"; do add_capture "$THEME" "$scenario"; done
 fi
@@ -190,12 +199,14 @@ prepare_device() {
 
 FULL_REPAINT=false
 [[ "${CAPTURE_FULL_REPAINT:-}" == "1" ]] && FULL_REPAINT=true
-mkdir -p "$OUT" "$SCENARIO_DIR"
+mkdir -p "$OUT"
 
 # The capture face's manifest (tools/capture/monkey.jungle points at it): the
 # main manifest.xml with the capture face's app id and entry, so it builds for
 # the same devices with the same permissions.
-CAPTURE_APP_ID="$CAPTURE_APP_ID" perl -0pe '
+if [[ "$APP_PATH" == false ]]; then
+    mkdir -p "$SCENARIO_DIR"
+    CAPTURE_APP_ID="$CAPTURE_APP_ID" perl -0pe '
     s{<iq:application\b[^>]*>}{
         my $tag = $&;
         $tag =~ s/\sid="[^"]*"/ id="$ENV{CAPTURE_APP_ID}"/;
@@ -204,13 +215,22 @@ CAPTURE_APP_ID="$CAPTURE_APP_ID" perl -0pe '
     }e;
     s{^(<\?xml[^>]*\?>\n)}{$1<!-- Written by scripts/capture.sh from manifest.xml; do not edit. -->\n};
 ' "$ROOT/manifest.xml" >"$SCENARIO_DIR/manifest.xml"
-if ! grep -q "<iq:application id=\"$CAPTURE_APP_ID\"" "$SCENARIO_DIR/manifest.xml" \
-        || ! grep -q ' entry="CaptureApp"' "$SCENARIO_DIR/manifest.xml"; then
-    die "could not write the capture face's manifest from manifest.xml"
+    if ! grep -q "<iq:application id=\"$CAPTURE_APP_ID\"" "$SCENARIO_DIR/manifest.xml" \
+            || ! grep -q ' entry="CaptureApp"' "$SCENARIO_DIR/manifest.xml"; then
+        die "could not write the capture face's manifest from manifest.xml"
+    fi
 fi
 
 # build_capture <theme> <scenario> <file.prg> <bb>: the capture face for $DEVICE.
 build_capture() {
+    if [[ "$APP_PATH" == true ]]; then
+        local JUNGLE="$ROOT/monkey.jungle;$ROOT/debug.jungle"
+        WELLFACE_THEME="$1" WELLFACE_SNAPSHOT="$2" WELLFACE_FULL_REPAINT="${CAPTURE_FULL_REPAINT:-0}" \
+            configure_app_build capture
+        compile "$3"
+        return
+    fi
+
     local snapshot=normal
     if [[ "$W2" == true && "$4" == null ]]; then
         snapshot="${2//-/_}"
@@ -220,7 +240,6 @@ module CaptureScenario {
     const NAME = "$2";
     const THEME = "$1";
     const FULL_REPAINT = $FULL_REPAINT;
-    const WELLFACE2 = $W2;
     const TIMED = $TIMED;
     (:wellface2)
     const BB = $4;
@@ -255,6 +274,15 @@ build_device() {
 # The log of the monkeydo that shoot runs, for the traps.
 SHOOT_LOG=""
 
+# Stop the load and undo an attempted Always-On switch. Isolate menu's
+# failure so the caller can still print the log and remove temporary files.
+finish_shot() {
+    stop_monkeydo
+    if [[ "$1" == true ]]; then
+        (menu Settings "Display Mode" "High Power")
+    fi
+}
+
 # shoot <file.prg> <file.png> <theme> <scenario> [draw count file]: loads the PRG into the
 # simulator, waits for the capture face's ready marker in this monkeydo's own
 # log (so an app still running from the previous load cannot satisfy it),
@@ -262,13 +290,21 @@ SHOOT_LOG=""
 # id, so it may be hidden or covered).
 shoot() {
     local prg="$1" png="$2" marker="capture: ready $3 $4" log pid id err="" state start alive show_log=""
+    local first_paint="" expected restore_high_power=false
+    if [[ "$APP_PATH" == true ]]; then
+        menu Settings "Display Mode" "High Power"
+        if [[ "$4" == aod* ]]; then
+            first_paint="capture: high power painted $3 $4"
+        fi
+    fi
     log="$(mktemp)"
     SHOOT_LOG="$log"
     # Interrupted (Ctrl+C, which never reaches monkeydo in its own process
     # group) or stopped: monkeydo goes too. The EXIT trap stays compile's.
-    trap 'stop_monkeydo; rm -f "$SHOOT_LOG"; exit 130' INT
-    trap 'stop_monkeydo; rm -f "$SHOOT_LOG"; exit 143' TERM
+    trap 'finish_shot "$restore_high_power" || true; rm -f "$SHOOT_LOG"; exit 130' INT
+    trap 'finish_shot "$restore_high_power" || true; rm -f "$SHOOT_LOG"; exit 143' TERM
     for _ in $(seq 1 30); do
+        expected="${first_paint:-$marker}"
         start_monkeydo "$log" "$prg" "$DEVICE"
         pid=$MONKEYDO_PID
         # state: "" while waiting, then ready, stopped (monkeydo exited) or
@@ -279,8 +315,20 @@ shoot() {
         while [[ -z "$state" ]]; do
             alive=1
             kill -0 "$pid" 2>/dev/null || alive=0
-            if grep -qxF "$marker" "$log"; then
-                state=ready
+            if grep -qxF "$expected" "$log"; then
+                if [[ "$expected" == "$marker" ]]; then
+                    state=ready
+                else
+                    # Switching after a high-power paint prompts an AOD
+                    # update without waiting for the next minute tick.
+                    restore_high_power=true
+                    if (menu Settings "Display Mode" "Always-On"); then
+                        expected="$marker"
+                        start=$SECONDS
+                    else
+                        state=mode_error
+                    fi
+                fi
             elif [[ $alive -eq 0 ]]; then
                 state=stopped
             elif (( SECONDS - start >= READY_TIMEOUT )); then
@@ -289,7 +337,8 @@ shoot() {
                 sleep 0.2
             fi
         done
-        if [[ "$state" != stopped ]] || ! grep -q "Unable to connect to simulator" "$log"; then
+        if [[ "$state" != stopped || "$restore_high_power" == true ]] \
+                || ! grep -q "Unable to connect to simulator" "$log"; then
             break
         fi
         state=unreachable
@@ -299,8 +348,9 @@ shoot() {
     case "$state" in
         ready) sleep "$SETTLE" ;;   # the window shows the frame after onUpdate returns
         unreachable) err="could not reach the simulator" ;;
-        stopped) err="monkeydo stopped before the capture face printed \"$marker\"" ;;
-        timeout) err="the capture face printed no \"$marker\" within $READY_TIMEOUT s (did it crash? see the simulator)" ;;
+        stopped) err="monkeydo stopped before the capture face printed \"$expected\"" ;;
+        timeout) err="the capture face printed no \"$expected\" within $READY_TIMEOUT s (did it crash? see the simulator)" ;;
+        mode_error) err="could not switch to Always-On after the app's first paint" ;;
     esac
     # A forced full repaint must show in the log, or the run would silently
     # capture the per-second path. frame12 paints only the Always On frame.
@@ -311,7 +361,7 @@ shoot() {
     if [[ -z "$err" && "$W2" == true ]]; then
         if grep -qF 'wellface: no room for the ' "$log"; then
             err="the Wellface 2 renderer fell back after a graphics pool allocation failed"
-        elif ! grep -xE 'capture: (draws|budget) static=[0-9]+ minute=[0-9]+ second=[0-9]+' \
+        elif [[ "$APP_PATH" == false ]] && ! grep -xE 'capture: (draws|budget) static=[0-9]+ minute=[0-9]+ second=[0-9]+' \
                 "$log" >"${5:-/dev/null}"; then
             err="the Wellface 2 capture did not log its draw counts"
         fi
@@ -333,7 +383,10 @@ shoot() {
             err="screencapture failed (Screen Recording permission? screen locked or display asleep?)"
         fi
     fi
-    stop_monkeydo
+    if ! finish_shot "$restore_high_power" && [[ -z "$err" ]]; then
+        err="could not restore High Power after the AOD capture"
+        show_log=1
+    fi
     if [[ -n "$show_log" ]]; then
         echo "monkeydo log:" >&2
         mask_key <"$log" >&2
@@ -362,6 +415,9 @@ start_capture_sim() {
     fi
     seed_sim_window
     start_sim
+    if [[ "$APP_PATH" == true ]]; then
+        wait_for_sim
+    fi
 }
 
 # check_scale <file.png>: fails (status 1, with the reason) unless the

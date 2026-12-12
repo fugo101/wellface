@@ -11,14 +11,9 @@ class CaptureApp extends Application.AppBase {
         return [captureView()];
     }
 
-    // The V1 build leaves the Wellface 2 code out, as the shipped face does
-    // until W2-14, so its captures run with the shipped face's memory.
     (:wellface2)
     function captureView() as WatchUi.WatchFace {
-        if (CaptureScenario.WELLFACE2) {
-            return new Wellface2CaptureView();
-        }
-        return new CaptureView();
+        return new Wellface2CaptureView();
     }
 
     (:nowellface2)

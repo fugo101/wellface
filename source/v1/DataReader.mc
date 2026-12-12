@@ -6,6 +6,7 @@ import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.UserProfile;
 
+(:v1)
 module V1 {
 // Builds the snapshot from the watch's clock and sensors. Thin and untested;
 // every display rule lives in FaceModel.

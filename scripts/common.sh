@@ -97,6 +97,97 @@ mkdir -p "$BIN"
 # Unbuffered, so a running app's log streams line by line.
 mask_key() { KEY="$CIQ_DEV_KEY" perl -pe 'BEGIN { $| = 1; $k = $ENV{KEY} } s/\Q$k\E/<developer key>/g'; }
 
+# App build switches. The theme IDs are the literal names in Themes.named
+# plus its fallback, the built-in default in FaceConfigs.
+wellface_default_theme() {
+    sed -n 's/.*const DEFAULT_THEME = "\([a-z]*\)";/\1/p' "$ROOT/source/FaceConfig.mc"
+}
+
+wellface_themes() {
+    wellface_default_theme
+    sed -n 's/.*name.equals("\([a-z][a-z]*\)").*/\1/p' "$ROOT/source/Theme.mc"
+}
+
+# configure_app_build <release|debug|capture>: adds options only for an
+# explicit override. Capture uses debug options and paint markers. Release
+# accepts only a theme. The overlay lives with build output.
+configure_app_build() {
+    local kind="$1" theme="${WELLFACE_THEME:-}" snapshot="${WELLFACE_SNAPSHOT:-}"
+    local forced="${WELLFACE_FULL_REPAINT:-0}"
+    [[ "$forced" =~ ^[01]$ ]] || die "WELLFACE_FULL_REPAINT must be 0 or 1"
+    if [[ "$kind" == release && ( -n "$snapshot" || "$forced" == 1 ) ]]; then
+        die "WELLFACE_SNAPSHOT and WELLFACE_FULL_REPAINT are debug-only"
+    fi
+    if [[ -z "$theme" && -z "$snapshot" && "$forced" == 0 ]]; then
+        return 0
+    fi
+    theme="${theme:-$(wellface_default_theme)}"
+    if [[ ! "$theme" =~ ^[a-z]+$ ]] || ! wellface_themes | grep -xF "$theme" >/dev/null; then
+        die "unknown theme in WELLFACE_THEME: $theme"
+    fi
+
+    local reader='new DataReader(config)' extra_sources="" repaint=false
+    if [[ -n "$snapshot" ]]; then
+        local function_name="${snapshot//-/_}"
+        if [[ ! "$snapshot" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] \
+                || ! grep -qF "    function $function_name() as Snapshot {" "$ROOT/catalog/CatalogSnapshots.mc"; then
+            die "unknown frame in WELLFACE_SNAPSHOT: $snapshot"
+        fi
+        reader="new CatalogDataReader(config, CatalogSnapshots.$function_name())"
+        extra_sources=";$ROOT/catalog;$ROOT/tools/capture/app"
+    fi
+    [[ "$forced" == 0 ]] || repaint=true
+
+    local paint="" high_power_state=""
+    if [[ "$kind" == capture ]]; then
+        local mode=true ready="renderer.minuteLayerReady() || FULL_REPAINT"
+        if [[ "$snapshot" == aod* ]]; then
+            mode=false
+            ready=true
+            high_power_state=$'\n    var _highPowerPainted as Boolean = false;'
+            paint="        if (highPower && !_highPowerPainted) {
+            _highPowerPainted = true;
+            System.println(\"capture: high power painted $theme $snapshot\");
+        }
+"
+        fi
+        paint+="        if (!_ready && highPower == $mode && ($ready)) {
+            _ready = true;
+            System.println(\"capture: ready $theme $snapshot\");
+        }"
+    fi
+    local options="$BIN/$DEVICE/app-options" dir
+    mkdir -p "$options"
+    dir="$(mktemp -d "$options/build.XXXXXX")"
+    cat >"$dir/AppOptions.mc" <<EOF
+// Written by the build script. See docs/build.md.
+import Toybox.Lang;
+import Toybox.System;
+
+module AppOptions {
+    const FULL_REPAINT = $repaint;
+    var _ready as Boolean = false;$high_power_state
+
+    function faceConfig() as FaceConfig {
+        return new FaceConfig("$theme");
+    }
+
+    function reader(config as ResolvedFaceConfig) as DataReader {
+        return $reader;
+    }
+
+    function afterPaint(highPower as Boolean, renderer as Renderer) as Void {
+$paint
+    }
+}
+EOF
+    cat >"$dir/options.jungle" <<EOF
+base.sourcePath = \$(base.sourcePath);$dir$extra_sources
+base.excludeAnnotations = \$(base.excludeAnnotations);defaultappoptions
+EOF
+    JUNGLE="$JUNGLE;$dir/options.jungle"
+}
+
 # compile <output.prg> [extra monkeyc flags...]
 # Type checking comes from monkey.jungle (strict). Warnings are shown (-w) and
 # any warning fails the build, so the project stays at zero warnings.

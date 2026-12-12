@@ -1,5 +1,6 @@
 import Toybox.Lang;
 
+(:v1)
 module V1 {
 // The face config (glossary): the name of a theme and the metric shown in
 // each field. A plain value, so settings only need to build one; FaceModel

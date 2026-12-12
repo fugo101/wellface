@@ -1,6 +1,7 @@
 import Toybox.Complications;
 import Toybox.Lang;
 
+(:v1)
 module V1 {
 // The health and activity data a field can show (Q29). The metric, not the
 // field, decides how its value is drawn. Everything about a metric lives in

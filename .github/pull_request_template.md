@@ -27,10 +27,10 @@ Closes #
 
 - [ ] New logic is in `FaceModel` with a test; drawing and sensor code stay thin (`CODING_STANDARDS.md`)
 - [ ] Colors come from the theme, no literal colors
-- [ ] Render-path change: timings measured before and after, none worse (`docs/build.md`, "Timing build")
+- [ ] Render-path change: timing measured against B0 and evaluated against Q74 (`docs/build.md`, "Timing gate")
 - [ ] Generated files (fonts, font catalog, contours, scaled layouts, Wellface 2 golden values) regenerated with the scripts (`scripts/gen-golden.sh` for the golden values), not edited by hand; `scripts/check-generated.sh` passes
 - [ ] V1 golden values re-recorded only for an intended change, and checked against an independent computation; Wellface 2 golden values changed only through the design, the fonts or `tools/goldengen/`, with the changed values named in the summary
-- [ ] Forerunner 265 pixels are unchanged (golden tests and the capture gate, `CIQ_DEVICE=fr265 scripts/capture.sh <dir> --gate --compare <base dir>`; `docs/build.md` › FR265 gate (M3)), or the change is meant to alter them and says so
+- [ ] Wellface 2 capture gate checked on FR265 and FR265S (`scripts/capture.sh <dir> --gate --compare <baseline dir>`). Intended FR265 pixel changes are declared and have a before/after sheet for maintainer approval
 - [ ] Device port: simulator screenshots, contact sheet, Always On heat map, graphics-pool check, on-watch confirmation, and I am listed in `CODEOWNERS` for the device's screen size
 - [ ] `docs/spec.md`, `docs/design-sync.md`, `docs/build.md` or `GLOSSARY.md` updated where this change alters them
 - [ ] No personal data, no developer key, nothing from the Garmin SDK or device files

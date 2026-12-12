@@ -3,6 +3,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
+(:v1)
 module V1 {
 // Opens the Garmin page for a held field. Thin and untested; FaceModel
 // decides what a touch point hits, from the face config the view applied.
