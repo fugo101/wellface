@@ -202,13 +202,15 @@ class BbReadoutPart {
 
 (:wellface2)
 class GoalArcPart {
-    public var number as TextPart;
+    public var number as TextPart = new TextPart(FONT_TEXT, Graphics.TEXT_JUSTIFY_LEFT, 0);
+    public var anchorX as Number;
+    public var endAligned as Boolean;
     // A missing or nonpositive goal leaves the number alone.
     public var icon as IconPart? = null;
 
-    function initialize(x as Number, justify as Graphics.TextJustification) {
-        number = new TextPart(FONT_TEXT, justify, 0);
-        number.x = x;
+    function initialize(anchorX as Number, endAligned as Boolean) {
+        self.anchorX = anchorX;
+        self.endAligned = endAligned;
     }
 }
 
@@ -231,8 +233,8 @@ class LitTicksPart {
 (:wellface2)
 class Frame {
     public var staticLayer as StaticLayer;
-    public var leftArc as GoalArcPart = new GoalArcPart(Layout.STEPS_X, Graphics.TEXT_JUSTIFY_LEFT);
-    public var rightArc as GoalArcPart = new GoalArcPart(Layout.IM_X, Graphics.TEXT_JUSTIFY_RIGHT);
+    public var leftArc as GoalArcPart = new GoalArcPart(Layout.STEPS_X, false);
+    public var rightArc as GoalArcPart = new GoalArcPart(Layout.IM_X, true);
     public var litTicks as LitTicksPart = new LitTicksPart(0, 0);
     public var pool as PoolPart? = null;
     public var waterline as Array<RectPart> = [] as Array<RectPart>;
@@ -616,7 +618,10 @@ module FaceModel {
         }
         if (critical) {
             bubble.track = null;
-            bubble.fill = bubble.centeredCircle(Layout.STRESS_FILL_RADIUS, 0, theme.red);
+            // The red disc's measured fillCircle edge extends about 1 px
+            // beyond the requested radius on both Wellface 2 devices.
+            bubble.fill = bubble.centeredCircle(
+                Layout.STRESS_FILL_RADIUS - Layout.STRESS_FILL_RASTER_INSET, 0, theme.red);
         } else {
             bubble.fill = null;
             if (bubble.track == null) {
@@ -806,16 +811,19 @@ module FaceModel {
 
     function goalTicks(side as Number, color as Number, inner as Number, outer as Number)
             as Array<LinePart> {
+        // drawLine adds a round cap past each endpoint. Inset the
+        // centerline so the painted span matches the design's butt caps.
+        var cap = Layout.TICK_PEN / 2;
         var ticks = new Array<LinePart>[Layout.TICK_COUNT];
         for (var i = 0; i < ticks.size(); i++) {
             var direction = Layout.TICK_DIRECTIONS[i];
             var dx = side * direction[0];
             var dy = -direction[1];
             ticks[i] = new LinePart(
-                tickCoordinate(Layout.CENTER_X, inner, dx),
-                tickCoordinate(Layout.CENTER_Y, inner, dy),
-                tickCoordinate(Layout.CENTER_X, outer, dx),
-                tickCoordinate(Layout.CENTER_Y, outer, dy),
+                tickCoordinate(Layout.CENTER_X, inner + cap, dx),
+                tickCoordinate(Layout.CENTER_Y, inner + cap, dy),
+                tickCoordinate(Layout.CENTER_X, outer - cap, dx),
+                tickCoordinate(Layout.CENTER_Y, outer - cap, dy),
                 Layout.TICK_PEN, color);
         }
         return ticks;
@@ -832,7 +840,12 @@ module FaceModel {
             theme as Theme) as Number {
         var value = Metrics.goalValue(metric, snapshot);
         var goal = Metrics.goal(metric, snapshot);
-        arc.number.text = formatGoalValue(value);
+        var number = arc.number;
+        number.text = formatGoalValue(value);
+        var width = trackedWidth(number.text, number.font, number.tracking);
+        // Compute the leading position explicitly. On the simulator
+        // right justification shifts the same bitmap glyphs 1 px right.
+        number.x = arc.endAligned ? arc.anchorX - width : arc.anchorX;
         if (goal == null || goal <= 0) {
             arc.icon = null;
             return 0;
@@ -848,9 +861,8 @@ module FaceModel {
             icon = new IconPart(kind, Layout.GOAL_ICON_Y);
             arc.icon = icon;
         }
-        var number = arc.number;
-        var distance = trackedWidth(number.text, number.font, number.tracking) + Layout.GOAL_ICON_GAP;
-        icon.x = number.x + (number.justify == Graphics.TEXT_JUSTIFY_LEFT ? distance : -distance);
+        icon.x = arc.endAligned ? number.x - Layout.GOAL_ICON_GAP
+            : number.x + width + Layout.GOAL_ICON_GAP;
         icon.color = lit == Layout.TICK_COUNT ? theme.accent : theme.gray;
         return lit;
     }

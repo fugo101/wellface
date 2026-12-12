@@ -115,22 +115,23 @@ class Sections(unittest.TestCase):
     def test_static_layer_of_the_default_frame(self):
         # The two fills and the 3 px lip share the center (208, 208).
         # The first left tick is at 292 degrees; the last right tick is at
-        # 12 degrees. Their endpoints use radii 192 and 200, rounded half up.
+        # 12 degrees. Inset the SVG's radii 192 and 200 by half the 4 px pen
+        # before rounding, to allow for Connect IQ's round caps.
         static = exporter.static_section(self.catalog["416/mint/normal.svg"], self.fonts)
         self.assertEqual(static["ring-background"], "C(208,208,208,0,1C2D25)")
         self.assertEqual(static["well"], "C(208,208,184,0,0A100D)")
         self.assertEqual(static["lip"], "C(208,208,186,3,406653)")
-        self.assertEqual(static["steps-ticks-0"], "L(30,136,23,133,4,4E7D65)")
-        self.assertEqual(static["im-ticks-14"], "L(248,20,250,12,4,4E7D65)")
+        self.assertEqual(static["steps-ticks-0"], "L(28,135,24,134,4,4E7D65)")
+        self.assertEqual(static["im-ticks-14"], "L(248,18,249,14,4,4E7D65)")
 
         # floor(15 * 1147 / 3110) = 5 left and floor(15 * 95 / 150) = 9 right.
         # The left angles are 292 to 308 degrees, the right 68 to 36, in
         # 4-degree steps. At each end of those runs, round (208 + r*sin(a),
-        # 208 - r*cos(a)) for r = 190 and 202. Both use pen 4 and mint accent.
-        self.assertEqual(static["steps-lit-ticks-0"], "L(32,137,21,132,4,8EE3B8)")
-        self.assertEqual(static["steps-lit-ticks-4"], "L(58,91,49,84,4,8EE3B8)")
-        self.assertEqual(static["im-lit-ticks-0"], "L(384,137,395,132,4,8EE3B8)")
-        self.assertEqual(static["im-lit-ticks-8"], "L(320,54,327,45,4,8EE3B8)")
+        # 208 - r*cos(a)) for r = 192 and 200 after the cap inset.
+        self.assertEqual(static["steps-lit-ticks-0"], "L(30,136,23,133,4,8EE3B8)")
+        self.assertEqual(static["steps-lit-ticks-4"], "L(57,90,50,85,4,8EE3B8)")
+        self.assertEqual(static["im-lit-ticks-0"], "L(386,136,393,133,4,8EE3B8)")
+        self.assertEqual(static["im-lit-ticks-8"], "L(321,53,326,46,4,8EE3B8)")
         for part, count in (("steps", 5), ("im", 9)):
             for index in range(count, 15):
                 self.assertIsNone(static[f"{part}-lit-ticks-{index}"])
@@ -145,10 +146,18 @@ class Sections(unittest.TestCase):
             "steps": "T(70,99,L,Text,0,FFFFFF,1.147)",
             "steps-icon": "I(footprint,130,117,8C8C8C)",
             "steps-lit": "N(5)",
-            "im": "T(346,99,R,Text,0,FFFFFF,95)",
+            "im": "T(319,99,L,Text,0,FFFFFF,95)",
             "im-icon": "I(chevron,306,117,8C8C8C)",
             "im-lit": "N(9)",
         })
+
+    def test_right_goal_uses_the_bitmap_start_for_warning_and_missing_text(self):
+        # The right edge stays at 346 in advance coordinates.
+        for frame, start, value in (("warn-red", 319, "40"), ("missing", 330, "--")):
+            with self.subTest(frame=frame):
+                snapshot = self.catalog[f"416/mint/{frame}.svg"]
+                goal = exporter.goal_section(snapshot, self.fonts)
+                self.assertEqual(goal["im"], f"T({start},99,L,Text,0,FFFFFF,{value})")
 
     def test_pool_of_the_default_frame(self):
         # BB 56 gives 325.28 before rounding to 326. The clip runs to 416.
@@ -178,7 +187,7 @@ class Sections(unittest.TestCase):
             "moat": "C(298,304,32,0,0A100D)",
             "track": None,
             "progress": None,
-            "fill": "C(298,304,26,0,FF4D4D)",
+            "fill": "C(298,304,25,0,FF4D4D)",
             "icon": "I(stress,298,294,000000)",
             "number": "T(298,294,C,Text,0,000000,80)",
         })
@@ -233,7 +242,7 @@ class Sections(unittest.TestCase):
         self.assertEqual(goals["steps"], "T(70,99,L,Text,0,FFFFFF,--)")
         self.assertEqual(goals["steps-icon"], "I(footprint,99,117,8C8C8C)")
         self.assertEqual(goals["steps-lit"], "N(0)")
-        self.assertEqual(goals["im"], "T(346,99,R,Text,0,FFFFFF,95)")
+        self.assertEqual(goals["im"], "T(319,99,L,Text,0,FFFFFF,95)")
         self.assertIsNone(goals["im-icon"])
         self.assertEqual(goals["im-lit"], "N(0)")
 

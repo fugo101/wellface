@@ -14,7 +14,7 @@
 # display must stay awake and the screen unlocked: the window server draws no
 # window otherwise, and the script stops (exit 2) with the reason.
 #
-# Usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir>]
+# Usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir> [--tolerance N]]
 #                           [--build-only [--timing]]
 #   Writes <out dir>/<device>/<theme>/<scenario>.png.
 #   Without --gate: every scenario in one theme. The face is captured in the
@@ -28,6 +28,8 @@
 #   --compare <dir>: also compares each capture with the one at the same path
 #   under <dir> and reports the number of differing pixels (title bar and
 #   status bar excluded).
+#   --tolerance N: allow differences of up to N in each 8-bit color channel
+#   with --compare (default 0).
 #   --w2 <frame>: capture a Wellface 2 catalog frame and write its draw
 #   counts beside its PNG as <frame>.draws. The default theme is mint.
 #   --w2 all: capture every design frame for the device, plus the 360
@@ -53,7 +55,7 @@
 #   then stop (exit 2).
 #
 # Exit codes, per device and for the run (the worst device's): 0 captured
-# (and, with --compare, every capture identical), 1 a capture differs or is
+# (and, with --compare, every capture matches within tolerance), 1 a capture differs or is
 # missing, 2 could not run.
 
 # The functions run through for_each_device, which shellcheck cannot follow.
@@ -81,12 +83,13 @@ FORCED_LINE="wellface: no room for the minute layer (forced), full repaint"
 # comes out at another size (another display scale) during the run.
 SIZE_RESTARTS=2
 
-USAGE="usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir>] [--build-only [--timing]]"
+USAGE="usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir> [--tolerance N]] [--build-only [--timing]]"
 [[ $# -ge 1 && "$1" != -* ]] || die "$USAGE"
 OUT="$1"
 shift
 GATE=0
 BEFORE=""
+TOLERANCE=0
 W2=false
 W2_FRAME=""
 BUILD_ONLY=false
@@ -95,6 +98,11 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --gate) GATE=1; shift ;;
         --compare) [[ $# -ge 2 ]] || die "$USAGE"; BEFORE="$2"; shift 2 ;;
+        --tolerance)
+            if [[ $# -lt 2 || ! "$2" =~ ^[0-9]{1,3}$ ]] || (( 10#$2 > 255 )); then
+                die "--tolerance needs a value between 0 and 255"
+            fi
+            TOLERANCE=$((10#$2)); shift 2 ;;
         --w2) [[ $# -ge 2 && "$2" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "$USAGE"
             W2=true; W2_FRAME="$2"; shift 2 ;;
         --build-only) BUILD_ONLY=true; shift ;;
@@ -102,6 +110,7 @@ while [[ $# -gt 0 ]]; do
         *) die "$USAGE" ;;
     esac
 done
+[[ "$TOLERANCE" == 0 || -n "$BEFORE" ]] || die "--tolerance needs --compare"
 if [[ "$BUILD_ONLY" == true ]]; then
     [[ -z "$BEFORE" ]] || die "--compare needs captures"
 else
@@ -422,7 +431,7 @@ capture_device() {
     [[ -n "$BEFORE" ]] || exit 0
 
     cmp="$(mktemp)"
-    "$PYTHON" -I "$ROOT/tools/capture/compare.py" "$BEFORE" "$OUT" "${names[@]}" >"$cmp" \
+    "$PYTHON" -I "$ROOT/tools/capture/compare.py" --tolerance "$TOLERANCE" "$BEFORE" "$OUT" "${names[@]}" >"$cmp" \
         || status=$?
     cat "$cmp"
     tail -1 "$cmp" >"$DEVICE_NOTE"
@@ -430,7 +439,9 @@ capture_device() {
     exit "$status"
 }
 
-if [[ -n "$BEFORE" ]]; then
+if [[ "$TOLERANCE" != 0 ]]; then
+    STATUS_TEXT=("captured, within tolerance $TOLERANCE" "captures differ or are missing" "could not run")
+elif [[ -n "$BEFORE" ]]; then
     STATUS_TEXT=("captured, identical" "captures differ or are missing" "could not run")
 else
     STATUS_TEXT=("captured" "-" "could not run")
