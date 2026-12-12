@@ -4,7 +4,8 @@
 # their generators write (decision M15); the Lint job runs it. Every size is
 # found from the tree (each source-round-<W>x<H>/Layout.mc): layoutgen is
 # rerun for every size but 416x416 (the hand-written master), contourgen for
-# every size. Fonts are left out: generating them downloads from Google Fonts.
+# every size. The Wellface 2 icon and tracked date fonts are checked with the
+# local design fonts and .venv; the Google Fonts downloads are left out.
 # The Wellface 2 constants at both sizes are also checked against spec.json.
 # The Wellface 2 golden values (tests-round-416x416/GoldenValues.mc) and the
 # catalog snapshots (catalog/CatalogSnapshots.mc) are rerun with
@@ -112,6 +113,18 @@ if [[ ! -f "$design_fonts/SairaExtraCondensed-SemiBold.ttf" || ! -f "$design_fon
 elif [[ ! -x "$golden_python" ]]; then
     echo "skip: $golden and $snapshots not checked (no .venv: run scripts/gen-golden.sh once)"
 else
+    for size in "${sizes[@]+"${sizes[@]}"}"; do
+        run "Wellface 2 fonts $size" "$golden_python" -I "$ROOT/tools/fontgen/generate.py" \
+            --wellface2-extras "$size" "$work"
+        for path in "$work/resources-wellface2/round-$size/"* "$work/source-round-$size/Wellface2Fonts.mc"; do
+            file="${path#"$work/"}"
+            if ! cmp -s "$path" "$ROOT/$file"; then
+                echo "$file differs or is missing: regenerate with scripts/gen-fonts.sh --wellface2-extras" >&2
+                status=1
+            fi
+        done
+    done
+    echo "checked Wellface 2 icon and tracked date fonts"
     run "goldengen" "$golden_python" -I "$ROOT/tools/goldengen/generate.py" \
         --out "$work/$golden" --snapshots-out "$work/$snapshots"
     for file in "$golden" "$snapshots"; do

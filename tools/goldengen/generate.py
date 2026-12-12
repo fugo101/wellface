@@ -171,8 +171,15 @@ def aod_section(snapshot, fonts: dict) -> dict:
     }
 
 
+def line_part(shape) -> str:
+    (x1, y1), (x2, y2) = shape.points
+    return grammar.line(
+        *(design.half_up(p) for p in (x1, y1, x2, y2, 2 * shape.radius)), shape.paint,
+    )
+
+
 def static_section(snapshot, fonts: dict) -> dict:
-    """The disc, well, lip and unlit ticks, in order within each arc."""
+    """The disc, well, lip and the goal ticks, in order within each arc."""
     art = _drawing(snapshot, fonts)
     g = design.layout(snapshot.size)
     parts = {}
@@ -186,12 +193,19 @@ def static_section(snapshot, fonts: dict) -> dict:
                 pen, shape.paint,
             )
         elif shape.role in tick_indices:
-            (x1, y1), (x2, y2) = shape.points
             part = f"{shape.role}-{tick_indices[shape.role]}"
-            parts[part] = grammar.line(
-                *(design.half_up(p) for p in (x1, y1, x2, y2, 2 * shape.radius)), shape.paint,
-            )
+            parts[part] = line_part(shape)
             tick_indices[shape.role] += 1
+
+    # The design emits the lit steps arc followed by the lit intensity arc.
+    lit_ticks = [shape for shape in art.shapes if shape.role == "lit-tick"]
+    steps_lit = design.goal_ticks(snapshot.steps, snapshot.steps_goal, g.tick_count)
+    im_lit = design.goal_ticks(snapshot.im, snapshot.im_goal, g.tick_count)
+    if len(lit_ticks) != steps_lit + im_lit:
+        raise SystemExit("the lit-tick lines do not match the design's goal tick counts")
+    for arc, ticks in (("steps", lit_ticks[:steps_lit]), ("im", lit_ticks[steps_lit:])):
+        for index in range(g.tick_count):
+            parts[f"{arc}-lit-ticks-{index}"] = line_part(ticks[index]) if index < len(ticks) else None
     return parts
 
 
@@ -461,6 +475,7 @@ import Toybox.Lang;
 // theme and size are not part of its snapshot. Only the test build (test.jungle) and the capture
 // build (tools/capture/monkey.jungle) compile this folder; the release build
 // leaves it out.
+(:wellface2)
 module CatalogSnapshots {
 """
 

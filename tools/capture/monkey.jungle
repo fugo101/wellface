@@ -23,9 +23,12 @@ base.resourcePath = ../../resources
 # relative to tools/capture/, and family folders are picked up on their own
 # only next to the jungle itself, so both are listed.
 round-416x416.sourcePath = $(round-416x416.sourcePath);../../source-round-416x416
-round-416x416.resourcePath = $(round-416x416.resourcePath);../../resources-round-416x416
+round-416x416.resourcePath = $(round-416x416.resourcePath);../../resources-round-416x416;../../resources-wellface2/round-416x416
 round-360x360.sourcePath = $(round-360x360.sourcePath);../../source-round-360x360
-round-360x360.resourcePath = $(round-360x360.resourcePath);../../resources-round-360x360
+round-360x360.resourcePath = $(round-360x360.resourcePath);../../resources-round-360x360;../../resources-wellface2/round-360x360
 
-# Like the main jungle, leave out the timing build's code.
-base.excludeAnnotations = timing
+# Like the main jungle, leave out the timing build's code, and the Wellface 2
+# code the shipped face leaves out until W2-14 (so V1 captures run with the
+# shipped face's memory). scripts/capture.sh adds wellface2.jungle or
+# timing.jungle for Wellface 2 captures.
+base.excludeAnnotations = timing;nocapture;wellface2

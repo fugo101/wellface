@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: scripts/gen-fonts.sh [<W>x<H>...]
+# Usage: scripts/gen-fonts.sh [--wellface2-extras] [<W>x<H>...]
 # Regenerates the bitmap fonts and glyph-width tables (tools/fontgen/generate.py)
 # for the given screen sizes, or with no argument for every size in the tree
 # (each source-round-<W>x<H>/Layout.mc): resources-round-<W>x<H>/fonts/ and
@@ -14,6 +14,8 @@
 # GOOGLE_FONTS_COMMIT set to the commit in FONTS_COMMIT (scripts/gen-size.sh
 # sets it); moving to another commit is a run with no argument, in its own PR.
 # Wellface 2 uses design/wellface-2/FONTS_COMMIT.
+# --wellface2-extras regenerates the icon and tracked date fonts only, using
+# the local design fonts and the existing .venv.
 # Creates the gitignored .venv on first run and keeps it on the pinned requirements.
 set -euo pipefail
 
@@ -24,6 +26,12 @@ REQS="$ROOT/tools/fontgen/requirements.txt"
 COMMIT_FILE="$ROOT/tools/fontgen/FONTS_COMMIT"
 
 die() { echo "error: $*" >&2; exit 2; }
+
+extras=0
+if [[ "${1:-}" == --wellface2-extras ]]; then
+    extras=1
+    shift
+fi
 
 # Every size in the tree.
 tree_sizes=()
@@ -45,6 +53,14 @@ if [[ ${#sizes[@]} -eq 0 ]]; then
     sizes=("${tree_sizes[@]+"${tree_sizes[@]}"}")
 fi
 [[ ${#sizes[@]} -gt 0 ]] || die "no source-round-<W>x<H>/Layout.mc found"
+if [[ $extras -eq 1 ]]; then
+    [[ -x "$VENV/bin/python" ]] || die "run scripts/gen-fonts.sh once to create .venv"
+    "$ROOT/scripts/get-design-fonts.sh"
+    for size in "${sizes[@]}"; do
+        "$VENV/bin/python" -I "$ROOT/tools/fontgen/generate.py" --wellface2-extras "$size" "$ROOT"
+    done
+    exit 0
+fi
 
 # A run over only some sizes keeps the recorded font commit.
 some_only=0

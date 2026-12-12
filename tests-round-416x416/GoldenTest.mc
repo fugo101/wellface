@@ -36,7 +36,7 @@ module GoldenTest {
     function staticLayer(expected as Dictionary<String, String>, snapshot as Snapshot, theme as String,
             logger as Test.Logger) as Boolean {
         return matches(expected, FrameEquality.staticSection(
-            FaceModel.compute(snapshot, config(theme)).staticLayer), logger);
+            FaceModel.compute(snapshot, config(theme))), logger);
     }
 
     function goal(expected as Dictionary<String, String>, snapshot as Snapshot, theme as String,

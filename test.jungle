@@ -3,3 +3,6 @@
 # tools/goldengen writes (CatalogSnapshots.mc), for the tests. The capture
 # build lists the folder in its own jungle; the release build leaves it out.
 base.sourcePath = $(base.sourcePath);catalog
+base.excludeAnnotations = timing;capture
+round-416x416.resourcePath = $(round-416x416.resourcePath);resources-wellface2/round-416x416
+round-360x360.resourcePath = $(round-360x360.resourcePath);resources-wellface2/round-360x360

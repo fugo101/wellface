@@ -112,7 +112,7 @@ module RefreshPlanTest {
     function assertUpdatesEqualCompute(snapshot as Snapshot) as Boolean {
         var config = FaceModel.resolve(FaceConfigs.defaultConfig());
         var expected = FaceModel.compute(snapshot, config);
-        var expectedStatic = FrameEquality.staticSection(expected.staticLayer);
+        var expectedStatic = FrameEquality.staticSection(expected);
         var expectedAod = FaceModel.computeAod(snapshot, config);
         var awakeParts = RefreshPlan.invalidated(CHANGE_ALL) & ~PART_AOD;
         for (var changes = 1; changes <= CHANGE_ALL; changes++) {
@@ -125,7 +125,7 @@ module RefreshPlanTest {
                 }
             }
             Test.assertMessage(FrameEquality.sectionsEqual(expectedStatic,
-                FrameEquality.staticSection(updated.staticLayer)), "static layer, change mask " + changes);
+                FrameEquality.staticSection(updated)), "static layer, change mask " + changes);
 
             var aod = FaceModel.updateAod(FaceModel.computeAod(before, config), snapshot, config, changes);
             Test.assertMessage(FrameEquality.aodFramesEqual(expectedAod, aod), "AOD, change mask " + changes);

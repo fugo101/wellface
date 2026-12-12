@@ -2,6 +2,7 @@ import Toybox.Lang;
 
 // Sensor reads for a resolved config and power mode. The clock is read
 // separately.
+(:wellface2)
 class ReadPlan {
     // The mapped metrics, each once, in field order.
     public var everySecond as Array<Metric> = [] as Array<Metric>;
@@ -22,6 +23,7 @@ class ReadPlan {
 
 // What changed since a frame was computed, as bits: a set of change kinds is
 // their bitwise or (a Number). A face config change counts as all of them.
+(:wellface2)
 enum ChangeKind {
     // The clock: hour, minute, date or weekday name.
     CHANGE_CLOCK = 1,
@@ -39,6 +41,7 @@ enum ChangeKind {
 // The parts of the frames, as bits; a set of parts is their bitwise or (a
 // Number). Named after the golden description grammar's parts
 // (tools/goldengen/README.md).
+(:wellface2)
 enum FramePart {
     // The time.
     PART_TIME = 1,
@@ -63,6 +66,7 @@ enum FramePart {
 }
 
 // The renderer and FaceModel use the same parts and tiers (Q74).
+(:wellface2)
 module RefreshPlan {
     const MINUTE_DATA_PARTS = PART_LEFT_ARC | PART_RIGHT_ARC | PART_POOL
         | PART_WATERLINE | PART_BB_READOUT | PART_BATTERY | PART_STRESS;
@@ -97,11 +101,12 @@ module RefreshPlan {
         return (invalidated(changes) & everyMinuteParts()) != 0;
     }
 
-    // Compare with the frame whose ticks are in the static buffer. Since
-    // update mutates its input, the caller must retain the pre-update counts
-    // when using that frame as its update input.
-    function staticLayerChanged(previous as Frame?, next as Frame) as Boolean {
-        return previous == null || previous.litTicks.left != next.litTicks.left
-            || previous.litTicks.right != next.litTicks.right;
+    // A separate previous frame, or a copy of its counts made before
+    // FaceModel.update mutates it. Pass null when applying a new config.
+    function staticLayerChanged(previous as Frame or LitTicksPart or Null, next as Frame)
+            as Boolean {
+        var ticks = previous instanceof Frame ? previous.litTicks : previous;
+        return ticks == null || ticks.left != next.litTicks.left
+            || ticks.right != next.litTicks.right;
     }
 }

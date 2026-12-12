@@ -53,7 +53,9 @@ On Linux the simulator needs an X display, so run `xvfb-run -a scripts/run-tests
 
 ## Wellface 2 transition
 
-The shipped face and the capture app use `V1`. Its sources live in `source/v1/`, with shared tests in `tests/v1/` and 416×416 tests in `tests-round-416x416/v1/`. The numeric constants stay in the size-specific `Layout` modules. Constants needed by both faces have `V1_` names for the shipped face, and the 416×416 master still feeds `scripts/gen-size.sh` for both sizes. The capture gate reads its theme names from `source/v1/Theme.mc`.
+The shipped face and the default capture mode use `V1`. Its sources live in `source/v1/`, with shared tests in `tests/v1/` and 416×416 tests in `tests-round-416x416/v1/`. The numeric constants stay in the size-specific `Layout` modules. Constants needed by both faces have `V1_` names for the shipped face, and the 416×416 master still feeds `scripts/gen-size.sh` for both sizes. The capture gate reads its theme names from `source/v1/Theme.mc`.
+
+Release, debug, timing and profile builds exclude `(:wellface2)`. Tests and the Wellface 2 captures (`scripts/capture.sh --w2`, which adds `tools/capture/wellface2.jungle` or `tools/capture/timing.jungle`) include it; the V1 captures leave it out like the shipped face, so they run with its memory (with the Wellface 2 code compiled in, the V1 capture face runs out of memory). W2-14 (#37) removes the exclusion and adds the Wellface 2 resource paths to the shipped build when it wires in the new renderer.
 
 ## Fonts
 
@@ -66,6 +68,8 @@ The V1 time font is Big Shoulders Display ExtraBold (the variable Big Shoulders 
 Two Google Fonts pins coexist until W2-16 (#39). V1 records its Google Fonts commit in `tools/fontgen/FONTS_COMMIT`. Wellface 2 fetches the Saira SemiBold fonts at `design/wellface-2/FONTS_COMMIT`. Before generating, the script runs `scripts/get-design-fonts.sh` to fetch missing Saira files and verify them against `design/wellface-2/fonts.sha256`. Wellface 2 uses `TIME_SIZE`, `BB_SIZE`, `TEXT_SIZE` and `SMALL_SIZE` from each size's `Layout.mc`, and the glyph sets from `design/wellface-2/out/spec.json`. The time bitmap rounds the widest digit's advance and the colon's advance to whole pixels. `FontCatalog.TIME_DIGIT_ADVANCE` and `FontCatalog.TIME_COLON_ADVANCE` expose the cells for one centered `drawText` of `HH:MM`. Text advances are untracked so the shared bitmap can draw metric values. Date layout applies `DATE_TRACKING` between glyphs.
 
 The first run creates a gitignored `.venv/` with Python 3.15 (override with `PYTHON=<interpreter>`) and the pinned versions in `tools/fontgen/requirements.txt`. The generator fails, at every size, if a requested glyph is missing from a source font, if the V1 time font's `0` does not rise `V1_TIME_DIGIT_HEIGHT` (69 px on the master) ± 1 above the baseline (the design's digit height, measured like its `measureText('0').actualBoundingBoxAscent`, so the overshoot below the baseline is not counted), if a digit's or the colon's ink does not fit inside its cell, or if an asserted advance (`0` `V1_TIME_DIGIT_ADVANCE`; `:` `V1_TIME_COLON_ADVANCE`) differs; each of those messages names the `Layout.mc` constant to adjust (at a generated size, with a `[layout]` override). It also stops if `source-round-<W>x<H>/Layout.mc` breaks the evaluator's rules (see "Contour texture") or the size's override file is invalid.
+
+The generator also writes `resources-wellface2/round-<W>x<H>/` and `source-round-<W>x<H>/Wellface2Fonts.mc`. The icon atlas rasterizes the footprint, double chevron, stress wave and Body Battery bolt from the design geometry in each size's `Layout.mc`. The glyph map exposes U+E010–U+E013, the font resource and the offset from an icon's center to its line top. Each icon takes one centered `drawText` in the part's color. The tracked date bitmap uses the Text font's baseline and adds `DATE_TRACKING` to each advance, so each left-aligned date part takes one call. Use `scripts/gen-fonts.sh --wellface2-extras` to regenerate these two atlases and the glyph map with the existing `.venv` and pinned design fonts. `scripts/check-generated.sh` compares the regenerated assets byte for byte when those inputs are available.
 
 After regeneration, run `.venv/bin/python -I -m unittest discover -s tools/fontgen -p 'test_*.py'` to check both sizes against the design's font sizes, glyph sets, time cells and tracked date widths.
 
@@ -241,6 +245,95 @@ With `--compare <dir>` it then compares each capture of the run with the file at
 For each device the result is 0 when everything was captured (and, with `--compare`, every capture is identical), 1 when a capture differs or is missing, and 2 when it could not run (build failed, no simulator, missing permission, display asleep or screen locked). At the end it prints one summary line per device, for example `fr265: captured, identical (all 31 captures identical)`, and exits with the worst device's result (2 over 1 over 0). Two runs of the same build give identical captures.
 
 Captures are machine-specific (display scale, simulator version), so compare only captures taken on the same Mac, both on its main display. Captures taken at different display scales (the base on a 1x external display and the branch on a 2x built-in one, say) can never be pixel-equal; `--compare` reports them as `size differs ... captured at different display scales: rerun the base`. Within a run, every capture must have the size of the device's warm-up capture: if the window moves to a display with another scale during the run, the script says so and captures every scenario of that device again at the new size, up to twice, then stops the device with exit 2. The screen must stay unlocked and the display awake for the whole run (the script keeps the display awake and checks before every capture): the window server draws no window otherwise, so `screencapture` fails. Keep them in the gitignored `captures/` folder. It needs macOS and the Screen Recording permission for the app that runs it (not Accessibility), and `.venv` (created by `scripts/gen-fonts.sh`) for `--compare`.
+
+### Wellface 2 capture and timing
+
+`scripts/capture.sh <dir> --w2 <frame>` feeds the named `CatalogSnapshots` snapshot to Wellface 2. Set `CAPTURE_THEME` to select a theme. Each PNG has a sibling `.draws` file with the latest static, minute and second draw totals. The counts include clears and omit bitmap copies. This slice draws 48 / 3 / 1 calls for `normal`, 48 / 3 / 0 for `normal-noseconds` and 1 / 3 / 0 for both AOD cases. The static total for `normal` includes the 14 lit ticks. `--build-only` writes `<dir>/<device>/<theme>/<frame>.prg` without starting the simulator.
+
+Run the W2-12 captures on both devices and compare the forced full repaint with the buffered frame.
+
+```sh
+for frame in normal normal-noseconds; do
+    scripts/capture.sh captures/w2 --w2 "$frame"
+    CAPTURE_FULL_REPAINT=1 scripts/capture.sh captures/w2-full --w2 "$frame" --compare captures/w2
+done
+for theme in mint volt aqua glacier lavender platinum; do
+    for frame in aod aod-0808; do
+        CAPTURE_THEME="$theme" scripts/capture.sh captures/w2 --w2 "$frame"
+    done
+done
+```
+
+`luma.py` measures Q67's mean gamma luma over the inscribed disc as a percentage of full white. Supply a cropped square screen or pass `--crop L,T,R,B` with the screen bounds in capture pixels. The following boxes use the standard simulator window on a 2x display. Use the display bounds from the device's `simulator.json` if the window differs.
+
+```sh
+for device in fr265 fr265s; do
+    case "$device" in
+        fr265) box=229,520,1061,1352 ;;
+        fr265s) box=227,486,947,1206 ;;
+    esac
+    for png in captures/w2/"$device"/*/aod*.png; do
+        printf '%s ' "$png"
+        .venv/bin/python -I tools/capture/luma.py --crop "$box" "$png"
+    done
+done
+```
+
+The limit is 6% at 08:08 and 08:42 for every theme and size. Open the captures alongside the matching SVGs under `design/wellface-2/out/{416,360}/mint/` and record any differences in [Design sync](design-sync.md#wellface-2). This command checks the four ink edges of the drawn `08:42` against its Saira outlines (not `spec.json`'s `ink_box`, which is the envelope of every digit in every cell) after reducing each 2x crop to device pixels. A pixel counts as ink past half the step from the well to the time's color, so the simulator's smoothed window reads each edge at its midpoint. The tolerance is 1.5 px: whole-pixel glyph rasterization and the whole-pixel string start (the 360 px string is 261 px wide, so it starts half a pixel right of the design) each add up to half a pixel. The 360 px `normal` SVG uses the same time position as `normal-noseconds`.
+
+```sh
+.venv/bin/python -I - <<'PY'
+import sys
+from PIL import Image
+
+sys.path.insert(0, "design/wellface-2")
+import generate as design
+
+devices = {
+    "fr265": (416, (229, 520, 1061, 1352)),
+    "fr265s": (360, (227, 486, 947, 1206)),
+}
+failed = False
+for device, (size, screen_box) in devices.items():
+    g = design.layout(size)
+    inks = [design.centered_glyph_ink(design.TIME, ch, g.time_size, x, g.time_baseline)
+            for ch, x in zip("08:42", design.time_positions(size))]
+    target = (min(b.left for b in inks), min(b.top for b in inks),
+              max(b.right for b in inks), max(b.bottom for b in inks))
+    with Image.open(f"captures/w2/{device}/mint/normal-noseconds.png") as window:
+        screen = window.convert("RGB").crop(screen_box).resize((size, size), Image.Resampling.BOX)
+    left, top = round(target[0]) - 4, round(target[1]) - 4
+    region = screen.crop((left, top, round(target[2]) + 4, round(target[3]) + 4))
+    well = screen.getpixel((size // 2, top))
+    pixels = region.load()
+    step = [[sum(abs(a - b) for a, b in zip(pixels[x, y], well)) for x in range(region.width)]
+            for y in range(region.height)]
+    half = max(map(max, step)) / 2
+    lit = [(x, y) for y, row in enumerate(step) for x, value in enumerate(row) if value > half]
+    if not lit:
+        raise SystemExit(f"{device}: no time ink found")
+    xs, ys = zip(*lit)
+    actual = (min(xs) + left, min(ys) + top, max(xs) + 1 + left, max(ys) + 1 + top)
+    delta = tuple(a - b for a, b in zip(actual, target))
+    print(f"{device}: {actual}, delta {tuple(round(v, 2) for v in delta)} px")
+    failed |= any(abs(value) > 1.5 for value in delta)
+raise SystemExit(failed)
+PY
+```
+
+For timing, build B0 at commit `5fd3b5a` using `CIQ_DEVICE=<device> scripts/build-timing.sh` and copy each PRG to `captures/b0/<device>.prg` in this checkout. Use the same SDK and simulator session for the comparison. The Wellface 2 timing captures use the catalog's fixed minute data, the simulator's seconds and the 08:08 AOD frame. Timing records static screen and buffer paints and minute rebuilds with the capture counters disabled.
+
+```sh
+for frame in normal widest; do
+    scripts/capture.sh captures/w2-timing --build-only --timing --w2 "$frame"
+    for device in fr265 fr265s; do
+        CIQ_DEVICE="$device" scripts/timing-gate.sh "captures/b0/$device.prg" \
+            "captures/w2-timing/$device/mint/$frame.prg" "captures/w2-timing/$device-$frame"
+    done
+done
+```
+
+Use the gate's B0 comparison for the awake kinds. For AOD, compare the pooled median from `python3 -I tools/timing/summary.py captures/w2-timing/<device>-<frame>/branch-*.log` with the corresponding W2-01 spike median plus 10%. The spike's original medians for `normal` and `widest` were 13.0 and 12.5 ms on fr265, and 11.5 and 12.0 ms on fr265s. The gate's AOD verdict uses B0, so judge that row by the spike threshold. Use `CIQ_DEVICE=<device> scripts/run-profile.sh <prg>` and **File → View Memory** to compare peak heap for the base and branch's release PRGs and the Wellface 2 timing capture on each device. Record PRG bytes with `wc -c <prg>`.
 
 ## FR265 gate (M3)
 

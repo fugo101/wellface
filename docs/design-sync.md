@@ -31,8 +31,11 @@ Where Wellface 2 as built differs from `design/wellface-2/generate.py`. The gold
 | Body Battery `42` | Starts at x 194 (194.16): the bolt and number centered as one group on x 208 with the vector advance | Starts at x 195 (194.5) with the bitmap advance (`4` 22 px and `2` 21 px); the bolt moves with it. Frame `bb-42` | W2-06 (#29) |
 | Body Battery bolt | Filled polygon | The model supplies one glyph with the design's anchor and paint. Glyph rendering is tracked in #35 | W2-10 (#33), #24 |
 | Wellface 2 time ink | Fractional Saira outlines on fixed cells | Bitmap coverage rounds the ink edges to whole pixels. The 360 px atlas includes a faint outer column on the right of `4`, extending the centered outline envelope by about 1.3 px. Both sizes keep the design's cell advances | W2-05 (#28) |
-| Goal icons | Footprint and chevron drawn from several primitives | The model describes one icon-font glyph per icon at the design's anchor, using Q74's draw-call decision. The renderer and glyph rasterization are checked in W2-11 | W2-08 (#31), #24 |
+| Icons | Footprint, double chevron, stress wave and Body Battery bolt drawn as SVG shapes | Supersampled bitmap coverage at each supported size. The glyph map gives each icon one draw call at its model anchor. W2-13 adds icon painting | W2-12 (#35), #24 |
 | Footprint position after `1.147` and `100.000` | At 416 px, anchors are x 131 and x 166. At 360 px, anchors are x 114 and x 145 | Bitmap advances put the anchors at x 130 and x 167 at 416 px, and x 113 and x 144 at 360 px. Number anchors stay at the design positions | W2-08 (#31) |
+| Goal tick endpoints | SVG endpoints have fractional coordinates | Model endpoints for the unlit and lit ticks are rounded to whole pixels for `drawLine` | W2-08 (#31), W2-12 (#35) |
+| Date text | The SVG uses Saira outline advances and 2 px tracking | The bitmap uses whole-pixel advances and the same 2 px tracking. Both pieces start at the model's integer anchors | W2-12 (#35) |
+| W2-12 capture content | Complete high-power design | This capture draws the disc, well, lip, goal ticks, time, seconds and date. The pool, bubbles, battery and readouts arrive in W2-13 | W2-12 (#35) |
 
 ## Resolved
 

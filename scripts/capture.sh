@@ -14,7 +14,8 @@
 # display must stay awake and the screen unlocked: the window server draws no
 # window otherwise, and the script stops (exit 2) with the reason.
 #
-# Usage: scripts/capture.sh <out dir> [--gate] [--compare <dir>]
+# Usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir>]
+#                           [--build-only [--timing]]
 #   Writes <out dir>/<device>/<theme>/<scenario>.png.
 #   Without --gate: every scenario in one theme. The face is captured in the
 #   mint theme, whatever theme the built-in face config names, so captures
@@ -27,6 +28,10 @@
 #   --compare <dir>: also compares each capture with the one at the same path
 #   under <dir> and reports the number of differing pixels (title bar and
 #   status bar excluded).
+#   --w2 <frame>: capture a Wellface 2 catalog frame and write its draw
+#   counts beside its PNG as <frame>.draws. The default theme is mint.
+#   --build-only: write PRGs to the same paths instead of taking captures.
+#   --timing: build a Wellface 2 PRG for scripts/timing-sim.sh.
 #   CAPTURE_FULL_REPAINT=1 forces the renderer's full repaint (its fallback
 #   when the graphics pool has no room) instead of the per-second path, for
 #   every capture of the run; a capture other than frame12 (Always On) whose
@@ -74,23 +79,45 @@ FORCED_LINE="wellface: no room for the minute layer (forced), full repaint"
 # comes out at another size (another display scale) during the run.
 SIZE_RESTARTS=2
 
-USAGE="usage: scripts/capture.sh <out dir> [--gate] [--compare <dir>]"
+USAGE="usage: scripts/capture.sh <out dir> [--gate | --w2 <frame>] [--compare <dir>] [--build-only [--timing]]"
 [[ $# -ge 1 && "$1" != -* ]] || die "$USAGE"
 OUT="$1"
 shift
 GATE=0
 BEFORE=""
+W2=false
+W2_FRAME=""
+BUILD_ONLY=false
+TIMED=false
+SNAPSHOT=normal
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --gate) GATE=1; shift ;;
         --compare) [[ $# -ge 2 ]] || die "$USAGE"; BEFORE="$2"; shift 2 ;;
+        --w2) [[ $# -ge 2 && "$2" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die "$USAGE"
+            W2=true; W2_FRAME="$2"; shift 2 ;;
+        --build-only) BUILD_ONLY=true; shift ;;
+        --timing) TIMED=true; shift ;;
         *) die "$USAGE" ;;
     esac
 done
-[[ "$(uname)" == "Darwin" ]] || die "capturing needs macOS (osascript, screencapture)"
-sim_preflight
-# The Mac neither sleeps nor turns the display off while this runs.
-caffeinate -di -w $$ &
+if [[ "$BUILD_ONLY" == true ]]; then
+    [[ -z "$BEFORE" ]] || die "--compare needs captures"
+else
+    [[ "$(uname)" == "Darwin" ]] || die "capturing needs macOS (osascript, screencapture)"
+    sim_preflight
+    # The Mac neither sleeps nor turns the display off while this runs.
+    caffeinate -di -w $$ &
+fi
+if [[ "$TIMED" == true ]]; then
+    if [[ "$BUILD_ONLY" != true || "$W2" != true || "$W2_FRAME" == aod* ]]; then
+        die "--timing needs --build-only and an awake Wellface 2 frame"
+    fi
+    [[ "${CAPTURE_FULL_REPAINT:-}" != 1 ]] || die "--timing needs the buffer ladder"
+    JUNGLE="$JUNGLE;$ROOT/tools/capture/timing.jungle"
+elif [[ "$W2" == true ]]; then
+    JUNGLE="$JUNGLE;$ROOT/tools/capture/wellface2.jungle"
+fi
 if [[ -n "$BEFORE" ]]; then
     [[ -d "$BEFORE" ]] || die "$BEFORE is not a folder"
     if [[ ! -x "$PYTHON" ]] || ! "$PYTHON" -I -c "import PIL" 2>/dev/null; then
@@ -103,6 +130,15 @@ fi
 THEMES="$(sed -n 's/^[[:blank:]]*const [A-Z][A-Z]* = "\([a-z][a-z]*\)";$/\1/p' "$ROOT/source/v1/Theme.mc")"
 [[ -n "$THEMES" ]] || die "no theme names found in source/v1/Theme.mc"
 is_theme() { grep -qx "$1" <<<"$THEMES"; }
+if [[ "$W2" == true ]]; then
+    [[ $GATE -eq 0 ]] || die "--gate is for the V1 captures"
+    SNAPSHOT="${W2_FRAME//-/_}"
+    if ! grep -qF "    function $SNAPSHOT() as Snapshot {" "$ROOT/catalog/CatalogSnapshots.mc"; then
+        die "unknown Wellface 2 frame: $W2_FRAME"
+    fi
+    THEMES="$(sed -n 's/.*name.equals("\([a-z][a-z]*\)").*/\1/p' "$ROOT/source/Theme.mc")"$'\nmint'
+    SCENARIOS=("$W2_FRAME")
+fi
 
 # The captures of a run, as two parallel lists.
 CAP_THEMES=()
@@ -118,8 +154,7 @@ if [[ $GATE -eq 1 ]]; then
     done
 else
     THEME="${CAPTURE_THEME:-mint}"
-    is_theme "$THEME" \
-        || die "unknown theme \"$THEME\" in CAPTURE_THEME (theme names are lowercase, as in source/v1/Theme.mc)"
+    is_theme "$THEME" || die "unknown theme \"$THEME\" in CAPTURE_THEME (theme names are lowercase)"
     for scenario in "${SCENARIOS[@]}"; do add_capture "$THEME" "$scenario"; done
 fi
 
@@ -146,15 +181,44 @@ fi
 
 # build_capture <theme> <scenario> <file.prg>: the capture face for $DEVICE.
 build_capture() {
-    printf 'module CaptureScenario {\n    const NAME = "%s";\n    const THEME = "%s";\n    const FULL_REPAINT = %s;\n}\n' \
-        "$2" "$1" "$FULL_REPAINT" >"$SCENARIO_DIR/Scenario.mc"
-    compile "$3" >/dev/null
+    cat >"$SCENARIO_DIR/Scenario.mc" <<EOF
+module CaptureScenario {
+    const NAME = "$2";
+    const THEME = "$1";
+    const FULL_REPAINT = $FULL_REPAINT;
+    const WELLFACE2 = $W2;
+    const TIMED = $TIMED;
+
+    (:wellface2)
+    function snapshot() as Snapshot {
+        return CatalogSnapshots.$SNAPSHOT();
+    }
+}
+EOF
+    if [[ "$TIMED" == true ]]; then
+        compile "$3" -r --build-stats 0
+    elif [[ "$BUILD_ONLY" == true ]]; then
+        compile "$3"
+    else
+        compile "$3" >/dev/null
+    fi
+}
+
+build_device() {
+    local i theme prg
+    for ((i = 0; i < ${#CAP_THEMES[@]}; i++)); do
+        theme="${CAP_THEMES[$i]}"
+        prg="$OUT/$DEVICE/$theme/${CAP_SCENARIOS[$i]}.prg"
+        mkdir -p "$OUT/$DEVICE/$theme"
+        build_capture "$theme" "${CAP_SCENARIOS[$i]}" "$prg"
+        echo "built $prg"
+    done
 }
 
 # The log of the monkeydo that shoot runs, for the traps.
 SHOOT_LOG=""
 
-# shoot <file.prg> <file.png> <theme> <scenario>: loads the PRG into the
+# shoot <file.prg> <file.png> <theme> <scenario> [draw count file]: loads the PRG into the
 # simulator, waits for the capture face's ready marker in this monkeydo's own
 # log (so an app still running from the previous load cannot satisfy it),
 # lets the window show the painted frame, and captures the window (by its
@@ -183,7 +247,7 @@ shoot() {
             elif [[ $alive -eq 0 ]]; then
                 state=stopped
             elif (( SECONDS - start >= READY_TIMEOUT )); then
-                state=timeout
+                state="timeout"
             else
                 sleep 0.2
             fi
@@ -203,9 +267,13 @@ shoot() {
     esac
     # A forced full repaint must show in the log, or the run would silently
     # capture the per-second path. frame12 paints only the Always On frame.
-    if [[ -z "$err" && "$FULL_REPAINT" == true && "$4" != frame12 ]] \
+    if [[ -z "$err" && "$FULL_REPAINT" == true && "$4" != frame12 && "$4" != aod* ]] \
             && ! grep -qxF "$FORCED_LINE" "$log"; then
         err="CAPTURE_FULL_REPAINT=1, but the capture face did not log \"$FORCED_LINE\""
+    fi
+    if [[ -z "$err" && "$W2" == true ]] \
+            && ! grep -xE 'capture: draws static=[0-9]+ minute=[0-9]+ second=[0-9]+' "$log" >"${5:-/dev/null}"; then
+        err="the Wellface 2 capture did not log its draw counts"
     fi
     [[ -z "$err" ]] || show_log=1
     # monkeydo is stopped before any error, so it never stays attached to the
@@ -302,7 +370,7 @@ capture_device() {
             rmdir "$warmup"
             [[ -n "$size" ]] || die "could not read the size of the warm-up capture"
         fi
-        shoot "$prg" "$png" "$theme" "$scenario"
+        shoot "$prg" "$png" "$theme" "$scenario" "${png%.png}.draws"
         got="$(png_size "$png")"
         if [[ "$got" != "$size" ]]; then
             [[ $restarts -lt $SIZE_RESTARTS ]] \
@@ -337,4 +405,8 @@ fi
 # Ctrl+C ends the run, not just the device being captured: the device's
 # subshell stops its monkeydo and exits, then this trap runs.
 trap 'exit 130' INT
+if [[ "$BUILD_ONLY" == true ]]; then
+    STATUS_TEXT=("built" "-" "could not build")
+    for_each_device build_device
+fi
 for_each_device capture_device
