@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import runpy
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image
@@ -13,8 +14,12 @@ DEVICE = "fr265s"
 SIZE = SCENARIOS["DEVICE_SIZES"][DEVICE]
 
 
+def _distance(a: tuple[int, ...], b: tuple[int, ...]) -> int:
+    return sum(abs(x - y) for x, y in zip(a, b))
+
+
 def pool_level(screen: Image.Image, center: int, radius: int) -> int:
-    """Read the first row with a run of pool fill beside any painted waterline."""
+    """Read the pool's top edge where the well, not a waterline, lies above it."""
     if screen.width != screen.height or screen.width % SIZE:
         raise ValueError(f"expected a square screen at a whole multiple of {SIZE} px")
     screen = screen.convert("RGB").resize((SIZE, SIZE), Image.Resampling.BOX)
@@ -23,16 +28,27 @@ def pool_level(screen: Image.Image, center: int, radius: int) -> int:
     # eight levels. Sampling the capture handles display color conversion.
     bottom = center + radius - 2
     fill = pixels[center, bottom]
-    left, right = center - radius // 2, center + radius // 2
-    for y in range(center, bottom + 1):
-        run = 0
-        for x in range(left, right):
-            run = run + 1 if pixels[x, y] == fill else 0
-            if run == 3:
-                if y == center:
-                    raise ValueError("no pool edge below the center")
-                return y
-    raise ValueError("no pool edge found")
+    # The well, inside its left edge at the center row, above every level.
+    well = pixels[center - radius + 4, center]
+    # The simulator dithers its 16-bit color and smooths its scaled window, so
+    # a pixel counts as pool when it is nearer the fill than the well: the
+    # blurred edge then reads at its midpoint.
+    def is_pool(x: int, y: int) -> bool:
+        return _distance(pixels[x, y], fill) < _distance(pixels[x, y], well)
+
+    tops: list[int] = []
+    for x in range(center - radius + 8, center + radius - 8):
+        # The well narrows toward its bottom, so start at the column's lowest
+        # pool pixel.
+        y = next((y for y in range(bottom, center, -1) if is_pool(x, y)), center)
+        while y > center and is_pool(x, y - 1):
+            y -= 1
+        above = pixels[x, y - 1]
+        if y > center and _distance(above, well) < _distance(above, fill) // 4:
+            tops.append(y)
+    if len(tops) < 3:
+        raise ValueError("no pool edge found")
+    return Counter(tops).most_common(1)[0][0]
 
 
 def main() -> int:
