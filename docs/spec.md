@@ -90,3 +90,18 @@ A miss, low-power press or unavailable page returns the event to the system.
 ## Testing
 
 `FaceModel` is the pure test seam. Unit tests cover frame parts, incremental and full-frame equality, mapping and hit targets, read plans, layout and text fit. The 416×416 golden descriptions come from the design catalog with bitmap advances. Size-independent checks run on both devices. The [FR265 gate](build.md#fr265-gate-m3) pins the simulator pixels at both sizes. [App-path checks](build.md#app-path-verification) verify the live reader and delegate, replay a fixed snapshot through the real view, and cover the AOD budget. [Timing and memory checks](build.md#timing-gate) exercise the shipped path.
+
+### On-watch check (W2-15)
+
+Checked once on a Forerunner 265 (firmware 29.52) with the W2-14 release build (SDK 9.3.1), sideloaded with `scripts/sideload.sh`, on 2026-12-13:
+
+| Item | Result |
+|---|---|
+| The face appears and matches the simulator | pass |
+| The seconds hide about 10 s after a wake; the hour and minute stay in place | pass |
+| Always On stays on for several minutes and the time shifts | pass |
+| Long press on the heart-rate and Body Battery targets opens the matching page | pass |
+| Body Battery, stress, heart rate, steps and weekly intensity minutes agree with Garmin's own pages | pass |
+| The face stays shown while the watch's sleep mode is on | seen; the face does not control sleep mode |
+
+Checked in the simulator only, not repeated on the watch: the steps, intensity-minutes and stress targets, the return from menus, and the Vietnamese weekday. No item failed, and nothing on the watch differs from the design.
