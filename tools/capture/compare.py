@@ -1,6 +1,6 @@
 """Compares simulator captures pixel by pixel (scripts/capture.sh --compare).
 
-Usage: compare.py <before dir> <after dir> [<capture>...]
+Usage: compare.py [--tolerance N] <before dir> <after dir> [<capture>...]
 A capture is a path relative to both folders, without ".png" (for example
 fr265/mint/frame1, as scripts/capture.sh lays them out, or just frame1 for two
 flat folders). Without any, every PNG under <after dir> is compared.
@@ -8,12 +8,14 @@ Prints the number of differing pixels per capture, ignoring the window's
 title bar and status bar (the status bar shows the app's memory use) and its
 one-point frame at the left and right edges (drawn differently while the
 window is active or not), or that the two sizes differ, then a total line.
-Exits 1 if any capture differs or is missing (or none is found), 2 on a usage
-error, else 0.
+A pixel differs when any channel changes by more than N (default 0).
+Exits 1 if any capture differs or is missing (or none is found), 2 on a
+usage error, else 0.
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -34,28 +36,35 @@ def scale(image: Image.Image) -> int:
     return max(1, round(float(dpi) / 72))
 
 
-def differing_pixels(a: Image.Image, b: Image.Image, side: int) -> int:
+def differing_pixels(a: Image.Image, b: Image.Image, side: int, tolerance: int = 0) -> int:
     top, bottom = int(a.height * TOP), int(a.height * (1 - BOTTOM))
     box = (side, top, a.width - side, bottom)
     # The largest difference of the three channels: a grayscale conversion
     # would hide a small difference in blue (weighted 0.114) or red.
     red, green, blue = ImageChops.difference(a.crop(box), b.crop(box)).split()
     diff = ImageChops.lighter(ImageChops.lighter(red, green), blue)
-    return sum(diff.histogram()[1:])  # every pixel whose difference is not 0
+    return sum(diff.histogram()[tolerance + 1:])
 
 
 def main() -> int:
-    if len(sys.argv) < 3:
-        print(__doc__, file=sys.stderr)
-        return 2
-    before, after = Path(sys.argv[1]), Path(sys.argv[2])
-    captures = sys.argv[3:] or sorted(
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--tolerance", type=int, default=0, metavar="N",
+                        help="maximum allowed difference in each RGB channel (0–255, default 0)")
+    parser.add_argument("before", type=Path)
+    parser.add_argument("after", type=Path)
+    parser.add_argument("captures", nargs="*", metavar="capture")
+    args = parser.parse_args()
+    if not 0 <= args.tolerance <= 255:
+        parser.error("--tolerance must be between 0 and 255")
+    before, after = args.before, args.after
+    captures = args.captures or sorted(
         p.relative_to(after).with_suffix("").as_posix() for p in after.rglob("*.png")
     )
     if not captures:
         print(f"no captures found under {after}")
         return 1
     failed = 0
+    match = f"within tolerance {args.tolerance}" if args.tolerance else "identical"
     for capture in captures:
         a, b = before / f"{capture}.png", after / f"{capture}.png"
         if not a.exists() or not b.exists():
@@ -75,14 +84,14 @@ def main() -> int:
             )
             failed += 1
             continue
-        count = differing_pixels(image_a, image_b, side)
-        print(f"{capture}: {'identical' if count == 0 else f'{count} pixels differ'}")
+        count = differing_pixels(image_a, image_b, side, args.tolerance)
+        print(f"{capture}: {match if count == 0 else f'{count} pixels differ'}")
         if count:
             failed += 1
     if failed:
         print(f"{failed} of {len(captures)} captures differ or are missing")
         return 1
-    print(f"all {len(captures)} captures identical")
+    print(f"all {len(captures)} captures {match}")
     return 0
 
 

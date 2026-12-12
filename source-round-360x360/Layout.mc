@@ -390,6 +390,7 @@ module Layout {
     const BUBBLE_RING_RADIUS = 24; // @len
     const BUBBLE_RING_PEN = 3; // @px
     const STRESS_FILL_RADIUS = 23; // @len
+    const STRESS_FILL_RASTER_INSET = 1; // @px
     const STRESS_THRESHOLDS = [50, 75] as Array<Number>; // @count
     const BUBBLE_ICON_RISE = 9; // @len
     const BUBBLE_BASELINE_DROP = 15; // @len

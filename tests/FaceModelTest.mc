@@ -184,7 +184,9 @@ module FaceModelTest {
         Test.assertEqual(9, frame.litTicks.left);
         Test.assertEqual(5, frame.litTicks.right);
         Test.assertEqual(defaultFrame.leftArc.number.x, frame.leftArc.number.x);
-        Test.assertEqual(defaultFrame.rightArc.number.x, frame.rightArc.number.x);
+        var right = frame.rightArc.number;
+        Test.assertEqual(Layout.IM_X,
+            right.x + FaceModel.trackedWidth(right.text, right.font, right.tracking));
         Test.assertEqual(defaultFrame.leftArc.number.justify, frame.leftArc.number.justify);
         Test.assertEqual(defaultFrame.rightArc.number.justify, frame.rightArc.number.justify);
         var leftIcon = frame.leftArc.icon;

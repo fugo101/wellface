@@ -42,6 +42,16 @@ Nothing else in the design is replaced: `glyph_metrics()`, `time_cells()` and ev
 
 The exporter reduces the shapes of the footprint, chevron, Body Battery bolt, heart, stress wave, flat missing-stress icon and battery outline with nub to one `I` record each. The record uses the primitives' common paint and the design's placement point from `Drawing.icon_anchors`, rounded half up. The exporter emits `none` when the role has no primitives and stops if primitives lack an anchor. The battery fill and missing-label dashes retain their rectangle records.
 
+### Connect IQ rasterization rules
+
+| Rule | Change from the design |
+|---|---|
+| Goal tick round caps | Inset both endpoints along the SVG line by half its pen before rounding. The 4 px pen adds 2 px at each round cap in `drawLine`. At 416 px the lit centerline uses radii 192–200 and the unlit centerline 194–198. The 2 px cap allowance stays in device pixels at 360 px. Each tick still takes one line call. |
+| Stress warning disc | Subtract 1 device px from the requested radius of the red `fillCircle` disc. Its measured edge on the simulator lies about 1–1.3 px beyond the requested radius. |
+| Right goal number | Convert the design's end anchor to a left drawing position by subtracting the bitmap advance. The simulator's right-justified bitmap text shifts the same glyphs 1 px right. The icon keeps the design's bitmap-advance placement. |
+
+The battery outline glyph's vertical offset is corrected in the icon atlas. Its part still uses the design anchor.
+
 ### Draw-budget rules
 
 `draw_budget.py` starts from the three raw totals in `spec.draw_calls` after verifying them against the drawing's recorded operations. It then applies these rules by design role for each 416 catalog frame.
@@ -66,7 +76,7 @@ The normal frame goes from `33 / 53 / 8` to `48 / 21 / 6`, and the widest from `
 
 - **Half up.** Every coordinate is rounded with the design's `half_up()` (`floor(v + 1/2)`), the rule of the whole design (Q54, Q72): 206.5 → 207, where Python's `round()` would give 206.
 - **Baseline to top.** The design places text on its baseline; `drawText` takes the line top. A text's `y` is its rounded baseline minus the bitmap font's `base` (the BMFont `base`, FontCatalog's `base`): the time's baseline 264 with the Time base 191 gives 73.
-- `x` is the design's anchor, rounded, with the justification the anchor names: the start of a left-justified text, the center of a centered one, the end of a right-justified one.
+- `x` is the design's anchor, rounded, with the justification the anchor names. The right goal number uses the left drawing position described above.
 
 ## The grammar
 

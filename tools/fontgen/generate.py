@@ -677,7 +677,10 @@ def render_wellface2_icons(layout: dict) -> tuple[list[Glyph], Metrics]:
         bounds = image.getbbox()
         if bounds is None:
             raise SystemExit(f"Wellface 2 icon {name} renders empty")
-        glyphs.append(Glyph(chr(code_point), image.crop(bounds), bounds[0], bounds[1], size))
+        # On the simulator the battery outline lands one device row low
+        # relative to its fill rectangle. Raise the glyph to open the top gap.
+        yoffset = bounds[1] - (1 if name == "BATTERY" else 0)
+        glyphs.append(Glyph(chr(code_point), image.crop(bounds), bounds[0], yoffset, size))
     return glyphs, Metrics(size, half, size)
 
 

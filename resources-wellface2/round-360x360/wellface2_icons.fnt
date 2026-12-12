@@ -8,4 +8,4 @@ char id=57362 x=29 y=0 width=20 height=7 xoffset=5 yoffset=12 xadvance=30 page=0
 char id=57363 x=50 y=0 width=15 height=21 xoffset=8 yoffset=5 xadvance=30 page=0 chnl=15
 char id=57364 x=66 y=0 width=11 height=9 xoffset=10 yoffset=11 xadvance=30 page=0 chnl=15
 char id=57365 x=78 y=0 width=20 height=3 xoffset=5 yoffset=14 xadvance=30 page=0 chnl=15
-char id=57366 x=99 y=0 width=20 height=11 xoffset=6 yoffset=10 xadvance=30 page=0 chnl=15
+char id=57366 x=99 y=0 width=20 height=11 xoffset=6 yoffset=9 xadvance=30 page=0 chnl=15

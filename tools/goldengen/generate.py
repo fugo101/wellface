@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import math
 import sys
 from collections import defaultdict
 from contextlib import contextmanager
@@ -174,10 +175,16 @@ def aod_section(snapshot, fonts: dict) -> dict:
     }
 
 
-def line_part(shape) -> str:
+def goal_tick_with_round_caps(shape) -> str:
+    """Inset the SVG centerline by half the pen at both ends for drawLine."""
     (x1, y1), (x2, y2) = shape.points
+    length = math.hypot(x2 - x1, y2 - y1)
+    cap_x = shape.radius * (x2 - x1) / length
+    cap_y = shape.radius * (y2 - y1) / length
+    geometry = (x1 + cap_x, y1 + cap_y, x2 - cap_x, y2 - cap_y, 2 * shape.radius)
+    # Remove floating-point noise at exact half-pixel ties before rounding.
     return grammar.line(
-        *(design.half_up(p) for p in (x1, y1, x2, y2, 2 * shape.radius)), shape.paint,
+        *(design.half_up(round(p, 9)) for p in geometry), shape.paint,
     )
 
 
@@ -197,7 +204,7 @@ def static_section(snapshot, fonts: dict) -> dict:
             )
         elif shape.role in tick_indices:
             part = f"{shape.role}-{tick_indices[shape.role]}"
-            parts[part] = line_part(shape)
+            parts[part] = goal_tick_with_round_caps(shape)
             tick_indices[shape.role] += 1
 
     # The design emits the lit steps arc followed by the lit intensity arc.
@@ -208,7 +215,8 @@ def static_section(snapshot, fonts: dict) -> dict:
         raise SystemExit("the lit-tick lines do not match the design's goal tick counts")
     for arc, ticks in (("steps", lit_ticks[:steps_lit]), ("im", lit_ticks[steps_lit:])):
         for index in range(g.tick_count):
-            parts[f"{arc}-lit-ticks-{index}"] = line_part(ticks[index]) if index < len(ticks) else None
+            parts[f"{arc}-lit-ticks-{index}"] = (
+                goal_tick_with_round_caps(ticks[index]) if index < len(ticks) else None)
     return parts
 
 
@@ -229,12 +237,15 @@ def goal_section(snapshot, fonts: dict) -> dict:
     """The numbers and glyphs, and the lit-tick count in each arc."""
     art = _drawing(snapshot, fonts)
     texts = _texts(art, ("steps", "im"))
+    im = texts["im"]
+    _, font = fonts[(im.face, im.size)]
+    advance, _ = bitmap.measure(font, im.value, im.tracking)
     count = design.layout(snapshot.size).tick_count
     return {
         "steps": text_part(texts["steps"], fonts),
         "steps-icon": icon_part(art, "steps-icon", "footprint"),
         "steps-lit": grammar.count(design.goal_ticks(snapshot.steps, snapshot.steps_goal, count)),
-        "im": text_part(texts["im"], fonts),
+        "im": text_part(replace(im, x=im.x - advance, anchor="start"), fonts),
         "im-icon": icon_part(art, "im-icon", "chevron"),
         "im-lit": grammar.count(design.goal_ticks(snapshot.im, snapshot.im_goal, count)),
     }
@@ -311,8 +322,10 @@ def bubble_section(snapshot, fonts: dict, role: str, kind: str) -> dict:
         shape = next((s for s in art.shapes if s.role == f"{role}-{suffix}"), None)
         if shape is not None:
             (x, y), = shape.points
-            parts[part] = grammar.circle(x, y, design.half_up(shape.radius - pen / 2),
-                                         pen, shape.paint)
+            radius = shape.radius - pen / 2
+            if shape.role == "stress-fill":
+                radius -= 1  # fillCircle extends the measured red disc by one device pixel.
+            parts[part] = grammar.circle(x, y, design.half_up(radius), pen, shape.paint)
     return {
         **parts,
         "icon": icon_part(art, f"{role}-icon", kind),
