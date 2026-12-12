@@ -212,6 +212,8 @@ module FaceModelTest {
             from.weekday = to.weekday;
             from.weekdayName = to.weekdayName;
             from.second = to.second;
+            from.hr = to.hr;
+            from.hrZones = to.hrZones;
             assertUpdateEqualsCompute(from, to, CHANGE_MINUTE_DATA, "minute data, sample " + i);
             assertUpdateEqualsCompute(to, from, CHANGE_ALL, "all changes, sample " + i);
         }
@@ -407,9 +409,9 @@ module FaceModelTest {
         var defaults = FaceConfigs.defaultConfig();
         Test.assertEqual("mint", defaults.themeName);
         var fields = [FIELD_LEFT_ARC, FIELD_RIGHT_ARC, FIELD_LEFT_BUBBLE, FIELD_RIGHT_BUBBLE,
-            FIELD_POOL] as Array<Field>;
+            FIELD_POOL, FIELD_TOP_READOUT] as Array<Field>;
         var metrics = [METRIC_STEPS, METRIC_INTENSITY_MINUTES, METRIC_HEART_RATE, METRIC_STRESS,
-            METRIC_BODY_BATTERY] as Array<Metric>;
+            METRIC_BODY_BATTERY, METRIC_WATCH_BATTERY] as Array<Metric>;
         var resolved = FaceModel.resolve(defaults);
         for (var i = 0; i < fields.size(); i++) {
             Test.assertEqual(metrics[i], defaults.metricOf(fields[i]));
@@ -424,6 +426,41 @@ module FaceModelTest {
         Test.assertEqual(METRIC_HEART_RATE, new FaceConfig("volt").metricOf(FIELD_LEFT_BUBBLE));
         Test.assertEqual(Themes.named("mint").accent,
             FaceModel.resolve(new FaceConfig("unknown")).theme.accent);
+        return true;
+    }
+
+    (:test)
+    function bubbleContentFollowsTheMappedMetric(logger as Test.Logger) as Boolean {
+        var config = FaceConfigs.defaultConfig();
+        config.setMetric(FIELD_LEFT_BUBBLE, METRIC_STRESS);
+        config.setMetric(FIELD_RIGHT_BUBBLE, METRIC_HEART_RATE);
+        var snapshot = CatalogSnapshots.warn_red();
+        var frame = FaceModel.compute(snapshot, FaceModel.resolve(config));
+        Test.assertEqual(Layout.HR_CENTER_X, frame.leftBubble.moat.x);
+        Test.assertEqual("80", frame.leftBubble.number.text);
+        Test.assert(frame.leftBubble.fill != null && frame.leftBubble.track == null);
+        Test.assertEqual(ICON_STRESS, frame.leftBubble.icon.kind);
+        Test.assertEqual(Layout.STRESS_CENTER_X, frame.rightBubble.moat.x);
+        Test.assertEqual("180", frame.rightBubble.number.text);
+        Test.assertEqual(ICON_HEART, frame.rightBubble.icon.kind);
+        return true;
+    }
+
+    (:test)
+    function unsupportedReadoutMappingsShowTheFieldsMissingState(logger as Test.Logger) as Boolean {
+        var face = FaceConfigs.defaultConfig();
+        face.setMetric(FIELD_TOP_READOUT, METRIC_HEART_RATE);
+        face.setMetric(FIELD_LEFT_BUBBLE, METRIC_STEPS);
+        var config = FaceModel.resolve(face);
+        var frame = FaceModel.compute(CatalogSnapshots.normal(), config);
+        Test.assertEqual("--", frame.leftBubble.number.text);
+        Test.assertEqual(0, frame.leftBubble.sweep);
+        Test.assertEqual(config.theme.gray, frame.leftBubble.icon.color);
+        Test.assertEqual(2, frame.topReadout.dashes.size());
+        Test.assert(frame.topReadout.fill == null);
+        var plan = FaceModel.readPlan(config, false);
+        Test.assert(!plan.readBattery);
+        Test.assertEqual(0, plan.everySecond.size());
         return true;
     }
 }

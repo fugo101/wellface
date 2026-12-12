@@ -24,8 +24,10 @@ import argparse
 import importlib.util
 import json
 import sys
+from collections import defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from functools import cache
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -61,6 +63,7 @@ def _load(name: str, path: Path):
 
 bitmap = _load("goldengen_bitmap", HERE / "bitmap.py")
 grammar = _load("goldengen_grammar", HERE / "grammar.py")
+draw_budget = _load("goldengen_draw_budget", HERE / "draw_budget.py")
 design = _load("wellface2_design", DESIGN)
 
 
@@ -209,9 +212,11 @@ def static_section(snapshot, fonts: dict) -> dict:
     return parts
 
 
-def icon_part(art, role: str, kind: str) -> str | None:
+def icon_part(art, role: str, kind: str, shapes=None) -> str | None:
     """Reduce an icon's primitives to one glyph with their common paint."""
-    paints = {shape.paint for shape in art.shapes if shape.role == role}
+    if shapes is None:
+        shapes = (shape for shape in art.shapes if shape.role == role)
+    paints = {shape.paint for shape in shapes}
     if not paints:
         return None
     if len(paints) != 1 or None in paints or role not in art.icon_anchors:
@@ -250,7 +255,8 @@ def pool_section(snapshot, fonts: dict) -> dict:
 
 
 def rectangle_part(rect) -> str:
-    geometry = [int(rect.get(key, "0")) for key in ("x", "y", "width", "height", "rx", "stroke-width")]
+    geometry = [design.half_up(float(rect.get(key, "0")))
+                for key in ("x", "y", "width", "height", "rx", "stroke-width")]
     paint = rect.get("stroke") if rect.get("fill") == "none" else rect.get("fill")
     return grammar.rectangle(*geometry, paint)
 
@@ -278,6 +284,119 @@ def bb_readout_section(snapshot, fonts: dict) -> dict:
         part = "bb-capsule-outline" if rect.get("fill") == "none" else "bb-capsule-fill"
         parts[part] = rectangle_part(rect)
     return parts
+
+
+def bubble_section(snapshot, fonts: dict, role: str, kind: str) -> dict:
+    """Read the bubble paints and capture the design's ring sweep before SVG serialization."""
+    progress = None
+    draw_ring = design.draw_ring
+
+    def record_ring(art, name, x, y, g, fraction, color, track):
+        nonlocal progress
+        draw_ring(art, name, x, y, g, fraction, color, track)
+        if name == f"{role}-ring" and fraction > 0:
+            geometry = (x, y, g.bubble_ring_radius, g.bubble_ring_pen)
+            progress = (grammar.circle(*geometry, color) if fraction == 1 else
+                        grammar.arc(*geometry, design.half_up(g.turn * fraction * 10), color))
+
+    design.draw_ring = record_ring
+    try:
+        art = _drawing(snapshot, fonts)
+    finally:
+        design.draw_ring = draw_ring
+    g = design.layout(snapshot.size)
+    parts = {"moat": None, "track": None, "fill": None, "progress": progress}
+    for part, suffix, pen in (("moat", "moat", 0), ("track", "ring", g.bubble_ring_pen),
+                              ("fill", "fill", 0)):
+        shape = next((s for s in art.shapes if s.role == f"{role}-{suffix}"), None)
+        if shape is not None:
+            (x, y), = shape.points
+            parts[part] = grammar.circle(x, y, design.half_up(shape.radius - pen / 2),
+                                         pen, shape.paint)
+    return {
+        **parts,
+        "icon": icon_part(art, f"{role}-icon", kind),
+        "number": text_part(_texts(art, (role,))[role], fonts),
+    }
+
+
+def hr_section(snapshot, fonts: dict) -> dict:
+    return bubble_section(snapshot, fonts, "hr", "heart")
+
+
+def stress_section(snapshot, fonts: dict) -> dict:
+    kind = "stress_flat" if snapshot.stress is None else "stress"
+    return bubble_section(snapshot, fonts, "stress", kind)
+
+
+def battery_section(snapshot, fonts: dict) -> dict:
+    art = _drawing(snapshot, fonts)
+    shapes = [shape for shape in art.shapes if shape.role == "battery"]
+    outline, nub, *ink = art.rectangles["battery"]
+    if outline.get("stroke") is None or "rx" not in outline.attrib or nub.get("stroke") is not None:
+        raise SystemExit("battery: expected the outline and nub before the fill or dashes")
+    label = _texts(art, ("battery",)).get("battery")
+    parts = {
+        "icon": icon_part(art, "battery-icon", "battery", shapes[:2]),
+        "number": text_part(label, fonts) if label is not None else None,
+        "fill": None,
+        **{f"dash-{i}": None for i in range(design.layout(snapshot.size).battery_dash_count)},
+    }
+    if label is None:
+        for i, rect in enumerate(ink):
+            parts[f"dash-{i}"] = rectangle_part(rect)
+    else:
+        fill, = ink
+        parts["fill"] = rectangle_part(fill)
+    return parts
+
+
+@cache
+def spec():
+    return json.loads(SPEC.read_text(encoding="utf-8"))
+
+
+def recorded_drawing(snapshot):
+    """Capture the same calls as Drawing.count, retaining their design roles."""
+    original = design.Drawing
+
+    class RecordedDrawing(original):
+        def __init__(self, *args, **kwargs):
+            self.calls = defaultdict(list)
+            super().__init__(*args, **kwargs)
+
+        def count(self, role, operation, count=1):
+            super().count(role, operation, count)
+            self.calls[role].extend([operation] * count)
+
+    design.Drawing = RecordedDrawing
+    try:
+        return design.face_drawing(snapshot)
+    finally:
+        design.Drawing = original
+
+
+def draw_budget_section(path, snapshot) -> dict:
+    raw = spec()["draw_calls"][path]
+    art = recorded_drawing(snapshot)
+    if art.call_totals() != raw:
+        raise SystemExit(f"{path}: recorded drawing differs from spec.draw_calls")
+    return {
+        "raw": grammar.draws(*(raw[tier]["total"] for tier in draw_budget.TIERS)),
+        "adjusted": grammar.draws(*draw_budget.adjusted(raw, art.calls, snapshot.mode == "awake")),
+    }
+
+
+def shared_draw_budget(name, snapshot) -> str:
+    """One design-derived count for each catalog sample across all supported sizes."""
+    budgets = {}
+    for size in design.SIZES:
+        art = recorded_drawing(replace(snapshot, size=size))
+        adjusted = draw_budget.adjusted(art.call_totals(), art.calls, snapshot.mode == "awake")
+        budgets[size] = grammar.draws(*adjusted)
+    if len(set(budgets.values())) != 1:
+        raise SystemExit(f"{name}: adjusted catalog draw budgets differ by size: {budgets}")
+    return budgets[SIZE]
 
 
 def long_press_section() -> dict:
@@ -310,6 +429,9 @@ SECTIONS = (
     ("pool", lambda snapshot: snapshot.mode == "awake", pool_section),
     ("waterline", lambda snapshot: snapshot.mode == "awake", waterline_section),
     ("bb_readout", lambda snapshot: snapshot.mode == "awake", bb_readout_section),
+    ("hr", lambda snapshot: snapshot.mode == "awake", hr_section),
+    ("stress", lambda snapshot: snapshot.mode == "awake", stress_section),
+    ("battery", lambda snapshot: snapshot.mode == "awake", battery_section),
 )
 
 
@@ -326,6 +448,7 @@ HEADER = f"""\
 // Do not edit by hand: run scripts/gen-golden.sh. The description grammar is
 // in tools/goldengen/README.md.
 import Toybox.Lang;
+import Toybox.Test;
 
 // The Wellface 2 golden values of the {SIZE}x{SIZE} catalog frames: one
 // function per section and frame, <section>_<theme>_<frame>(), returning the
@@ -337,10 +460,9 @@ module GoldenValues {{
 
 def pool_sweep() -> str:
     """The 416-only Body Battery level and snap tables from the design spec."""
-    spec = json.loads(SPEC.read_text(encoding="utf-8"))
-    levels = spec["pool"]["levels"][str(SIZE)]
+    levels = spec()["pool"]["levels"][str(SIZE)]
     ranges = sorted((entry["bb"][0], entry["bb"][1], entry["y"])
-                    for edge in spec["snap"][str(SIZE)].values() for entry in edge["ranges"])
+                    for edge in spec()["snap"][str(SIZE)].values() for entry in edge["ranges"])
     level_rows = "\n".join("            " + ", ".join(map(str, levels[i:i + 10])) + ","
                            for i in range(0, len(levels), 10)).rstrip(",")
     range_rows = ",\n".join(f"            [{first}, {last}, {level}]" for first, last, level in ranges)
@@ -366,9 +488,55 @@ def render(fonts: dict | None = None) -> str:
             if covers(snapshot):
                 name = grammar.function_name(section, path)
                 functions.append(grammar.monkey_function(name, path, describe(snapshot, fonts)))
+    for path, snapshot in frames.items():
+        name = grammar.function_name("draw_budget", path)
+        functions.append(grammar.monkey_function(name, path, draw_budget_section(path, snapshot)))
+    threshold_tests = []
+    for name, section, field, value, snapshot in threshold_cases():
+        describe = {"hr": hr_section, "stress": stress_section, "battery": battery_section}[section]
+        functions.append(grammar.monkey_function(name, "Threshold sample", describe(snapshot, fonts)))
+        actual = {
+            "hr": "bubbleSection(frame.leftBubble)",
+            "stress": "bubbleSection(frame.rightBubble)",
+            "battery": "batterySection(frame.topReadout)",
+        }[section]
+        threshold_tests.append(test_source(name, [
+            "var snapshot = CatalogSnapshots.normal();",
+            f"snapshot.{field} = {_monkey(value)};",
+            'var frame = FaceModel.compute(snapshot, GoldenTest.config("mint"));',
+            f"return GoldenTest.matches(GoldenValues.{name}(), FrameEquality.{actual}, logger);",
+        ]))
     functions.append(grammar.monkey_function("long_press", "targets.svg", long_press_section()))
     functions.append(pool_sweep())
-    return HEADER + "\n".join(functions) + "}\n"
+    tests = [catalog_readout_test(path, snapshot) for path, snapshot in frames.items()]
+    return (HEADER + "\n".join(functions) + "}\n\n"
+            "(:test)\nmodule ReadoutGoldenTest {\n"
+            + "\n".join(tests + threshold_tests) + "}\n")
+
+
+def test_source(name, lines):
+    body = "".join(f"        {line}\n" for line in lines)
+    return (f"    (:test)\n    function {name}(logger as Test.Logger) as Boolean {{\n"
+            f"{body}    }}\n")
+
+
+def catalog_readout_test(path, snapshot):
+    theme, frame = path.split("/")[1:]
+    sample = Path(frame).stem.replace("-", "_")
+    suffix = f"{theme}_{sample}"
+    lines = [f"var snapshot = CatalogSnapshots.{sample}();"]
+    if snapshot.mode == "aod":
+        lines += [
+            f'var frame = FaceModel.computeAod(snapshot, GoldenTest.config("{theme}"));',
+            f"return DrawBudgetTest.matches(GoldenValues.draw_budget_{suffix}(), frame, logger);",
+        ]
+    else:
+        lines += [
+            f'return GoldenTest.readouts(snapshot, "{theme}", logger,',
+            f"    GoldenValues.hr_{suffix}(), GoldenValues.stress_{suffix}(),",
+            f"    GoldenValues.battery_{suffix}(), GoldenValues.draw_budget_{suffix}());",
+        ]
+    return test_source(f"readouts_{suffix}", lines)
 
 
 # --- Catalog snapshots -----------------------------------------------------------
@@ -381,6 +549,23 @@ WEEKDAYS = ("SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT")
 # in the design's zone: the zone is the number of lower bounds at or below the
 # heart rate (0 below zone 1).
 HR_ZONES = (60, 100, 120, 140, 160)
+
+
+def threshold_cases():
+    normal = design.Snapshot()
+    for value in (value for bound in HR_ZONES for value in (bound - 1, bound)):
+        zone = sum(bound <= value for bound in HR_ZONES)
+        yield f"hr_edge_{value}", "hr", "hr", value, replace(normal, hr=value, hr_zone=zone)
+    yield "hr_missing_value", "hr", "hr", None, replace(normal, hr=None)
+    yield "hr_missing_zones", "hr", "hrZones", None, replace(normal, hr_zone=None)
+    g = design.layout(SIZE)
+    stress_edges = (0, *(value for end in g.stress_thresholds for value in (end, end + 1)))
+    battery_edges = (0, g.battery_red_end, g.battery_red_end + 1,
+                     g.battery_orange_end, g.battery_orange_end + 1)
+    for section, edges in (("stress", stress_edges), ("battery", battery_edges)):
+        for value in (*edges, None):
+            name = f"{section}_edge_{value if value is not None else 'missing'}"
+            yield name, section, section, value, replace(normal, **{section: value})
 
 
 def catalog_samples() -> dict:
@@ -482,9 +667,25 @@ module CatalogSnapshots {
 
 def render_snapshots() -> str:
     """The whole CatalogSnapshots.mc."""
+    samples = catalog_samples()
     functions = [snapshot_function(name, snapshot, paths)
-                 for name, (snapshot, paths) in catalog_samples().items()]
-    return SNAPSHOTS_HEADER + "\n".join(functions) + "}\n"
+                 for name, (snapshot, paths) in samples.items()]
+    groups = []
+    for mode in ("awake", "aod"):
+        entries = [f'            ["{name}", CatalogSnapshots.{name.replace("-", "_")}(), '
+                   f'"{shared_draw_budget(name, snapshot)}"]'
+                   for name, (snapshot, _) in samples.items()
+                   if snapshot.mode == mode]
+        rows = ",\n".join(entries)
+        groups.append(
+            f"    function {mode}() as Array<[String, Snapshot, String]> {{\n"
+            f"        return [\n{rows}\n        ] as Array<[String, Snapshot, String]>;\n"
+            "    }\n"
+        )
+    return (SNAPSHOTS_HEADER + "\n".join(functions) + "}\n\n"
+            "(:test :wellface2)\nmodule CatalogBudgetSamples {\n"
+            "    // Sample name, snapshot and size-independent adjusted draw totals.\n"
+            + "\n".join(groups) + "}\n")
 
 
 @dataclass(frozen=True)

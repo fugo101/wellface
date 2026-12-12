@@ -5,15 +5,16 @@ import Toybox.Test;
 module MinuteLayerTest {
     (:test)
     function onlyMinuteChangesMakeTheMinuteLayerStale(logger as Test.Logger) as Boolean {
+        var config = FaceModel.resolve(FaceConfigs.defaultConfig());
         var perSecond = CHANGE_SECOND | CHANGE_PER_SECOND;
         var minute = CHANGE_CLOCK | CHANGE_MINUTE_DATA;
-        Test.assert(!RefreshPlan.minuteLayerChanged(0));
-        Test.assert(!RefreshPlan.minuteLayerChanged(CHANGE_SECOND));
-        Test.assert(!RefreshPlan.minuteLayerChanged(CHANGE_PER_SECOND));
-        Test.assert(!RefreshPlan.minuteLayerChanged(perSecond));
-        Test.assert(RefreshPlan.minuteLayerChanged(CHANGE_CLOCK));
-        Test.assert(RefreshPlan.minuteLayerChanged(CHANGE_MINUTE_DATA));
-        Test.assert(RefreshPlan.minuteLayerChanged(minute | perSecond));
+        Test.assert(!RefreshPlan.minuteLayerChanged(0, config));
+        Test.assert(!RefreshPlan.minuteLayerChanged(CHANGE_SECOND, config));
+        Test.assert(!RefreshPlan.minuteLayerChanged(CHANGE_PER_SECOND, config));
+        Test.assert(!RefreshPlan.minuteLayerChanged(perSecond, config));
+        Test.assert(RefreshPlan.minuteLayerChanged(CHANGE_CLOCK, config));
+        Test.assert(RefreshPlan.minuteLayerChanged(CHANGE_MINUTE_DATA, config));
+        Test.assert(RefreshPlan.minuteLayerChanged(minute | perSecond, config));
         return true;
     }
 

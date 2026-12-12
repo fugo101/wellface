@@ -5,29 +5,61 @@ import Toybox.Test;
 module RefreshPlanTest {
     (:test)
     function eachChangeInvalidatesItsOwnFrameParts(logger as Test.Logger) as Boolean {
+        var config = FaceModel.resolve(FaceConfigs.defaultConfig());
         var goalParts = PART_LEFT_ARC | PART_RIGHT_ARC;
         var minuteData = goalParts | PART_POOL | PART_WATERLINE | PART_BB_READOUT
             | PART_STRESS | PART_BATTERY;
-        Test.assertEqual(0, RefreshPlan.invalidated(0));
-        Test.assertEqual(PART_SECONDS, RefreshPlan.invalidated(CHANGE_SECOND));
-        Test.assertEqual(PART_HR, RefreshPlan.invalidated(CHANGE_PER_SECOND));
-        Test.assertEqual(PART_TIME | PART_DATE | PART_AOD, RefreshPlan.invalidated(CHANGE_CLOCK));
-        Test.assertEqual(minuteData | PART_LIT_TICKS, RefreshPlan.invalidated(CHANGE_MINUTE_DATA));
+        Test.assertEqual(0, RefreshPlan.invalidated(0, config));
+        Test.assertEqual(PART_SECONDS, RefreshPlan.invalidated(CHANGE_SECOND, config));
+        Test.assertEqual(PART_HR, RefreshPlan.invalidated(CHANGE_PER_SECOND, config));
+        Test.assertEqual(PART_TIME | PART_DATE | PART_AOD, RefreshPlan.invalidated(CHANGE_CLOCK, config));
+        Test.assertEqual(minuteData | PART_LIT_TICKS, RefreshPlan.invalidated(CHANGE_MINUTE_DATA, config));
         Test.assertEqual(PART_SECONDS | PART_HR | PART_TIME | PART_DATE | PART_AOD
-            | minuteData | PART_LIT_TICKS, RefreshPlan.invalidated(CHANGE_ALL));
+            | minuteData | PART_LIT_TICKS, RefreshPlan.invalidated(CHANGE_ALL, config));
         return true;
     }
 
     (:test)
-    function drawTiersKeepLitTicksInTheStaticLayer(logger as Test.Logger) as Boolean {
-        var second = RefreshPlan.everySecondParts();
-        var minute = RefreshPlan.everyMinuteParts();
-        Test.assertEqual(PART_SECONDS | PART_HR, second);
-        Test.assertEqual(PART_TIME | PART_DATE | PART_LEFT_ARC | PART_RIGHT_ARC
-            | PART_POOL | PART_WATERLINE | PART_BB_READOUT | PART_STRESS | PART_BATTERY, minute);
-        Test.assertEqual(0, second & minute);
-        Test.assertEqual(0, (second | minute) & (PART_AOD | PART_LIT_TICKS));
+    function drawTiersFollowTheMappedBubbleMetrics(logger as Test.Logger) as Boolean {
+        var face = FaceConfigs.defaultConfig();
+        assertDrawTiers(face, PART_HR, 20, 6);
+
+        face.setMetric(FIELD_LEFT_BUBBLE, METRIC_STRESS);
+        face.setMetric(FIELD_RIGHT_BUBBLE, METRIC_HEART_RATE);
+        assertDrawTiers(face, PART_STRESS, 20, 6);
+
+        face.setMetric(FIELD_LEFT_BUBBLE, METRIC_HEART_RATE);
+        assertDrawTiers(face, PART_HR | PART_STRESS, 16, 11);
         return true;
+    }
+
+    (:wellface2)
+    function assertDrawTiers(face as FaceConfig, secondBubbles as Number, minuteCalls as Number,
+            secondCalls as Number) as Void {
+        var config = FaceModel.resolve(face);
+        var second = RefreshPlan.everySecondParts(config);
+        var minute = RefreshPlan.everyMinuteParts(config);
+        var minuteBase = PART_TIME | PART_DATE | PART_LEFT_ARC | PART_RIGHT_ARC
+            | PART_POOL | PART_WATERLINE | PART_BB_READOUT | PART_BATTERY;
+        var bubbles = PART_HR | PART_STRESS;
+        Test.assertEqual(PART_SECONDS | secondBubbles, second);
+        Test.assertEqual(minuteBase | (bubbles & ~secondBubbles), minute);
+        Test.assertEqual(0, second & minute);
+        Test.assertEqual(minuteBase | PART_SECONDS | bubbles, second | minute);
+        Test.assertEqual(secondBubbles, RefreshPlan.invalidated(CHANGE_PER_SECOND, config));
+        Test.assert(!RefreshPlan.minuteLayerChanged(CHANGE_PER_SECOND, config));
+        Test.assert(RefreshPlan.minuteLayerChanged(CHANGE_MINUTE_DATA, config));
+
+        // In an otherwise normal frame, critical stress uses four calls and
+        // heart rate uses five. Swapping the two exposes a wrong tier split.
+        var snapshot = CatalogSnapshots.normal();
+        snapshot.stress = 76;
+        var frame = FaceModel.compute(snapshot, config);
+        Test.assertEqual(secondBubbles, frame.secondBubbleParts);
+        var draws = FaceModel.drawBudget(frame);
+        Test.assertEqual(48, draws.staticCalls);
+        Test.assertEqual(minuteCalls, draws.minuteCalls);
+        Test.assertEqual(secondCalls, draws.secondCalls);
     }
 
     (:test)
@@ -73,6 +105,28 @@ module RefreshPlanTest {
         return true;
     }
 
+    (:test)
+    function heartRateChangeOnlyRefreshesTheBubblesShowingHeartRate(logger as Test.Logger) as Boolean {
+        var face = FaceConfigs.defaultConfig();
+        // Exercise both the design mapping and a swap of the two metrics.
+        for (var swap = 0; swap < 2; swap++) {
+            var config = FaceModel.resolve(face);
+            var snapshot = CatalogSnapshots.normal();
+            var frame = FaceModel.compute(snapshot, config);
+            snapshot.hr = 160;
+            var expected = FaceModel.compute(snapshot, config);
+            // Leave simultaneous changes pending until their own update.
+            snapshot.stress = 80;
+            snapshot.battery = 4;
+            snapshot.second = 30;
+            frame = FaceModel.update(frame, snapshot, config, CHANGE_PER_SECOND);
+            Test.assert(FrameEquality.framesEqual(expected, frame));
+            face.setMetric(FIELD_LEFT_BUBBLE, METRIC_STRESS);
+            face.setMetric(FIELD_RIGHT_BUBBLE, METRIC_HEART_RATE);
+        }
+        return true;
+    }
+
     // A predecessor differs in every input named by the mask and agrees in the
     // other inputs. Nulls and present values exercise both kinds of transition.
     function previousSnapshot(next as Snapshot, changes as Number) as Snapshot {
@@ -114,7 +168,7 @@ module RefreshPlanTest {
         var expected = FaceModel.compute(snapshot, config);
         var expectedStatic = FrameEquality.staticSection(expected);
         var expectedAod = FaceModel.computeAod(snapshot, config);
-        var awakeParts = RefreshPlan.invalidated(CHANGE_ALL) & ~PART_AOD;
+        var awakeParts = RefreshPlan.invalidated(CHANGE_ALL, config) & ~PART_AOD;
         for (var changes = 1; changes <= CHANGE_ALL; changes++) {
             var before = previousSnapshot(snapshot, changes);
             var updated = FaceModel.update(FaceModel.compute(before, config), snapshot, config, changes);

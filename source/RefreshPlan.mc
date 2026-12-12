@@ -8,12 +8,11 @@ class ReadPlan {
     public var everySecond as Array<Metric> = [] as Array<Metric>;
     // Read on a new minute and on wake, with the goals for goal metrics.
     public var everyMinute as Array<Metric> = [] as Array<Metric>;
-    // Battery follows the minute cadence regardless of the mapped fields.
-    public var readBattery as Boolean;
+    // The watch battery has its own reader and follows the minute cadence.
+    public var readBattery as Boolean = false;
     public var readZonesOnWake as Boolean;
 
     function initialize(inAod as Boolean) {
-        readBattery = !inAod;
         readZonesOnWake = !inAod;
     }
 }
@@ -60,18 +59,33 @@ enum FramePart {
     PART_WATERLINE = 256,
     PART_BB_READOUT = 512,
     PART_BATTERY = 1024,
+    // The right and left bubble positions, named for their default content.
     PART_STRESS = 2048,
-    // Heart-rate bubble content arrives in W2-11.
     PART_HR = 4096
 }
 
 // The renderer and FaceModel use the same parts and tiers (Q74).
 (:wellface2)
 module RefreshPlan {
+    (:wellface2)
+    const BUBBLE_PARTS = PART_HR | PART_STRESS;
     const MINUTE_DATA_PARTS = PART_LEFT_ARC | PART_RIGHT_ARC | PART_POOL
-        | PART_WATERLINE | PART_BB_READOUT | PART_BATTERY | PART_STRESS;
+        | PART_WATERLINE | PART_BB_READOUT | PART_BATTERY;
 
-    function invalidated(changes as Number) as Number {
+    (:wellface2)
+    function invalidated(changes as Number, config as ResolvedFaceConfig) as Number {
+        return invalidatedForBubbles(changes, secondBubbleParts(config));
+    }
+
+    (:wellface2)
+    function secondBubbleParts(config as ResolvedFaceConfig) as Number {
+        var left = Metrics.readsEverySecond(config.metricOf(FIELD_LEFT_BUBBLE)) ? PART_HR : 0;
+        var right = Metrics.readsEverySecond(config.metricOf(FIELD_RIGHT_BUBBLE)) ? PART_STRESS : 0;
+        return left | right;
+    }
+
+    (:wellface2)
+    function invalidatedForBubbles(changes as Number, secondBubbles as Number) as Number {
         var parts = 0;
         if ((changes & CHANGE_CLOCK) != 0) {
             parts |= PART_TIME | PART_DATE | PART_AOD;
@@ -80,25 +94,28 @@ module RefreshPlan {
             parts |= PART_SECONDS;
         }
         if ((changes & CHANGE_PER_SECOND) != 0) {
-            parts |= PART_HR;
+            parts |= secondBubbles;
         }
         if ((changes & CHANGE_MINUTE_DATA) != 0) {
-            parts |= MINUTE_DATA_PARTS | PART_LIT_TICKS;
+            parts |= MINUTE_DATA_PARTS | PART_LIT_TICKS | (BUBBLE_PARTS & ~secondBubbles);
         }
         return parts;
     }
 
-    function everySecondParts() as Number {
-        return PART_SECONDS | PART_HR;
+    (:wellface2)
+    function everySecondParts(config as ResolvedFaceConfig) as Number {
+        return PART_SECONDS | secondBubbleParts(config);
     }
 
     // The parts painted over the static buffer when building the minute layer.
-    function everyMinuteParts() as Number {
-        return PART_TIME | PART_DATE | MINUTE_DATA_PARTS;
+    (:wellface2)
+    function everyMinuteParts(config as ResolvedFaceConfig) as Number {
+        return PART_TIME | PART_DATE | MINUTE_DATA_PARTS | (BUBBLE_PARTS & ~secondBubbleParts(config));
     }
 
-    function minuteLayerChanged(changes as Number) as Boolean {
-        return (invalidated(changes) & everyMinuteParts()) != 0;
+    (:wellface2)
+    function minuteLayerChanged(changes as Number, config as ResolvedFaceConfig) as Boolean {
+        return (invalidated(changes, config) & everyMinuteParts(config)) != 0;
     }
 
     // A separate previous frame, or a copy of its counts made before

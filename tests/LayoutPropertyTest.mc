@@ -72,6 +72,87 @@ module LayoutPropertyTest {
     }
 
     (:test)
+    function bubblesStayInsideTheWellBelowTheTime(logger as Test.Logger) as Boolean {
+        var frame = widestFrame();
+        var well = frame.staticLayer.well;
+        var timeBottom = frame.time.y + FontCatalog.entry(frame.time.font).base + 1;
+        var bubbles = [frame.leftBubble, frame.rightBubble] as Array<BubblePart>;
+        for (var i = 0; i < bubbles.size(); i++) {
+            var moat = bubbles[i].moat;
+            var inset = well.radius - moat.radius;
+            Test.assert(inset >= 0 && distanceSquared(moat.x, moat.y, well) <= inset * inset);
+            Test.assert(moat.y - moat.radius > timeBottom);
+        }
+        return true;
+    }
+
+    function assertBubbleNumberFits(bubble as BubblePart) as Void {
+        var number = bubble.number;
+        var font = FontCatalog.entry(number.font);
+        var half = (FaceModel.trackedWidth(number.text, number.font, number.tracking) + 1) / 2;
+        var baseline = number.y + font.base;
+        var top = baseline - font.capHeight - 1;
+        var bottom = baseline + 1;
+        var moat = bubble.moat;
+        var limit = moat.radius * moat.radius;
+        for (var side = -1; side <= 1; side += 2) {
+            var edge = number.x + side * half;
+            Test.assertMessage(distanceSquared(edge, top, moat) <= limit
+                && distanceSquared(edge, bottom, moat) <= limit, number.text + " exceeds the bubble");
+        }
+    }
+
+    (:test)
+    function widestBubbleStringsFit(logger as Test.Logger) as Boolean {
+        var snapshot = CatalogSnapshots.widest();
+        var config = FaceModel.resolve(FaceConfigs.defaultConfig());
+        var widths = FontCatalog.entry(FONT_TEXT).widths;
+        var widestDigit = 0;
+        for (var i = 1; i < 10; i++) {
+            if ((widths[('0'.toNumber() + i).toChar()] as Number)
+                    > (widths[('0'.toNumber() + widestDigit).toChar()] as Number)) {
+                widestDigit = i;
+            }
+        }
+        snapshot.hr = 111 * widestDigit;
+        var frame = FaceModel.compute(snapshot, config);
+        assertBubbleNumberFits(frame.leftBubble);
+        assertBubbleNumberFits(frame.rightBubble);
+        snapshot.stress = 11 * widestDigit;
+        frame = FaceModel.update(frame, snapshot, config, CHANGE_MINUTE_DATA);
+        assertBubbleNumberFits(frame.rightBubble);
+        return true;
+    }
+
+    (:test)
+    function batteryGroupCentersItsInkWithinHalfAPixel(logger as Test.Logger) as Boolean {
+        var snapshot = new Snapshot(8, 42);
+        var config = FaceModel.resolve(FaceConfigs.defaultConfig());
+        var frame = FaceModel.compute(snapshot, config);
+        for (var value = -1; value <= Layout.PERCENT_MAX; value++) {
+            snapshot.battery = value < 0 ? null : value;
+            frame = FaceModel.update(frame, snapshot, config, CHANGE_MINUTE_DATA);
+            var battery = frame.topReadout;
+            var left = 2 * battery.icon.x - Layout.BATTERY_WIDTH - Layout.BATTERY_PEN;
+            var right = 0;
+            if (battery.dashes.size() > 0) {
+                var last = battery.dashes[battery.dashes.size() - 1];
+                right = last.x + last.width;
+            } else {
+                var text = battery.number.text;
+                var stem = text.substring(0, text.length() - 1) as String;
+                right = battery.number.x + FaceModel.trackedWidth(stem, FONT_SMALL, 0)
+                    + Wellface2Fonts.SMALL_PERCENT_INK_RIGHT;
+            }
+            // Compare centers in quarter pixels because the pen extends half
+            // its width outside the nominal edge.
+            var error = left + 2 * right - 4 * Layout.CENTER_X;
+            Test.assertMessage(error >= -2 && error <= 2, "battery center at " + value);
+        }
+        return true;
+    }
+
+    (:test)
     function secondPartsClearMinutePartsDrawnAfterThem(logger as Test.Logger) as Boolean {
         // In the design, the time, pool and waterline draw before the seconds.
         // The HR moat draws last, with no later minute part to check.

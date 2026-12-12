@@ -13,7 +13,9 @@ enum Field {
     // The bubble on the right of the lower half.
     FIELD_RIGHT_BUBBLE,
     // The pool, with its readout beneath the bubbles.
-    FIELD_POOL
+    FIELD_POOL,
+    // The readout at the top of the well.
+    FIELD_TOP_READOUT
 }
 
 // The face config (glossary): the name of a theme and the metric shown in
@@ -63,9 +65,9 @@ module FaceConfigs {
     // The design's metric in each field, indexed by field (one entry per
     // field): steps and weekly intensity minutes on the left and right goal
     // arcs (Q61), heart rate and stress in the left and right bubbles (Q62),
-    // Body Battery in the pool (Q63).
+    // Body Battery in the pool (Q63), and the watch battery above the date (Q62).
     const DEFAULT_METRICS = [METRIC_STEPS, METRIC_INTENSITY_MINUTES, METRIC_HEART_RATE,
-        METRIC_STRESS, METRIC_BODY_BATTERY] as Array<Metric>;
+        METRIC_STRESS, METRIC_BODY_BATTERY, METRIC_WATCH_BATTERY] as Array<Metric>;
     // The default theme (Q69); an unknown name falls back to it too.
     const DEFAULT_THEME = "mint";
 

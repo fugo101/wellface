@@ -159,6 +159,56 @@ class Sections(unittest.TestCase):
             "pool-clip": "B(0,326,416,90)",
         })
 
+    def test_heart_rate_of_the_default_frame(self):
+        # Zone 1 covers one fifth of a turn, or 720 tenths of a degree.
+        # The number sits on baseline 304 + 17 with the 27 px Text base.
+        snapshot = self.catalog["416/mint/normal.svg"]
+        self.assertEqual(exporter.hr_section(snapshot, self.fonts), {
+            "moat": "C(118,304,32,0,0A100D)",
+            "track": "C(118,304,28,3,4E7D65)",
+            "progress": "A(118,304,28,3,720,B4B4B4)",
+            "fill": None,
+            "icon": "I(heart,118,294,B4B4B4)",
+            "number": "T(118,294,C,Text,0,FFFFFF,62)",
+        })
+
+    def test_critical_stress_uses_a_disc_and_black_ink(self):
+        snapshot = self.catalog["416/mint/warn-red.svg"]
+        self.assertEqual(exporter.stress_section(snapshot, self.fonts), {
+            "moat": "C(298,304,32,0,0A100D)",
+            "track": None,
+            "progress": None,
+            "fill": "C(298,304,26,0,FF4D4D)",
+            "icon": "I(stress,298,294,000000)",
+            "number": "T(298,294,C,Text,0,000000,80)",
+        })
+
+    def test_battery_uses_bitmap_ink_and_the_rounded_fill(self):
+        # Bitmap 7, 8 advance 9 + 11, % ends at ink column 14. The
+        # outline starts at 179.5 before rounding and the fill spans 11 px.
+        snapshot = self.catalog["416/mint/normal.svg"]
+        self.assertEqual(exporter.battery_section(snapshot, self.fonts), {
+            "icon": "I(battery,189,44,8C8C8C)",
+            "fill": "R(182,42,11,5,0,0,8C8C8C)",
+            "number": "T(204,28,L,Small,0,8C8C8C,78%)",
+            "dash-0": None,
+            "dash-1": None,
+        })
+
+    def test_normal_budget_uses_the_renderer_primitives(self):
+        path = "416/mint/normal.svg"
+        self.assertEqual(exporter.draw_budget_section(path, self.catalog[path]), {
+            "raw": "D(33,53,8)",
+            "adjusted": "D(48,21,6)",
+        })
+
+    def test_widest_budget_uses_all_thirty_lit_ticks(self):
+        path = "416/mint/widest.svg"
+        self.assertEqual(exporter.draw_budget_section(path, self.catalog[path]), {
+            "raw": "D(33,70,8)",
+            "adjusted": "D(64,22,6)",
+        })
+
     def test_orange_warning_waterline_and_readout(self):
         # BB 20 rounds to 366. The well chord limits the band to x 118–298.
         # The reserved box at x 166–250 excludes x 160–256 with the gap.
@@ -209,14 +259,102 @@ class Sections(unittest.TestCase):
             aod += section == "aod"
             self.assertIn(exporter.grammar.function_name(section, path), names)
             if section == "clock":
-                for awake_section in ("static", "goal", "pool", "waterline", "bb_readout"):
+                for awake_section in ("static", "goal", "pool", "waterline", "bb_readout",
+                                      "hr", "stress", "battery"):
                     self.assertIn(exporter.grammar.function_name(awake_section, path), names)
+            self.assertIn(exporter.grammar.function_name("draw_budget", path), names)
         # Mint: 21 awake frames and 2 AOD frames; five other themes: 3 and 1.
         self.assertEqual((awake, aod), (21 + 5 * 3, 2 + 5))
         self.assertIn("long_press", names)
         self.assertIn("pool_levels", names)
         self.assertIn("pool_snap_ranges", names)
-        self.assertEqual(len(names), 6 * awake + aod + 3)
+        thresholds = {name for name, *_ in exporter.threshold_cases()}
+        self.assertTrue(thresholds <= names)
+        self.assertEqual(len(names), 10 * awake + 2 * aod + 3 + len(thresholds))
+
+
+@unittest.skipUnless(HAVE_DESIGN, "no design fonts: run scripts/get-design-fonts.sh")
+class DrawBudgetRules(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.normal = exporter.recorded_drawing(design.Snapshot()).calls
+        cls.missing = exporter.recorded_drawing(design.frame_catalog()["416/mint/missing.svg"]).calls
+        cls.aod = exporter.recorded_drawing(design.frame_catalog()["416/mint/aod.svg"]).calls
+
+    def test_lit_ticks_move_fourteen_lines_into_static(self):
+        tiers = {"static": 33, "minute": 53, "second": 8}
+        exporter.draw_budget.move_lit_ticks(tiers, self.normal)
+        self.assertEqual(tiers, {"static": 47, "minute": 39, "second": 8})
+
+    def test_awake_circle_has_a_clear_before_it(self):
+        tiers = {"static": 33, "minute": 0, "second": 0}
+        exporter.draw_budget.clear_background(tiers, self.normal, True)
+        self.assertEqual(tiers["static"], 34)
+
+    def test_aod_clear_replaces_the_background_fill(self):
+        tiers = {"static": 1, "minute": 3, "second": 0}
+        exporter.draw_budget.clear_background(tiers, self.aod, False)
+        self.assertEqual(tiers, {"static": 1, "minute": 3, "second": 0})
+
+    def assert_icon_reduces(self, role, tier, expected_delta, calls):
+        tiers = {"static": 0, "minute": 0, "second": 0}
+        exporter.draw_budget.reduce_icon(tiers, calls, role)
+        expected = {"static": 0, "minute": 0, "second": 0}
+        expected[tier] = expected_delta
+        self.assertEqual(tiers, expected)
+
+    def test_footprint_replaces_two_soles_and_two_heels(self):
+        self.assert_icon_reduces("steps-icon", "minute", -3, self.normal)
+        self.assert_icon_reduces("steps-icon", "minute", 0, {**self.normal, "steps-icon": []})
+
+    def test_chevron_replaces_four_lines(self):
+        self.assert_icon_reduces("im-icon", "minute", -3, self.normal)
+        self.assert_icon_reduces("im-icon", "minute", 0, {**self.normal, "im-icon": []})
+
+    def test_bolt_replaces_one_polygon(self):
+        self.assert_icon_reduces("bb-bolt", "minute", 0, self.normal)
+
+    def test_stress_glyph_replaces_the_wave_or_missing_line(self):
+        self.assert_icon_reduces("stress-icon", "minute", -11, self.normal)
+        self.assert_icon_reduces("stress-icon", "minute", 0, self.missing)
+
+    def test_heart_replaces_two_lobes_and_one_tip(self):
+        self.assert_icon_reduces("hr-icon", "second", -2, self.normal)
+
+    def test_battery_outline_glyph_leaves_both_label_states_intact(self):
+        for calls in (self.normal, self.missing):
+            tiers = {"static": 0, "minute": 4, "second": 0}
+            exporter.draw_budget.reduce_battery_outline(tiers, calls)
+            self.assertEqual(tiers["minute"], 3)
+
+    def test_time_and_tracked_date_each_stay_one_text_call_per_part(self):
+        exporter.draw_budget.check_text_calls(self.normal)
+        exporter.draw_budget.check_text_calls(self.aod)
+        for role in ("time", "weekday", "date"):
+            with self.subTest(role=role), self.assertRaises(ValueError):
+                exporter.draw_budget.check_text_calls({**self.normal, role: ["drawText"] * 2})
+
+    def test_clip_restore_is_counted_and_buffer_copies_are_excluded(self):
+        exporter.draw_budget.check_clip_and_copies(self.normal)
+        exporter.draw_budget.check_clip_and_copies(self.missing)
+        with self.assertRaises(ValueError):
+            exporter.draw_budget.check_clip_and_copies({"pool": ["setClip", "fillCircle"]})
+        with self.assertRaises(ValueError):
+            exporter.draw_budget.check_clip_and_copies({"buffer-copy": ["drawBitmap"]})
+
+    def test_rejects_an_unexplained_change_in_the_icon_primitives(self):
+        with self.assertRaises(ValueError):
+            exporter.draw_budget.reduce_icon(
+                {"minute": 0}, {"stress-icon": ["drawLine"] * 11}, "stress-icon",
+            )
+
+    def test_design_draw_counts_are_size_independent_for_the_catalog(self):
+        for name, (snapshot, _) in exporter.catalog_samples().items():
+            with self.subTest(name=name):
+                master = exporter.recorded_drawing(snapshot).call_totals()
+                for size in design.SIZES:
+                    self.assertEqual(master, exporter.recorded_drawing(
+                        replace(snapshot, size=size)).call_totals())
 
 
 @unittest.skipUnless(HAVE_DESIGN, "no design fonts: run scripts/get-design-fonts.sh")
@@ -268,6 +406,18 @@ class Snapshots(unittest.TestCase):
         source = exporter.render_snapshots()
         self.assertEqual(len(re.findall(r"function \w+\(\) as Snapshot", source)), len(names))
 
+    def test_pairs_every_budget_sample_with_a_shared_adjusted_count(self):
+        source = exporter.render_snapshots()
+        entries = re.findall(r'\["([a-z0-9-]+)", CatalogSnapshots\.(\w+)\(\), "(D\([0-9,]+\))"\]',
+                             source)
+        self.assertEqual([name for name, _, _ in entries], [
+            name for mode in ("awake", "aod")
+            for name, (snapshot, _) in exporter.catalog_samples().items() if snapshot.mode == mode
+        ])
+        self.assertTrue(all(function == name.replace("-", "_") for name, function, _ in entries))
+        self.assertIn(("normal", "normal", "D(48,21,6)"), entries)
+        self.assertIn(("aod-0808", "aod_0808", "D(1,3,0)"), entries)
+
     def test_every_catalog_heart_rate_is_in_the_designs_zone(self):
         for name, (snapshot, _) in exporter.catalog_samples().items():
             with self.subTest(name=name):
@@ -302,8 +452,8 @@ class Output(unittest.TestCase):
         self.assertTrue(source.startswith("// Generated by tools/goldengen/generate.py"))
         self.assertIn("scripts/gen-golden.sh", source)
         # The capture build compiles it too, and drops (:test) code.
-        self.assertIn("\nmodule CatalogSnapshots {\n", source)
-        self.assertNotIn("(:test)", source)
+        self.assertIn("(:wellface2)\nmodule CatalogSnapshots {\n", source)
+        self.assertIn("(:test :wellface2)\nmodule CatalogBudgetSamples {\n", source)
         self.assertNotIn("\r", source)
         self.assertTrue(source.endswith("}\n"))
 

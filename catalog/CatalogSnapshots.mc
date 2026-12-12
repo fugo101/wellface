@@ -490,3 +490,41 @@ module CatalogSnapshots {
         return s;
     }
 }
+
+(:test :wellface2)
+module CatalogBudgetSamples {
+    // Sample name, snapshot and size-independent adjusted draw totals.
+    function awake() as Array<[String, Snapshot, String]> {
+        return [
+            ["normal", CatalogSnapshots.normal(), "D(48,21,6)"],
+            ["normal-noseconds", CatalogSnapshots.normal_noseconds(), "D(48,21,5)"],
+            ["warn-orange", CatalogSnapshots.warn_orange(), "D(48,24,5)"],
+            ["warn-red", CatalogSnapshots.warn_red(), "D(43,20,5)"],
+            ["bb-0", CatalogSnapshots.bb_0(), "D(48,21,6)"],
+            ["bb-6", CatalogSnapshots.bb_6(), "D(48,21,6)"],
+            ["bb-10", CatalogSnapshots.bb_10(), "D(48,21,6)"],
+            ["bb-15", CatalogSnapshots.bb_15(), "D(48,24,6)"],
+            ["bb-20", CatalogSnapshots.bb_20(), "D(48,24,6)"],
+            ["bb-30", CatalogSnapshots.bb_30(), "D(48,22,6)"],
+            ["bb-42", CatalogSnapshots.bb_42(), "D(48,22,6)"],
+            ["bb-48", CatalogSnapshots.bb_48(), "D(48,21,6)"],
+            ["bb-56", CatalogSnapshots.bb_56(), "D(48,21,6)"],
+            ["bb-75", CatalogSnapshots.bb_75(), "D(48,23,6)"],
+            ["bb-90", CatalogSnapshots.bb_90(), "D(48,23,6)"],
+            ["bb-100", CatalogSnapshots.bb_100(), "D(48,23,6)"],
+            ["stress-65", CatalogSnapshots.stress_65(), "D(48,21,6)"],
+            ["stress-90", CatalogSnapshots.stress_90(), "D(48,20,6)"],
+            ["missing", CatalogSnapshots.missing(), "D(34,16,5)"],
+            ["goal-reached", CatalogSnapshots.goal_reached(), "D(64,21,6)"],
+            ["widest", CatalogSnapshots.widest(), "D(64,22,6)"],
+            ["bb-60", CatalogSnapshots.bb_60(), "D(48,21,6)"]
+        ] as Array<[String, Snapshot, String]>;
+    }
+
+    function aod() as Array<[String, Snapshot, String]> {
+        return [
+            ["aod", CatalogSnapshots.aod(), "D(1,3,0)"],
+            ["aod-0808", CatalogSnapshots.aod_0808(), "D(1,3,0)"]
+        ] as Array<[String, Snapshot, String]>;
+    }
+}

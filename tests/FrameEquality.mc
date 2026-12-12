@@ -88,6 +88,39 @@ module FrameEquality {
         } as Dictionary<String, String>;
     }
 
+    function bubbleSection(bubble as BubblePart) as Dictionary<String, String> {
+        var track = bubble.track;
+        var fill = bubble.fill;
+        var progress = "none";
+        if (bubble.sweep > 0 && track != null) {
+            var geometry = track.x + "," + track.y + "," + track.radius + "," + track.pen + ",";
+            var paint = bubble.progressColor.format("%06X") + ")";
+            progress = bubble.sweep == Layout.TURN * 10 ? "C(" + geometry + paint
+                : "A(" + geometry + bubble.sweep + "," + paint;
+        }
+        return {
+            "moat" => circle(bubble.moat),
+            "track" => track == null ? "none" : circle(track),
+            "fill" => fill == null ? "none" : circle(fill),
+            "progress" => progress,
+            "icon" => icon(bubble.icon),
+            "number" => text(bubble.number)
+        } as Dictionary<String, String>;
+    }
+
+    function batterySection(part as BatteryPart) as Dictionary<String, String> {
+        var dashes = part.dashes;
+        var parts = {
+            "icon" => icon(part.icon),
+            "number" => text(part.number),
+            "fill" => rectangle(part.fill)
+        } as Dictionary<String, String>;
+        for (var i = 0; i < Layout.BATTERY_DASH_COUNT; i++) {
+            parts["dash-" + i] = i < dashes.size() ? rectangle(dashes[i]) : "none";
+        }
+        return parts;
+    }
+
     // The Always On section of a frame: its records by part name.
     function aodSection(f as AodFrame) as Dictionary<String, String> {
         return {
@@ -104,7 +137,7 @@ module FrameEquality {
     }
 
     // One comparison per awake FramePart. AOD and the fixed static geometry
-    // have separate sections. The battery and bubbles are reserved for W2-11.
+    // have separate sections.
     function framePartEqual(part as Number, a as Frame, b as Frame) as Boolean {
         switch (part) {
             case PART_TIME: return text(a.time).equals(text(b.time));
@@ -119,9 +152,9 @@ module FrameEquality {
             case PART_WATERLINE: return sectionsEqual(waterlineSection(a), waterlineSection(b));
             case PART_BB_READOUT: return sectionsEqual(bbReadoutSection(a), bbReadoutSection(b));
             case PART_BATTERY:
-            case PART_STRESS:
-            case PART_HR:
-                return true;
+                return sectionsEqual(batterySection(a.topReadout), batterySection(b.topReadout));
+            case PART_STRESS: return sectionsEqual(bubbleSection(a.rightBubble), bubbleSection(b.rightBubble));
+            case PART_HR: return sectionsEqual(bubbleSection(a.leftBubble), bubbleSection(b.leftBubble));
         }
         return false;
     }
@@ -153,7 +186,8 @@ module FrameEquality {
     function describeFrame(f as Frame) as String {
         return describe(clockSection(f)) + "|" + describe(goalSection(f))
             + "|" + describe(poolSection(f)) + "|" + describe(waterlineSection(f))
-            + "|" + describe(bbReadoutSection(f));
+            + "|" + describe(bbReadoutSection(f)) + "|" + describe(bubbleSection(f.leftBubble))
+            + "|" + describe(bubbleSection(f.rightBubble)) + "|" + describe(batterySection(f.topReadout));
     }
 
     function describeAod(f as AodFrame) as String {
@@ -166,7 +200,8 @@ module FrameEquality {
         var parts = ["time", "seconds", "weekday", "date", "offset",
             "steps", "steps-icon", "steps-lit", "im", "im-icon", "im-lit", "pool", "pool-clip",
             "waterline-0", "waterline-1", "waterline-2", "waterline-3",
-            "bb", "bb-bolt", "bb-capsule-box", "bb-capsule-fill", "bb-capsule-outline"] as Array<String>;
+            "bb", "bb-bolt", "bb-capsule-box", "bb-capsule-fill", "bb-capsule-outline",
+            "moat", "track", "fill", "progress", "icon", "number", "dash-0", "dash-1"] as Array<String>;
         var out = "";
         for (var i = 0; i < parts.size(); i++) {
             var record = section[parts[i]];
@@ -219,8 +254,8 @@ module FrameEquality {
         if (part == null) {
             return "none";
         }
-        var kind = part.kind == ICON_BOLT ? "bolt"
-            : (part.kind == ICON_FOOTPRINT ? "footprint" : "chevron");
+        var kinds = ["footprint", "chevron", "bolt", "heart", "stress", "stress_flat", "battery"] as Array<String>;
+        var kind = kinds[part.kind];
         return "I(" + kind + "," + part.x + "," + part.y + "," + part.color.format("%06X") + ")";
     }
 

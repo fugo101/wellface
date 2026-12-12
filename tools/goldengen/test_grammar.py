@@ -56,6 +56,17 @@ class HitTargetRecord(unittest.TestCase):
         self.assertEqual(grammar.hit_target(20, 30, 10, 1), "H(20,30,10,1)")
 
 
+class ArcRecord(unittest.TestCase):
+    def test_keeps_the_clockwise_sweep_in_tenths_of_a_degree(self):
+        self.assertEqual(grammar.arc(298, 304, 28, 3, 972, "#8EE3B8"),
+                         "A(298,304,28,3,972,8EE3B8)")
+
+
+class DrawBudgetRecord(unittest.TestCase):
+    def test_lists_static_minute_and_second_counts(self):
+        self.assertEqual(grammar.draws(48, 21, 6), "D(48,21,6)")
+
+
 class MonkeyFunction(unittest.TestCase):
     def test_returns_the_parts_sorted_by_name_with_absent_parts_as_none(self):
         source = grammar.monkey_function(
