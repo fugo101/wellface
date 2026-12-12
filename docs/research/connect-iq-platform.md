@@ -388,11 +388,14 @@ Checked in the SDK 9.3.0 docs on 2026-11-14 (settings-ready spec). They decide h
 
 23. Install Pillow in a gitignored venv? Needs the maintainer's approval. **Answered (2026-11-12):** approved; `.venv/` with Python 3.15, Pillow 13.0.0 and fontTools 4.68.0, created by `scripts/gen-fonts.sh`.
 24. Do Private Use Area glyphs render on the FR265 simulator and device? **Answered (SDK 9.3.0 and FR265, 2026-11-13):** a bitmap glyph selected through its resource filter rendered and took the `setColor` color on both.
+25. Removed in W2-16: it applied to V1 or the contour texture only.
+26. Removed in W2-16: it applied to V1 or the contour texture only.
 27. Confirm on the first test run that `monkeydo -t` really exits 1 even when all tests pass.
 
 **Second design update (2026-11-14)**
 
 28. Does `fillPolygon` anti-alias with `setAntiAlias(true)` and fill concave strips correctly? **Answered:** both effects were observed in simulator captures at native size. Off-screen vertices remain untested.
+29. Removed in W2-16: it applied to V1 or the contour texture only.
 30. Where does a `WatchUi.Layer`'s surface live (graphics pool or app heap), and does it keep its pixels across sleep, widget returns and burn-in protection? Is the system's compositing cheaper than one app `drawBitmap`? **Answered:** in the graphics pool (simulator: a full-screen layer takes about one 416×416 buffer, not listed in View Memory). Pixels: one wear on the watch showed nothing stale across Always On and widget-loop returns (maintainer report); burn-in protection was not tested. Compositing runs after `onUpdate` and cannot be timed by the face; with it left out, the layers' per-second update on the watch (13/18 ms) was still slower than copying one minute buffer (7/12 ms), so system layers were dropped.
 
 **Wellface 2 (2026-12-11)**
