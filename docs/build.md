@@ -55,7 +55,7 @@ On Linux the simulator needs an X display, so run `xvfb-run -a scripts/run-tests
 
 The shipped face and the default capture mode use `V1`. Its sources live in `source/v1/`, with shared tests in `tests/v1/` and 416×416 tests in `tests-round-416x416/v1/`. The numeric constants stay in the size-specific `Layout` modules. Constants needed by both faces have `V1_` names for the shipped face, and the 416×416 master still feeds `scripts/gen-size.sh` for both sizes. The capture gate reads its theme names from `source/v1/Theme.mc`.
 
-Release, debug, timing and profile builds exclude `(:wellface2)`. Tests and the capture app include it. W2-14 (#37) removes the exclusion and adds the Wellface 2 resource paths to the shipped build when it wires in the new renderer.
+Release, debug, timing and profile builds exclude `(:wellface2)`. Tests and the Wellface 2 captures (`scripts/capture.sh --w2`, which adds `tools/capture/wellface2.jungle` or `tools/capture/timing.jungle`) include it; the V1 captures leave it out like the shipped face, so they run with its memory (with the Wellface 2 code compiled in, the V1 capture face runs out of memory). W2-14 (#37) removes the exclusion and adds the Wellface 2 resource paths to the shipped build when it wires in the new renderer.
 
 ## Fonts
 
@@ -279,35 +279,44 @@ for device in fr265 fr265s; do
 done
 ```
 
-The limit is 6% at 08:08 and 08:42 for every theme and size. Open the captures alongside the matching SVGs under `design/wellface-2/out/{416,360}/mint/` and record any differences in [Design sync](design-sync.md#wellface-2). This command checks the four time ink-box edges against the ±1 px tolerance after reducing each 2x crop to device pixels. The 360 px `normal` SVG uses the same time position as `normal-noseconds`.
+The limit is 6% at 08:08 and 08:42 for every theme and size. Open the captures alongside the matching SVGs under `design/wellface-2/out/{416,360}/mint/` and record any differences in [Design sync](design-sync.md#wellface-2). This command checks the four ink edges of the drawn `08:42` against its Saira outlines (not `spec.json`'s `ink_box`, which is the envelope of every digit in every cell) after reducing each 2x crop to device pixels. A pixel counts as ink past half the step from the well to the time's color, so the simulator's smoothed window reads each edge at its midpoint. The tolerance is 1.5 px: whole-pixel glyph rasterization and the whole-pixel string start (the 360 px string is 261 px wide, so it starts half a pixel right of the design) each add up to half a pixel. The 360 px `normal` SVG uses the same time position as `normal-noseconds`.
 
 ```sh
 .venv/bin/python -I - <<'PY'
-import json
-from pathlib import Path
-from PIL import Image, ImageChops
+import sys
+from PIL import Image
 
-geometry = json.loads(Path("design/wellface-2/out/spec.json").read_text())["time_geometry"]
+sys.path.insert(0, "design/wellface-2")
+import generate as design
+
 devices = {
     "fr265": (416, (229, 520, 1061, 1352)),
     "fr265s": (360, (227, 486, 947, 1206)),
 }
 failed = False
 for device, (size, screen_box) in devices.items():
-    spec_box = geometry[str(size)]["ink_box"]
-    target = tuple(spec_box[edge] for edge in ("left", "top", "right", "bottom"))
-    left, top, right, bottom = (round(coord) + pad for coord, pad in zip(target, (-4, -4, 4, 4)))
+    g = design.layout(size)
+    inks = [design.centered_glyph_ink(design.TIME, ch, g.time_size, x, g.time_baseline)
+            for ch, x in zip("08:42", design.time_positions(size))]
+    target = (min(b.left for b in inks), min(b.top for b in inks),
+              max(b.right for b in inks), max(b.bottom for b in inks))
     with Image.open(f"captures/w2/{device}/mint/normal-noseconds.png") as window:
         screen = window.convert("RGB").crop(screen_box).resize((size, size), Image.Resampling.BOX)
-    region = screen.crop((left, top, right, bottom))
-    well = Image.new("RGB", region.size, screen.getpixel((size // 2, top)))
-    ink = ImageChops.difference(region, well).getbbox()
-    if ink is None:
+    left, top = round(target[0]) - 4, round(target[1]) - 4
+    region = screen.crop((left, top, round(target[2]) + 4, round(target[3]) + 4))
+    well = screen.getpixel((size // 2, top))
+    pixels = region.load()
+    step = [[sum(abs(a - b) for a, b in zip(pixels[x, y], well)) for x in range(region.width)]
+            for y in range(region.height)]
+    half = max(map(max, step)) / 2
+    lit = [(x, y) for y, row in enumerate(step) for x, value in enumerate(row) if value > half]
+    if not lit:
         raise SystemExit(f"{device}: no time ink found")
-    actual = (ink[0] + left, ink[1] + top, ink[2] + left, ink[3] + top)
+    xs, ys = zip(*lit)
+    actual = (min(xs) + left, min(ys) + top, max(xs) + 1 + left, max(ys) + 1 + top)
     delta = tuple(a - b for a, b in zip(actual, target))
     print(f"{device}: {actual}, delta {tuple(round(v, 2) for v in delta)} px")
-    failed |= any(abs(value) > 1 for value in delta)
+    failed |= any(abs(value) > 1.5 for value in delta)
 raise SystemExit(failed)
 PY
 ```

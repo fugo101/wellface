@@ -115,6 +115,8 @@ if [[ "$TIMED" == true ]]; then
     fi
     [[ "${CAPTURE_FULL_REPAINT:-}" != 1 ]] || die "--timing needs the buffer ladder"
     JUNGLE="$JUNGLE;$ROOT/tools/capture/timing.jungle"
+elif [[ "$W2" == true ]]; then
+    JUNGLE="$JUNGLE;$ROOT/tools/capture/wellface2.jungle"
 fi
 if [[ -n "$BEFORE" ]]; then
     [[ -d "$BEFORE" ]] || die "$BEFORE is not a folder"
@@ -187,6 +189,7 @@ module CaptureScenario {
     const WELLFACE2 = $W2;
     const TIMED = $TIMED;
 
+    (:wellface2)
     function snapshot() as Snapshot {
         return CatalogSnapshots.$SNAPSHOT();
     }

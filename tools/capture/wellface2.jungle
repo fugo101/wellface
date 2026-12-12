@@ -1,0 +1,2 @@
+# Wellface 2 captures: the Wellface 2 code and the capture counters.
+base.excludeAnnotations = timing;nocapture;nowellface2
