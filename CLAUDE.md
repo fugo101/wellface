@@ -14,7 +14,7 @@ Read `docs/decisions.md` before coding. Reach for the others when their topic co
 
 | Doc | What it holds |
 |---|---|
-| `docs/decisions.md` | Every agreed decision (Q1–Q75). Only the maintainer changes one, in the same PR as the change that needs it; ask in the issue first |
+| `docs/decisions.md` | Every agreed decision (Q1–Q76). Only the maintainer changes one, in the same PR as the change that needs it; ask in the issue first |
 | `docs/spec.md` | The face as built: layout, metrics, themes, refresh plan, Always On, testing |
 | `GLOSSARY.md` | The project vocabulary: names for the face's parts and metrics |
 | `docs/research/connect-iq-platform.md` | Verified Connect IQ platform facts for the FR265, with sources and open questions |
