@@ -193,16 +193,24 @@ EOF
 # any warning fails the build, so the project stays at zero warnings.
 compile() {
     local out="$1"; shift
+    compile_target "$out" "$DEVICE" "$@"
+}
+
+# compile_target <output> <device or empty for a Store package> [extra monkeyc flags...]
+compile_target() {
+    local out="$1" device="$2"; shift 2
     local status=0
+    local target=(-e)
+    if [[ -n "$device" ]]; then target=(-d "$device"); fi
     COMPILE_LOG="$(mktemp)"
     trap 'rm -f "${COMPILE_LOG:-}"' EXIT
-    "$CIQ_SDK/bin/monkeyc" -d "$DEVICE" -f "$JUNGLE" -o "$out" \
+    "$CIQ_SDK/bin/monkeyc" "${target[@]}" -f "$JUNGLE" -o "$out" \
         -y "$CIQ_DEV_KEY" -w "$@" 2>&1 | mask_key | tee "$COMPILE_LOG" || status=$?
     # Interrupted (Ctrl-C): stop, rather than report a failed build (java
     # exits 130 rather than dying of the signal, so bash would go on).
     if [[ $status -eq 130 || $status -eq 143 ]]; then exit "$status"; fi
     if [[ $status -ne 0 ]] || ! grep -q "BUILD SUCCESSFUL" "$COMPILE_LOG"; then
-        if grep -q "Invalid device id specified" "$COMPILE_LOG"; then
+        if [[ -n "$device" ]] && grep -q "Invalid device id specified" "$COMPILE_LOG"; then
             die "build failed: no device files for $DEVICE (install them with the SDK Manager, or check the id)"
         fi
         die "build failed"
@@ -214,7 +222,7 @@ compile() {
     # still run. Every other build keeps it fatal (zero warnings).
     local manifest_warning="Invalid device id found in the application manifest"
     if grep -q "$manifest_warning" "$COMPILE_LOG"; then
-        if [[ -z "${IN_FOR_EACH_DEVICE:-}" ]]; then
+        if [[ -z "$device" || -z "${IN_FOR_EACH_DEVICE:-}" ]]; then
             die "manifest.xml lists a device whose device files are not installed (install them with the SDK Manager); until then every build fails"
         fi
         if [[ -z "${MANIFEST_NOTE_SHOWN:-}" ]]; then

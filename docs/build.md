@@ -35,6 +35,7 @@ The scripts never print the key or its path. If the VS Code extension generated 
 | `scripts/capture.sh <dir> (--gate \| --w2 <frame>) [--compare <dir>]` | `<dir>/<device>/<theme>/<scenario>.png` | for every device: simulator screenshots of fixed scenarios, compared pixel by pixel; `--gate` takes the Wellface 2 gate set per device, see "Captures" and "FR265 gate (M3)" |
 | `.venv/bin/python -I tools/capture/sheet.py <dir> <device> <sheet.html> [--crop L,T,R,B] [--width N]` | `<sheet.html>` | catalog captures alongside the design SVGs, see "Captures" |
 | `scripts/release.sh <semver>` | `bin/release/v<semver>/wellface-<device>.prg`, `SHA256SUMS` | release builds for every device in `manifest.xml`, see "Release" |
+| `scripts/package-store.sh --beta <version>` | `bin/store/<version>/wellface-beta.iq`, `SHA256SUMS` | Connect IQ Store beta for the FR265, see "Store beta" |
 | `scripts/sideload.sh [file.prg]` | `GARMIN/Apps/WELLFACE.PRG` on the watch | release build, then copy it to the watch over USB (or copy the given PRG) |
 | `scripts/gen-size.sh [<W>x<H>]` | Scaled `Layout.mc`, bitmap fonts and size jungle paths | generate one screen size or regenerate every size, see "Screen sizes" |
 | `scripts/gen-fonts.sh [<W>x<H>...]` | Bitmap fonts, resource declarations, font catalog and Saira license | regenerate the fonts for the given sizes or for every size, see "Fonts" |
@@ -481,6 +482,20 @@ gh release create v0.1.0 bin/release/v0.1.0/* --title v0.1.0 --notes-file <notes
 A device keeps "Experimental, simulator only" until its owner confirms the face on a watch (Q47, Q54). The install steps in the notes say that the experimental file is untested on hardware.
 
 The reasoning behind the release format is in `docs/research/ci-and-distribution.md`, "Distribution through GitHub Releases".
+
+## Store beta
+
+A Store beta is a separate Connect IQ Store item with its own app id. Only the Garmin account that uploaded it can see and install it. Garmin scans the package without reviewing it, and it can take a few hours to show up. Use it to smoke-test the package, the developer key and the Store install path. Use sideloading to share builds with testers.
+
+Run `scripts/package-store.sh --beta <next release>-beta.<n>`, for example `scripts/package-store.sh --beta 1.1.0-beta.1`. It writes `wellface-beta.iq` and `SHA256SUMS` under `bin/store/<version>/`. The package uses the default release build with a separate app id, FR265 support only and the watch name "Wellface Beta". Because the app ids differ, "Wellface Beta" should install alongside the sideloaded "Wellface" (community-reported; see the research doc).
+
+Every upload to a Store item must be signed with the developer key used for its first upload. Garmin keeps no copy of the key. Before the first upload, keep an offline backup of your developer key.
+
+1. Open the [Connect IQ developer dashboard](https://apps-developer.garmin.com/) and upload the `.iq` file by hand. Tick "Beta App" and enter the version passed to the script in the version field. It must differ from every earlier upload. Menu and field names may differ slightly.
+2. After each upload, check the dashboard and the Store to confirm the app is still marked as a beta and has no public listing. In 2025 some betas were made public by mistake.
+3. On the phone, sign in with the uploading account, select the FR265 and open the beta from the dashboard. If that link fails to open in the Connect IQ Store app (reported since December 2025, CIQQA-3722), rewrite it as `https://apps.garmin.com/en-US/apps/<app id from the dashboard URL>` and open it on the phone. The workaround is reported to be less reliable on iOS. If it fails, keep sideloading with `scripts/sideload.sh` and record the result.
+
+Sources and open questions: [Distribution through the Connect IQ Store](research/ci-and-distribution.md#distribution-through-the-connect-iq-store).
 
 ## CI
 

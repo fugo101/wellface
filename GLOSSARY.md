@@ -107,3 +107,17 @@ _Avoid_: Bubble
 **Readout**:
 A value arranged with its icon. Body Battery has a bolt and a number beneath the bubbles, and watch battery has the top readout.
 _Avoid_: Gauge
+
+## Distribution
+
+**Sideload**:
+Installing the face by copying its `.prg` file to the watch over USB, outside the Connect IQ Store. The GitHub Releases are sideloads.
+_Avoid_: Manual install, dev install
+
+**Store beta**:
+A copy of the face on the Connect IQ Store, under its own app id, that only the uploading account can see and install. Garmin does not review it.
+_Avoid_: Internal test, private listing, beta release
+
+**Store listing**:
+The public page of the face on the Connect IQ Store, after Garmin's review.
+_Avoid_: Public beta, store page

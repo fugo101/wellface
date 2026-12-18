@@ -1,6 +1,6 @@
 # CI and distribution findings for Wellface
 
-This document collects what was checked about running Connect IQ builds in GitHub Actions, what the Connect IQ developer agreement allows, how a watch face can support more than one device, and how to distribute builds outside the Connect IQ Store. It was verified on 2026-11-26. Read it with `docs/research/connect-iq-platform.md` (platform facts) and `.github/workflows/` (the result).
+This document collects what was checked about running Connect IQ builds in GitHub Actions, what the Connect IQ developer agreement allows, how a watch face can support more than one device, and how to distribute builds outside and through the Connect IQ Store. It was verified on 2026-11-26; the Store section on 2026-12-18. Read it with `docs/research/connect-iq-platform.md` (platform facts) and `.github/workflows/` (the result).
 
 **Sources and status**
 
@@ -107,6 +107,56 @@ Implemented (Q54, not a platform fact): the manifest lists `fr265` and the exper
 | A release build needs a developer key. The project builds releases on the maintainer's machine with the real key (`scripts/release.sh <semver>`); the key never goes to CI. | decision | n/a |
 | Two builds of the same source with the same SDK and key gave the same PRG (same SHA-256), so a release's checksums can be reproduced on the same machine. | CONFIRMED (one device, one machine) | `scripts/release.sh`, run twice |
 | On newer watches, forum reports say sideloaded PRGs move into hidden storage, the phone app cannot uninstall them, and a name mismatch between `.set` and `.prg` causes problems. Release notes therefore carry install and uninstall steps. | INFERRED | https://forums.garmin.com/developer/connect-iq/f/discussion/367718/sideload-prg-file-no-longer-working |
+
+---
+
+## Distribution through the Connect IQ Store
+
+Checked on 2026-12-18 for the Store beta (issue #64, Q76). Many forum dates are relative ("over 3 years ago"); the year given is an estimate unless the post carries a date.
+
+### Store betas
+
+| Fact | Status | Source |
+|---|---|---|
+| A beta app lets a developer "test app settings and Garmin Connect integration in production without releasing the app". It needs an alternate app id (a new UUID) in the manifest and has a store identifier separate from the final app. It shows up in the developer's uploaded apps, can be downloaded to the developer's device, and can be updated as often as needed. Its URLs are not visible outside the developer's account. | CONFIRMED | https://developer.garmin.com/connect-iq/core-topics/beta-apps/ |
+| The beta is uploaded like any app (export an `.iq`, upload it) with the "Beta App" box ticked. To release, switch the manifest back to the production id and upload without the box. A beta is never converted into a public listing. | CONFIRMED (Garmin page) / INFERRED (no conversion: a Garmin staff forum reply) | https://developer.garmin.com/connect-iq/core-topics/beta-apps/ ; https://forums.garmin.com/developer/connect-iq/f/discussion/331745/question-can-t-find-a-good-visual-studio-code-guide-on-publishing-a-beta-to-iq-store-pictures-included |
+| Only the uploading account can install a beta. There is no tester list or invite. Garmin staff called the beta "Phase 1" around 2016; the request "Invite others to app beta testing" (2022-11-02) is only Acknowledged, and a September 2026 reply still says only the uploader can install. | CONFIRMED (Garmin page: beta URLs not visible outside the account) / INFERRED (no tester list: staff replies, bug report) | https://forums.garmin.com/developer/connect-iq/f/discussion/3643/beta-testing-uploaded-app/55857 ; https://forums.garmin.com/developer/connect-iq/i/bug-reports/invite-others-to-app-beta-testing |
+| Betas skip Garmin's approval, but the binaries are still scanned, so a beta can take a few hours to appear. A beta stays "pending" for good. | INFERRED (Garmin staff forum reply, about 2021) | https://forums.garmin.com/developer/connect-iq/f/discussion/289800/how-long-do-i-have-to-wait-for-a-beta-app-to-appear-in-connect-iq-store |
+| Between late March and early April 2025 several developers reported apps uploaded as betas becoming public and being installed by strangers, while the dashboard still showed them as betas. Garmin staff saw it on one of their own betas, found no cause and said "beta" in the name does not stop approval. | INFERRED (community reports; a Garmin staff reply in the thread) | https://forums.garmin.com/developer/connect-iq/f/connect-iq-web-store/407617/my-beta-purpose-only-app-became-public-all-of-a-sudden |
+| Since 2025-11-20 the Connect IQ Store phone app is the only place to install or manage apps; the developer dashboard moved to `apps-developer.garmin.com`. | CONFIRMED | https://forums.garmin.com/developer/connect-iq/b/news-announcements/posts/changes-to-the-connect-iq-store |
+| Installing a beta has been hard since then: beta links on `apps-developer.garmin.com` do not open in the Connect IQ app (bug CIQQA-3722, 2025-12-11, Acknowledged). The reported workaround is `https://apps.garmin.com/en-US/apps/<app id from the dashboard URL>`, opened on the phone while signed in with the uploading account; results are mixed and worse on iOS. A December 2026 reply says the dashboard's download button works again. | INFERRED (community reports) | https://forums.garmin.com/developer/connect-iq/i/bug-reports/installing-beta-apps-is-almost-impossible-now ; https://forums.garmin.com/developer/connect-iq/f/connect-iq-web-store/427577/how-does-one-install-a-beta-app |
+| Settings of a Store-installed app are edited in the Connect IQ Store app, Garmin Connect or Garmin Express. A sideloaded app is not linked to the Store, so its settings cannot be edited from the phone. | CONFIRMED (Garmin page) / INFERRED (sideloads: community) | https://developer.garmin.com/connect-iq/core-topics/properties-and-app-settings/ ; https://forums.garmin.com/developer/connect-iq/w/wiki/4/new-developer-faq |
+| An app awaiting review does not appear in the Store; its developer can preview and download it, and once approved it is public. App trials are "not supported for watch faces". | CONFIRMED | https://developer.garmin.com/connect-iq/submit-an-app/ ; https://developer.garmin.com/connect-iq/articles/core-topics/Trial_Apps.html |
+| No unlisted or private listing option was found in Garmin's docs, so a beta is the only private channel. | INFERRED (absence) | n/a |
+
+### Packaging, key and listing
+
+| Fact | Status | Source |
+|---|---|---|
+| The Store takes an `.iq` file that holds a binary for every product in the manifest. `monkeyc -e` (`--package-app`) builds one; the beta script builds it without `-d`. | CONFIRMED (`--help`) / INFERRED (no `-d`: a run) | https://developer.garmin.com/connect-iq/submit-an-app/ ; `monkeyc --help` (SDK 9.3.1) |
+| Every upload to a Store item must be signed with the key of its first upload: "Your upload will be rejected if the developer key has changed since your last upload." Garmin keeps no copy; a lost key means new listings. | CONFIRMED | https://developer.garmin.com/connect-iq/articles/core-topics/Security.html ; https://forums.garmin.com/developer/connect-iq/f/connect-iq-web-store/402228/developer-key-lost |
+| Store-approved apps run at the Trusted level, developer-signed apps that are not on the Store at the Developer level. | CONFIRMED | https://developer.garmin.com/connect-iq/articles/core-topics/Security.html |
+| The watch tells apps apart by the manifest UUID, so a sideload and a Store install with the same UUID collide; with different UUIDs both are installed side by side. What a collision does to the code, data and Store link is not documented. | INFERRED (community) | https://forums.garmin.com/developer/connect-iq/f/discussion/6169/sideload-devel-apps-widgets-along-store-installed-release-version |
+| A public upload that reused its beta's project got "The app ID contained in the manifest file differs from the ID originally registered for this application" (mid-2026); replies say the production id must differ from the beta id. | INFERRED (community, unresolved) | https://forums.garmin.com/developer/connect-iq/f/connect-iq-web-store/437376/uuid-not-accepted |
+| The Store's version field is free text, refused only when the same string was uploaded before, and not checked against the `.iq`. | INFERRED (community) | https://forums.garmin.com/developer/connect-iq/f/connect-iq-web-store/445730/store-upload-the-app-version-is-free-text-unchecked-against-the-iq-that-already-carries-it |
+| Public apps are reviewed, normally "within 72 hours"; rejections are emailed to the app's contact address. Forum reports show waits of 10 days or more. | CONFIRMED (Garmin page) / INFERRED (waits) | https://developer.garmin.com/connect-iq/articles/core-topics/Publishing_to_the_Store.html ; https://forums.garmin.com/developer/connect-iq/f/connect-iq-web-store/428068/app-approval-process-taking-longer-than-usual-10-days |
+| The App Review Guidelines (2021-10-13) require an accurate listing that names the supported devices, no claim of affiliation with Garmin, and a privacy policy if the app processes personal data. | CONFIRMED | https://developer.garmin.com/connect-iq/articles/app-review-guidelines/Overview.html |
+| Store art: a 500×500 sRGB icon with about 10 px padding on a solid background that is neither black nor transparent (a watch face may use a face preview), and a 1440×720 hero image. Screenshot sizes are not documented. | CONFIRMED | https://developer.garmin.com/brand-guidelines/connect-iq/ |
+| A free app needs no merchant account or trader verification; both apply only to paid apps. | CONFIRMED | https://forums.garmin.com/developer/connect-iq/b/news-announcements/posts/trader-verification |
+
+### What this means for Wellface
+
+- The Store beta is a smoke test: the `.iq` package, the key, the Store-delivered build on the FR265 and the phone install path. It is not a way to share builds; GitHub Releases remain the way to share them (Q50, Q76).
+- `scripts/package-store.sh --beta` builds the beta with its own UUID, the FR265 only and the name "Wellface Beta", without touching `manifest.xml`, so the sideloaded "Wellface" and the beta should sit side by side on the watch (community-reported, to confirm on the first install).
+- For a public listing later: a production UUID (not the beta's), a non-black 500×500 icon (`design/wellface-2/out/hero.svg` has a black background) and a 1440×720 hero in PNG, listing text that matches the face (Mint only while there is no theme choice), and the FR265S left out until it is confirmed on a watch.
+
+### Store open questions
+
+1. Does the beta install through the Connect IQ app on iOS today, by the dashboard button or by the rewritten link? To answer on the first upload.
+2. Does a Store-delivered build behave any differently on the FR265 from the sideloaded one (Trusted level)?
+3. Can the experimental FR265S be left out at upload time, or only by leaving it out of the packaged manifest (what the beta script does)?
+4. Is the reported rule that Store-installed apps stop after about 39 days without a Garmin Connect sync real, and does it apply to watch faces? https://forums.garmin.com/developer/connect-iq/f/discussion/438556/fyi-ciq-apps-installed-in-2026-will-stop-working-if-unit-is-not-connected-to-gc-39days (community, unconfirmed)
+5. Are the Always On rules checked at review or only on the watch? Keep the Q67 heat-map evidence ready either way.
 
 ---
 
