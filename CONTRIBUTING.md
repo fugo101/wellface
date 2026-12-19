@@ -129,7 +129,7 @@ The maintainer reviews every PR, on a best-effort basis. A PR is merged only whe
 
 ## Releases
 
-release-please proposes the next [SemVer](https://semver.org/) version from Conventional Commits that touch what ships. The maintainer decides when to cut a release. As a contributor, use the right PR title type. Merging a `feat`, `fix`, `perf` or `deps` PR that changes the face prompts release-please to open or update the release PR. Mark breaking changes with `!`.
+release-please proposes the next [SemVer](https://semver.org/) version from Conventional Commits that touch what ships. The maintainer decides when to cut a release. As a contributor, use the right PR title type. Use `feat`, `fix`, `perf` and `deps` only for changes that ship in the PRG (`source*/`, `resources*/`, `manifest.xml`, `monkey.jungle`); merging one prompts release-please to open or update the release PR. Use `build` for scripts and tools, `ci` for workflows, `docs` for documentation and `test` for tests, even when the PR also touches a root file such as `README.md` or `CLAUDE.md`. Mark breaking changes with `!`.
 
 Each GitHub Release carries one `wellface-<device>.prg` per device in `manifest.xml` and notes with install and uninstall steps. The maintainer builds the files locally with the developer key in `CIQ_DEV_KEY`; the key never goes to CI. See [Release](docs/build.md#release).
 

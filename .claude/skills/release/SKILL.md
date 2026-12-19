@@ -8,9 +8,17 @@ description: Use only when the maintainer asks to release or cut a release. Neve
 1. **Preconditions.** Confirm the maintainer asked for this release in the current conversation. Check that `CIQ_DEV_KEY` is set and non-empty without displaying its value. Use `gh repo view fugo101/wellface --json viewerPermission --jq .viewerPermission` to check for `WRITE`, `MAINTAIN` or `ADMIN`. Set `GH_REPO=fugo101/wellface` in the environment for the `gh` commands below.
 
    **Done when** the request, the developer key in `CIQ_DEV_KEY` and the account's write access are confirmed.
-2. **Find the release PR.** Run `gh pr list --label "autorelease: pending" --state open`. Stop if there is no match or more than one. Read the title to get the version, review the `CHANGELOG.md` diff and run `gh pr checks <n> --required`.
+2. **Find the release PR.** Run `gh pr list --label "autorelease: pending" --state open`. Stop if there is no match or more than one. Read the title to get the version, review the `CHANGELOG.md` diff and run `gh pr checks <n> --required`. Every changelog entry must be a change that ships in the PRG. For an entry that does not (a script, tool, workflow or doc change with a `feat`, `fix`, `perf` or `deps` type), add a section to the body of the merged PR it links to:
 
-   **Done when** exactly one release PR is open, you have read its changelog and know its version, and `Conventional PR title` and `Lint` pass.
+   ```
+   BEGIN_COMMIT_OVERRIDE
+   build(<scope>): <summary> (#<pr>)
+   END_COMMIT_OVERRIDE
+   ```
+
+   Then re-run the latest `Release Please` run on `main` (`gh run rerun <id>`) and read the release PR again. If no entry is left, release-please skips the release but leaves the PR open: close it and tell the maintainer there is nothing to release.
+
+   **Done when** exactly one release PR is open, every changelog entry ships in the PRG, you know its version, and `Conventional PR title` and `Lint` pass.
 3. **Merge and confirm the draft.** Run `gh pr merge <n> --squash`. Read its merge SHA with `gh pr view <n> --json mergeCommit --jq .mergeCommit.oid`. Run `gh run list --workflow release-please.yml --commit <sha>` until the run on that commit appears, then `gh run watch <id> --exit-status`. Check `gh release view v<version> --json isDraft,tagName,url`. Run `git fetch --tags` and compare `git rev-parse 'refs/tags/v<version>^{commit}'` with the merge SHA.
 
    **Done when** the workflow succeeded, the release is a draft, and the tag points at the squash merge commit.
