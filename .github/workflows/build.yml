@@ -120,9 +120,14 @@ jobs:
           echo "CIQ_DEV_KEY=$RUNNER_TEMP/ci-key.der" >> "$GITHUB_ENV"
       - name: Release build for every device in manifest.xml
         if: steps.gate.outputs.run == 'true'
-        # The same flags as scripts/build-release.sh, with warnings as errors,
-        # through scripts/release.sh (which also exercises that script).
-        run: scripts/release.sh 0.0.0-ci
+        # Uses the same release flags as scripts/release.sh for every device.
+        # The maintainer runs scripts/release.sh locally at the release tag.
+        run: |
+          set -euo pipefail
+          while read -r device; do
+            echo "== $device"
+            CIQ_DEVICE="$device" scripts/build-release.sh
+          done < <(grep -o '<iq:product id="[^"]*"' manifest.xml | sed 's/^.*id="//; s/"$//')
       - name: Test build for every device in manifest.xml
         if: steps.gate.outputs.run == 'true'
         # Compiles the (:test) code, strict typecheck, so a build error shows

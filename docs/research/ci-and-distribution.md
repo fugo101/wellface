@@ -104,9 +104,19 @@ Implemented (Q54, not a platform fact): the manifest lists `fr265` and the exper
 | The developer agreement neither allows nor forbids distributing a compiled app outside the Store. A Garmin wiki page says developers "may still continue to build and distribute these apps as you wish outside of the Connect IQ app store", in the context of medical-app exceptions. | CONFIRMED (text) / INFERRED (reach) | https://forums.garmin.com/developer/connect-iq/w/wiki/10/app-approval-exceptions |
 | Segment34 commits a pre-built `.prg` per device under `build/<device>/` and tells users to copy it to `GARMIN/Apps`. It has no GitHub Releases. No public Connect IQ face using Releases assets was found. | CONFIRMED | https://raw.githubusercontent.com/ludw/Segment34/main/README.md ; https://api.github.com/repos/ludw/Segment34/contents/build |
 | A `.prg` is built for one device, so a release carries one asset per supported device (`wellface-<device>.prg`). | CONFIRMED | `monkeyc -d` |
-| A release build needs a developer key. The project builds releases on the maintainer's machine with the real key (`scripts/release.sh <semver>`); the key never goes to CI. | decision | n/a |
+| The maintainer builds the release files locally at the release tag with `scripts/release.sh` and the developer key in `CIQ_DEV_KEY`. | decision | Q50, Q78 |
 | Two builds of the same source with the same SDK and key gave the same PRG (same SHA-256), so a release's checksums can be reproduced on the same machine. | CONFIRMED (one device, one machine) | `scripts/release.sh`, run twice |
 | On newer watches, forum reports say sideloaded PRGs move into hidden storage, the phone app cannot uninstall them, and a name mismatch between `.set` and `.prg` causes problems. Release notes therefore carry install and uninstall steps. | INFERRED | https://forums.garmin.com/developer/connect-iq/f/discussion/367718/sideload-prg-file-no-longer-working |
+
+### Release automation (release-please)
+
+| Fact | Status | Source |
+|---|---|---|
+| When a workflow uses `GITHUB_TOKEN` to create or update a PR, `pull_request` runs for `opened`, `synchronize` and `reopened` wait for manual approval from someone with write access. A GitHub App installation token or PAT starts these checks automatically. Other `GITHUB_TOKEN` events create no runs, apart from `workflow_dispatch` and `repository_dispatch`. | CONFIRMED (read 2026-12-19) | https://github.com/googleapis/release-please-action#github-credentials ; https://docs.github.com/en/actions/using-workflows/triggering-a-workflow#triggering-a-workflow-from-a-workflow |
+| GitHub waits until a draft release is published to create its tag. `force-tag-creation` makes release-please create the tag when it creates the draft. | CONFIRMED | https://github.com/googleapis/release-please/blob/main/docs/manifest-releaser.md |
+| `exclude-paths` drops a commit when all its changed files match the listed directory prefixes (`<path>/`). | CONFIRMED | https://github.com/googleapis/release-please/blob/main/src/util/commit-exclude.ts |
+| Garmin's "Submit an App" page describes manual upload through the developer dashboard and lists no upload API. | CONFIRMED (read 2026-12-19) | https://developer.garmin.com/connect-iq/submit-an-app |
+| No maintained community uploader was found. A developer reported that Cloudflare blocked a dashboard-login script. | INFERRED (absence and community report) | https://forums.garmin.com/developer/connect-iq/f/discussion/304553/ |
 
 ---
 

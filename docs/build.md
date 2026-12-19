@@ -34,7 +34,7 @@ The scripts never print the key or its path. If the VS Code extension generated 
 | `scripts/timing-gate.sh <base.prg> <branch.prg> <dir> [loads]` | `<dir>/b0-1.log`, `branch-1.log`, `b0-2.log` and, in round 2, `branch-2.log`, `b0-3.log` | the timing gate of Q74: B0, the branch, B0 again in one simulator session, then the comparison with a verdict per kind; a second round (the branch, B0) when a kind is near or failed, see "Timing gate" |
 | `scripts/capture.sh <dir> (--gate \| --w2 <frame>) [--compare <dir>]` | `<dir>/<device>/<theme>/<scenario>.png` | for every device: simulator screenshots of fixed scenarios, compared pixel by pixel; `--gate` takes the Wellface 2 gate set per device, see "Captures" and "FR265 gate (M3)" |
 | `.venv/bin/python -I tools/capture/sheet.py <dir> <device> <sheet.html> [--crop L,T,R,B] [--width N]` | `<sheet.html>` | catalog captures alongside the design SVGs, see "Captures" |
-| `scripts/release.sh <semver>` | `bin/release/v<semver>/wellface-<device>.prg`, `SHA256SUMS` | release builds for every device in `manifest.xml`, see "Release" |
+| `scripts/release.sh` | `bin/release/v<version>/wellface-<device>.prg`, `SHA256SUMS` | reads `version.txt` and builds every device in `manifest.xml` from a clean checkout at the release tag, see "Release" |
 | `scripts/package-store.sh --beta <version>` | `bin/store/<version>/wellface-beta.iq`, `SHA256SUMS` | Connect IQ Store beta for the FR265, see "Store beta" |
 | `scripts/sideload.sh [file.prg]` | `GARMIN/Apps/WELLFACE.PRG` on the watch | release build, then copy it to the watch over USB (or copy the given PRG) |
 | `scripts/gen-size.sh [<W>x<H>]` | Scaled `Layout.mc`, bitmap fonts and size jungle paths | generate one screen size or regenerate every size, see "Screen sizes" |
@@ -463,16 +463,18 @@ To remove the face, use Garmin Express on the computer (it also connects over MT
 
 ## Release
 
-`scripts/release.sh <semver>` (for example `scripts/release.sh 0.1.0`) builds every product listed in `manifest.xml` with the release flags of `scripts/build-release.sh`, signed with your developer key (`CIQ_DEV_KEY`), into `bin/release/v<semver>/wellface-<device>.prg`, and prints and writes the SHA-256 sums (`SHA256SUMS`). It refuses a version that is not SemVer or an output folder that already exists, and it publishes nothing. Releases are built on the maintainer's machine with the real developer key; the key never goes to CI (Q50).
+release-please keeps a release PR up to date with the next version and changelog. Squash-merge it when the maintainer asks for a release and its required checks pass. Wait for the `Release Please` run on the merge commit to finish. It creates a draft GitHub Release and a tag. Fetch tags with `git fetch --tags` and confirm the tag points at the merge commit (Q78).
 
-To publish, tag the commit on `main` and create the GitHub Release. The notes carry the install and uninstall steps from "Sideload to the watch":
+On the maintainer's machine, create a clean detached worktree at the tag with `git worktree add --detach <tmp dir> v<version>`. A fresh worktree avoids stale builds in the main checkout's `bin/`. In that worktree, run `scripts/release.sh` with the developer key in `CIQ_DEV_KEY`. The script reads the version from `version.txt` and requires `HEAD` at the matching tag, clean tracked files and a new output folder. It builds and signs the PRGs, writes `SHA256SUMS` and copies the licenses to `bin/release/v<version>/`.
 
-```sh
-scripts/release.sh 0.1.0
-gh release create v0.1.0 bin/release/v0.1.0/* --title v0.1.0 --notes-file <notes file>
-```
+1. From the worktree, upload the files with `gh release upload v<version> bin/release/v<version>/* --clobber`.
+2. Write the notes from the [release notes template](../.claude/skills/release/notes-template.md). Use plain words for the wearer's changes and link to repository files at the tag. Set the notes with `gh release edit v<version> --notes-file <file>`.
+3. In an empty temporary folder, run `gh release download v<version>`. Verify the files with `shasum -a 256 -c SHA256SUMS` and compare the downloaded `SHA256SUMS` with the local copy.
+4. Publish with `gh release edit v<version> --draft=false --latest`. Remove the temporary worktree.
 
-`release.sh` builds a PRG for every device in `manifest.xml`, so each release carries `wellface-fr265.prg` and `wellface-fr265s.prg`. The release notes (the `<notes file>` above) list every file in a "Supported devices" table with its status, and mark a device that no owner has confirmed on a watch:
+If a step fails after the merge, keep the release as a draft. Never move or reuse a tag. If the fix needs a code change, delete the draft and its tag with `gh release delete v<version> --cleanup-tag` and ship the fix as the next version through a new release PR. Agents follow `.claude/skills/release/` when the maintainer asks for a release.
+
+`release.sh` builds a PRG for every device in `manifest.xml`, so each release carries `wellface-fr265.prg` and `wellface-fr265s.prg`. List every PRG and its status in the release notes under "Supported devices".
 
 | Device | File | Status |
 |---|---|---|
@@ -506,5 +508,6 @@ Workflows are in `.github/workflows/`. Facts and open questions behind them: `do
 | `pr-title.yml`, job `Conventional PR title` | pull requests | yes | nothing |
 | `lint.yml`, job `Lint` | push to `main`, pull requests | yes | nothing: Python 3.15 (`actions/setup-python`, pinned by SHA), shellcheck on `scripts/`, ruff on the Python in `tools/`, the Python unit tests in `tools/layoutgen/` (the layout evaluator's, which load every `source-round-<W>x<H>/Layout.mc` strictly, and the layout generator's), the design check (a `.venv` with the pinned fontTools and Pillow, the design fonts from google/fonts, `design/wellface-2/check.py`, the goldengen unit tests, `scripts/gen-golden.sh` and `git diff --exit-code`; needs the network), `scripts/check-generated.sh` (generated layouts, fonts and golden values up to date), actionlint on the workflows |
 | `build.yml`, job `Monkey C build and unit tests` | push to `main`, same-repo pull requests | no | the secrets `GARMIN_USERNAME` and `GARMIN_PASSWORD` of a dedicated Garmin account without 2FA |
+| `release-please.yml`, job `release-please` | push to `main` in `fugo101/wellface` | no | the org secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY` of the org's release GitHub App, with write access to contents and pull requests. The job updates the release PR and creates a tag and draft release when it is merged |
 
 The build job compiles the face for every device in `manifest.xml` in an `ubuntu:24.04` container (the SDK 9.3.1 simulator needs it), then runs every device's unit tests in the Linux simulator (`scripts/run-tests.sh`, under an Xvfb display the step starts). A run that ends with exit 2 (`could not run`, for example a hung simulator) is retried once with a fresh simulator; a failing test (exit 1) is never retried. The job takes about 2.5 minutes, of which the tests take about 70 seconds. It downloads the pinned SDK zip (SHA-256 checked) and the device files fresh on every run and caches nothing from Garmin, signs with a throwaway key made in the job, and does not run on pull requests from forks (the job is skipped); on other runs it passes with a notice, running no other step, when the secrets are absent. The job is not a required check, and a fork PR gets no run, so `scripts/run-tests.sh` on your machine is still required before a PR. To run the lint checks locally: `shellcheck scripts/*.sh`, `ruff check tools`, `python3.15 -I -m unittest discover -s tools/layoutgen -p 'test_*.py'` (Python 3.11 or later), `scripts/check-generated.sh`, the design check (see "Golden values (Wellface 2)") and `actionlint`.
