@@ -20,6 +20,7 @@ Read `docs/decisions.md` before coding. Reach for the others when their topic co
 | `docs/research/connect-iq-platform.md` | Verified Connect IQ platform facts for the FR265, with sources and open questions |
 | `docs/research/ci-and-distribution.md` | CI, licensing, multi-device and release findings |
 | `docs/build.md` | Build, test, simulator, profiling, release, CI and sideload commands (`scripts/`) |
+| `docs/store-listing.md` | The Connect IQ Store listing text and form answers (Q77). Update it in the same PR as a change it describes |
 | `docs/design-sync.md` | Where the built face differs from the final design. Add a row whenever a change departs from the design |
 | `CONTRIBUTING.md` | Issue-first rules, device support, PR flow |
 | `CODING_STANDARDS.md` | The rules reviewers hold changes to |
