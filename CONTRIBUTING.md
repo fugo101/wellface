@@ -129,7 +129,9 @@ The maintainer reviews every PR, on a best-effort basis. A PR is merged only whe
 
 ## Releases
 
-Releases follow [Semantic Versioning](https://semver.org/) and are published as GitHub Releases, with one `wellface-<device>.prg` per device in `manifest.xml`. The maintainer builds them locally with `scripts/release.sh <semver>` and the real developer key; the key never goes to CI. Release notes carry the install and uninstall steps.
+release-please proposes the next [SemVer](https://semver.org/) version from Conventional Commits that touch what ships. The maintainer decides when to cut a release. As a contributor, use the right PR title type. Merging a `feat`, `fix`, `perf` or `deps` PR that changes the face prompts release-please to open or update the release PR. Mark breaking changes with `!`.
+
+Each GitHub Release carries one `wellface-<device>.prg` per device in `manifest.xml` and notes with install and uninstall steps. The maintainer builds the files locally with the developer key in `CIQ_DEV_KEY`; the key never goes to CI. See [Release](docs/build.md#release).
 
 ## License
 
