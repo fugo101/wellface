@@ -817,36 +817,6 @@
       "360": 15,
       "scales": true,
       "comment": "Keep target names readable."
-    },
-    "hero_size": {
-      "416": 500,
-      "360": 500,
-      "scales": false,
-      "comment": "Fit the store hero canvas."
-    },
-    "hero_face_size": {
-      "416": 440,
-      "360": 440,
-      "scales": false,
-      "comment": "Make the Mint face legible at thumbnail size."
-    },
-    "hero_grid_columns": {
-      "416": 3,
-      "360": 3,
-      "scales": false,
-      "comment": "Show the six themes in two rows."
-    },
-    "hero_grid_rows": {
-      "416": 2,
-      "360": 2,
-      "scales": false,
-      "comment": "Keep all six theme faces large enough to compare."
-    },
-    "hero_grid_gap": {
-      "416": 10,
-      "360": 10,
-      "scales": false,
-      "comment": "Separate the theme faces."
     }
   },
   "themes": {

@@ -101,11 +101,12 @@ def check_svg(check, path, svg, art, allowed_colors):
     check.require(root.tag == f"{SVG}svg", path, "Missing the SVG root")
     check.require(root.get("width") == size and root.get("height") == height
                   and root.get("viewBox") == f"0 0 {size} {height}", path, "Incorrect canvas size")
+    background = design.STORE_BACKGROUND if path.startswith(("store/", "readme/")) else design.FIXED_COLORS["black"]
     check.require(
         len(root) > 0 and root[0].tag == f"{SVG}rect" and root[0].attrib == {
-            "width": size, "height": height, "fill": design.FIXED_COLORS["black"],
+            "width": size, "height": height, "fill": background,
         },
-        path, "First element must be the full black background",
+        path, "First element must be the full opaque canvas background",
     )
 
     families = set()
@@ -119,8 +120,15 @@ def check_svg(check, path, svg, art, allowed_colors):
         if tag == "clipPath":
             check.require([tag_name(child) for child in element] == ["rect"], path,
                           "A clip path must contain exactly one rectangle")
-        check.require(not OPACITY_ATTRIBUTES & element.attrib.keys(), path,
-                      "Opacity attributes are forbidden")
+        opacity = OPACITY_ATTRIBUTES & element.attrib.keys()
+        if path == "store/screen-4-press-and-hold.svg" and tag == "circle":
+            circle_id = element.get("id", "")
+            opacity_value = {"store-target-shade": "0.5", **{
+                f"store-target-fill-{i}": "0.35" for i in range(1, 6)
+            }}.get(circle_id)
+            if opacity_value is not None and element.get("fill-opacity") == opacity_value:
+                opacity.discard("fill-opacity")
+        check.require(not opacity, path, "Opacity attributes are reserved for the Store target overlay")
         if "font-family" in element.attrib:
             families.add(element.get("font-family"))
         check.require(element.get("font-weight") != "700", path, "Weight 700 is forbidden")
@@ -534,7 +542,8 @@ def raster_text(text, size):
     elif text.anchor == "middle":
         painter.text((text.x, text.y), text.value, font=font, fill=255, anchor="ms")
     else:
-        x = text.x
+        advance, _ = design.measure(text.face, text.value, text.size, text.tracking)
+        x = text.x - (advance if text.anchor == "end" else 0)
         for ch in text.value:
             painter.text((x, text.y), ch, font=font, fill=255, anchor="ls")
             x += design.glyph_metrics(text.face, ch, text.size)[0] + text.tracking
@@ -683,11 +692,13 @@ def allowed_frame_colors(path, frames, spec):
     fixed = design.FIXED_COLORS
     names = ("black", "white", "gray", "orange", "red")
     allowed = {fixed[name] for name in names} | set(design.ZONE_COLORS)
-    if path == "hero-themes.svg":
+    if path == "readme/themes.svg":
         for theme in spec["themes"].values():
             allowed.update(item["color"] for item in theme.values())
     if path.endswith("targets.svg"):
         allowed.add(fixed["targets"])
+    if path.startswith(("store/", "readme/")):
+        allowed.update(design.STORE_INKS.values())
     snapshot = frames.get(path, design.Snapshot())
     themed = spec["themes"][snapshot.theme.title()]
     if snapshot.mode == "aod":
@@ -820,37 +831,280 @@ def check_catalog(check, paths):
     required = {f"416/{theme}/{state}.svg" for theme in design.THEMES for state in themed}
     required.update(f"416/mint/{state}.svg" for state in mint)
     required.update(f"360/mint/{state}.svg" for state in preview)
-    required.update(("targets.svg", "360/targets.svg", "hero.svg", "hero-themes.svg"))
+    required.update(("targets.svg", "360/targets.svg"))
+    required.update(STORE_SIZES)
     check.require(required == paths, "SVG inventory",
                   f"Missing {sorted(required - paths)} and unexpected {sorted(paths - required)}")
 
 
-def check_hero(check, path, art):
-    check.require((art.size, art.height) == (500, 500), path, "Hero must be 500 × 500")
-    cols = 3
-    grid = path == "hero-themes.svg"
-    check.require(len(art.embedded) == (6 if grid else 1), path, "Wrong number of hero faces")
-    themes = tuple(design.THEMES) if grid else ("mint",)
-    for (face, _, _, _), theme in zip(art.embedded, themes):
-        expected = design.face_drawing(design.Snapshot(theme=theme, bb=75))
-        check.require(face.texts == expected.texts and face.shapes == expected.shapes
-                      and face.clips == expected.clips, path, f"Incorrect BB 75 hero for {theme}")
-    if grid:
-        for a, b in combinations(art.embedded, 2):
-            _, ratio, x, y = a
-            _, other_ratio, other_x, other_y = b
-            diameter, other_diameter = 416 * ratio, 416 * other_ratio
-            horizontal = abs(x - other_x) - (diameter + other_diameter) / 2
-            vertical = abs(y - other_y) - (diameter + other_diameter) / 2
-            check.require(max(horizontal, vertical) >= 10 - EPSILON, path,
-                          "Theme faces have less than a 10 px gap")
-        check.require(len({x for _, _, x, _ in art.embedded}) == cols
-                      and len({y for _, _, _, y in art.embedded}) == 2, path,
-                      "Expected three theme columns and two rows")
-    else:
-        _, ratio, x, y = art.embedded[0]
-        check.require(abs(416 * ratio - 440) <= EPSILON and x == y == 30, path,
-                      "Expected the centered 440 px Mint face")
+STORE_SIZES = {
+    "store/cover.svg": (500, 500),
+    "store/hero.svg": (1440, 720),
+    "store/screen-1-face.svg": (1000, 1000),
+    "store/screen-2-anatomy.svg": (1000, 1000),
+    "store/screen-3-always-on.svg": (1000, 1000),
+    "store/screen-4-press-and-hold.svg": (1000, 1000),
+    "store/screen-5-states.svg": (1000, 1000),
+    "readme/themes.svg": (1440, 360),
+}
+ANATOMY_ELEMENTS = {
+    "Time": "time",
+    "Date": "date",
+    "Watch battery": "battery",
+    "Steps": "steps",
+    "Intensity minutes": "im",
+    "Heart rate": "hr-ring",
+    "Stress": "stress-ring",
+    "Body Battery": "bb",
+}
+
+
+def point_segment_distance(point, start, end):
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length_squared = dx * dx + dy * dy
+    if not length_squared:
+        return math.dist(point, start)
+    fraction = ((point[0] - start[0]) * dx + (point[1] - start[1]) * dy) / length_squared
+    fraction = max(0, min(1, fraction))
+    return math.dist(point, (start[0] + fraction * dx, start[1] + fraction * dy))
+
+
+def segment_distance(a, b, c, d):
+    def cross(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    if cross(a, b, c) * cross(a, b, d) < 0 and cross(c, d, a) * cross(c, d, b) < 0:
+        return 0
+    return min(point_segment_distance(a, c, d), point_segment_distance(b, c, d),
+               point_segment_distance(c, a, b), point_segment_distance(d, a, b))
+
+
+def segment_box_distance(a, b, box):
+    corners = box.corners()
+    if any(inside(design.Box(*p, *p), box) for p in (a, b)):
+        return 0
+    edges = ((0, 1), (0, 2), (1, 3), (2, 3))
+    return min(segment_distance(a, b, corners[i], corners[j]) for i, j in edges)
+
+
+def check_store_anatomy_dot(check, context, leader, art, ink_boxes):
+    face, ratio, x, y = art.embedded[0]
+    px, py = leader.endpoint
+    local_y = (py - y) / ratio
+    left = leader.points[0][0] < px
+    role = leader.element
+    radius = design.STORE_DOT_OUTER_RADIUS
+    check.require(all(segment_box_distance(leader.endpoint, leader.endpoint, box) >= radius
+                      for box in ink_boxes), context, "Anatomy dot overlaps face text or icon ink")
+
+    if role in ("hr-ring", "stress-ring"):
+        g = design.layout(face.size)
+        cx, cy = g.hr_center if role == "hr-ring" else g.stress_center
+        ring_x = x + ratio * (cx + (-1 if left else 1) * g.bubble_ring_radius)
+        check.require(abs(px - ring_x) <= 1 and abs(py - (y + cy * ratio)) <= 1,
+                      context, "Dot must mark the label side of the ring at bubble center height")
+        check.require(leader.sample == leader.endpoint and leader.color == leader.dot_color
+                      and any(shape.role == role and shape.paint == leader.color for shape in face.shapes),
+                      context, "Sample must be on the named bubble stroke")
+        return
+
+    box = design.store_reading_box(*design.store_reading_parts(face, role)).transform(ratio, x, y)
+    gap = (box.left - px if left else px - box.right) - radius
+    check.require(abs(gap - 6) <= 1 and abs(py - (box.top + box.bottom) / 2) <= 1,
+                  context, "Dot needs a 6 ± 1 px gap at the label-facing ink edge, centered vertically")
+    sample, ink = design.store_reading_sample(art.embedded[0], role, local_y, left)
+    check.require((leader.sample, leader.color) == (sample, ink)
+                  and inside(design.Box(*sample, *sample), box), context,
+                  "Sample must be inside the named reading on the dot centerline")
+    check.require(math.dist(leader.sample, leader.endpoint) > radius,
+                  context, "Dot obscures the reading sample")
+
+
+def check_store_target(check, context, leader, art):
+    face, ratio, x, y = art.embedded[0]
+    rings = [shape for shape in art.shapes if shape.role == leader.element]
+    check.require(len(rings) == 1, context, "Expected one named target outline")
+    if rings:
+        ring = rings[0]
+        half_pen = design.STORE_TARGET_PEN / 2
+        cx, cy, radius = design.targets(face.size)[leader.name]
+        check.require(math.dist(ring.points[0], (x + cx * ratio, y + cy * ratio)) < EPSILON
+                      and abs(ring.radius - half_pen - radius * ratio) < EPSILON, context,
+                      "Target outline differs from the watch's touch geometry")
+        check.require(ring.paint == leader.color == leader.dot_color and leader.sample == leader.endpoint
+                      and abs(math.dist(leader.endpoint, ring.points[0]) - ring.radius + half_pen)
+                      <= half_pen - 1, context, "Leader misses the named target stroke")
+
+
+def check_store_linework(check, context, leader, art):
+    face, ratio, x, y = art.embedded[0]
+    g = design.layout(face.size)
+    waterline = [
+        design.Box(*shape.points[0], *shape.points[-1]).transform(ratio, x, y).expand(1)
+        for shape in face.shapes if shape.role == "waterline"
+    ]
+    rings = [((x + cx * ratio, y + cy * ratio), radius * ratio, pen * ratio / 2 + 1)
+             for (cx, cy), radius, pen in (
+                 ((g.center, g.center), g.lip_radius, g.lip_pen),
+                 (g.hr_center, g.bubble_ring_radius, g.bubble_ring_pen),
+                 (g.stress_center, g.bubble_ring_radius, g.bubble_ring_pen),
+             )]
+    rings.extend((shape.points[0], shape.radius - design.STORE_TARGET_PEN / 2,
+                  design.STORE_TARGET_PEN / 2 + 1) for shape in art.shapes if shape.role.startswith("target-"))
+    for a, b in pairwise(leader.points):
+        length = math.ceil(math.dist(a, b))
+        run = 0
+        for step in range(length + 1):
+            f = step / length
+            p = tuple(start + (end - start) * f for start, end in zip(a, b, strict=True))
+            over_ink = any(inside(design.Box(*p, *p), box) for box in waterline) or any(
+                abs(math.dist(p, center) - radius) <= band for center, radius, band in rings
+            )
+            run = run + 1 if over_ink else 0
+            if run > 12:
+                check.require(False, context, "Leader runs along a ring or waterline")
+                break
+
+
+def check_store_leaders(check, path, art, expected):
+    check.require({leader.name: leader.element for leader in art.leaders} == expected
+                  and len(art.leaders) == len(expected), path, "Wrong leader labels or elements")
+    if not art.leaders:
+        return
+    face, ratio, x, y = art.embedded[0]
+    diameter = face.size * ratio
+    center = x + diameter / 2, y + diameter / 2
+    labels = [text for text in art.texts if text.role in ("store-label", "store-detail")]
+    anatomy = path == "store/screen-2-anatomy.svg"
+    groups = {"end": [], "start": []}
+    for label in labels:
+        box = label.bounds()
+        min_x = 40 if anatomy else 0
+        check.require(min_x <= box.left and box.right <= art.size - min_x, path,
+                      f"Label {label.value} crosses the side margin")
+        check.require(segment_box_distance(center, center, box) >= diameter / 2, path,
+                      f"Label {label.value} overlaps the face")
+        if label.role == "store-label":
+            check.require(label.size == 32, path, f"Label {label.value} must be 32 px")
+            groups[label.anchor].append(box)
+        else:
+            check.require(label.size == 24 and label.paint == design.FIXED_COLORS["gray"],
+                          path, f"Detail {label.value} must be gray and 24 px")
+            group = groups[label.anchor]
+            group[-1] = design.union([group[-1], box])
+
+    if anatomy:
+        columns = ({text.x for text in labels if text.anchor == alignment} for alignment in ("end", "start"))
+        left, right = columns
+        check.require(len(left) == len(right) == 1 and next(iter(left)) + next(iter(right)) == art.size,
+                      path, "Expected symmetric label columns")
+        for boxes in groups.values():
+            for upper, lower in pairwise(sorted(boxes, key=lambda b: b.top)):
+                check.require(lower.top - upper.bottom >= 24, path, "Label groups need 24 px clearance")
+
+    line_halo = design.STORE_LEADER_PEN / 2 + design.STORE_HALO
+    dot_halo = design.STORE_DOT_OUTER_RADIUS
+    ink_boxes = [text.bounds().transform(ratio, x, y) for text in face.texts]
+    ink_boxes.extend(
+        design.shape_box(shape).transform(ratio, x, y)
+        for shape in face.shapes if shape.role.endswith("-icon") or shape.role in ("battery", "bb-bolt")
+    )
+    headline = next(text for text in art.texts if text.role == "store-headline").bounds()
+    block = design.union([
+        design.Box(x, y, x + diameter, y + diameter),
+        *(label.bounds() for label in labels),
+        *(design.shape_box(shape) for shape in art.shapes),
+    ])
+    check.require(abs((block.top - headline.bottom) - (art.height - block.bottom)) <= 10,
+                  path, "Diagram must be vertically centered below the headline")
+    halo_routes = [shape for shape in art.shapes if shape.role == "store-leader-halo"]
+    halo_dots = [shape for shape in art.shapes if shape.role == "store-dot-halo"]
+    for leader in art.leaders:
+        context = f"{path}, {leader.name}"
+        check.require(any(shape.points == leader.points and shape.radius == line_halo
+                          and shape.paint == design.STORE_BACKGROUND for shape in halo_routes)
+                      and any(shape.points == (leader.endpoint,) and shape.radius == dot_halo
+                              and shape.paint == design.STORE_BACKGROUND for shape in halo_dots),
+                      context, "Leader and end ring need background-colored halos")
+        segments = list(pairwise(leader.points))
+        check.require(abs(math.dist(leader.points[-1], leader.endpoint) - design.STORE_DOT_RADIUS) < EPSILON,
+                      context, "Leader must stop at the end ring")
+        for label in labels:
+            box = label.bounds()
+            check.require(all(segment_box_distance(a, b, box) >= line_halo + 4 for a, b in segments)
+                          and segment_box_distance(leader.endpoint, leader.endpoint, box) >= dot_halo + 4,
+                          context, f"Leader comes within 4 px of label {label.value}")
+        if anatomy:
+            check_store_anatomy_dot(check, context, leader, art, ink_boxes)
+        else:
+            check_store_target(check, context, leader, art)
+        check_store_linework(check, context, leader, art)
+
+    for a, b in combinations(art.leaders, 2):
+        segments_a, segments_b = list(pairwise(a.points)), list(pairwise(b.points))
+        check.require(
+            all(segment_distance(*s, *t) >= 2 * line_halo + 4 for s in segments_a for t in segments_b)
+            and all(point_segment_distance(a.endpoint, *t) >= dot_halo + line_halo + 4 for t in segments_b)
+            and all(point_segment_distance(b.endpoint, *s) >= dot_halo + line_halo + 4 for s in segments_a)
+            and math.dist(a.endpoint, b.endpoint) >= 2 * dot_halo + 4, path,
+            f"{a.name} and {b.name} leaders come within 4 px",
+        )
+
+
+def check_store_faces(check, path, art):
+    name = Path(path).stem
+    normal = design.Snapshot(bb=75)
+    frames = design.frame_catalog()
+    snapshots = {
+        "screen-3-always-on": (normal, replace(normal, mode="aod", seconds=None)),
+        "screen-5-states": (frames["416/mint/warn-red.svg"],
+                            replace(frames["416/mint/goal-reached.svg"], bb=75, seconds=None)),
+        "themes": tuple(replace(normal, theme=theme) for theme in design.THEMES),
+    }.get(name, (normal,))
+    check.require(len(art.embedded) == len(snapshots), path, "Incorrect number of face previews")
+    for (face, _, _, _), snapshot in zip(art.embedded, snapshots):
+        expected = design.face_drawing(snapshot)
+        check.require(face.size == 416 and face.texts == expected.texts and face.shapes == expected.shapes
+                      and face.clips == expected.clips, path, "Face differs from the Store snapshot")
+
+
+def check_store(check, path, art):
+    name = Path(path).stem
+    check.require((art.size, art.height) == STORE_SIZES[path], path, "Incorrect Store image size")
+    background = art.root[0].get("fill")
+    check.require(background == design.STORE_BACKGROUND and re.fullmatch("#[A-F0-9]{6}", background)
+                  and background != design.FIXED_COLORS["black"], path, "Expected opaque dark Mint")
+    if name == "cover":
+        check.require(len(art.embedded) == 1 and not art.texts, path, "Cover must contain just the face")
+        if art.embedded:
+            face, ratio, x, y = art.embedded[0]
+            check.require(abs(face.size * ratio - 480) <= EPSILON and x == y == 10,
+                          path, "Cover needs a 480 px face with 10 px padding")
+    if name == "hero":
+        safe_area = design.Box(60, 60, art.size - 60, art.height - 60)
+        shapes, labels, _ = geometry(art)
+        check.require(all(inside(box, safe_area) for _, box in labels) and all(
+            inside(design.Box(px, py, px, py).expand(shape.radius), safe_area)
+            for shape in shapes for px, py in shape.points
+        ), path, "Hero content crosses the 60 px crop margin")
+    if name.startswith("screen-") or name == "hero":
+        headlines = [text for text in art.texts if text.role == "store-headline"]
+        headline_ok = len(headlines) == 1 and (headlines[0].size >= 44 if name == "hero"
+                                              else headlines[0].size == 76)
+        check.require(headline_ok, path, "Incorrect headline size")
+    for text in art.texts:
+        headline = text.role == "store-headline"
+        check.require(text.face == (design.TIME if headline else design.SMALL),
+                      path, f"Wrong face for {text.role}")
+        check.require("garmin" not in text.value.casefold(), path, "Brand name in Store copy")
+        check.require(headline or text.role == "store-detail" or text.size >= 30,
+                      path, f"{text.role} is under 30 px")
+    expected = {
+        "screen-2-anatomy": ANATOMY_ELEMENTS,
+        "screen-4-press-and-hold": {name: f"target-{name}" for name in design.targets(design.MASTER_SIZE)},
+    }
+    check_store_faces(check, path, art)
+    check_store_leaders(check, path, art, expected.get(name, {}))
 
 
 def main():
@@ -865,6 +1119,7 @@ def main():
 
     spec = design.spec()
     checked = 0
+    anchors = {"background": design.STORE_BACKGROUND}
     for path, art in design.gallery():
         if path not in paths:
             continue
@@ -879,12 +1134,18 @@ def main():
             check_battery_center(check, path, art)
             counts = art.call_totals()
             check.require(spec["draw_calls"].get(path) == counts, path, "Draw call totals disagree")
-        elif path.startswith("hero"):
-            check_hero(check, path, art)
+        elif path.startswith(("store/", "readme/")):
+            check_store(check, path, art)
+            if art.leaders:
+                anchors[Path(path).stem] = design.store_anchors(art)
         if path.endswith("/widest.svg"):
             check_widest(check, path, art)
         checked += 1
 
+    anchors_file = args.out / "store/anchors.json"
+    check.require(anchors_file.is_file()
+                  and anchors_file.read_text(encoding="utf-8") == json.dumps(anchors, indent=2) + "\n",
+                  "store/anchors.json", "Missing or different from the checked leaders")
     spec_file = args.out / "spec.json"
     index_file = args.out / "index.html"
     expected_spec = json.dumps(spec, indent=2) + "\n"

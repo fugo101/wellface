@@ -123,8 +123,6 @@ EXCLUDED_CONSTANTS = {
     "target_pen", "target_backing_pen",
     "target_badge_radius", "target_badge_size", "target_badge_angles",
     "target_legend_height", "target_legend_baselines", "target_legend_size",
-    # Store artwork.
-    "hero_size", "hero_face_size", "hero_grid_columns", "hero_grid_rows", "hero_grid_gap",
 }
 
 ENCODING_FACTORS = {

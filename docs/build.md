@@ -40,6 +40,7 @@ The scripts never print the key or its path. If the VS Code extension generated 
 | `scripts/gen-size.sh [<W>x<H>]` | Scaled `Layout.mc`, bitmap fonts and size jungle paths | generate one screen size or regenerate every size, see "Screen sizes" |
 | `scripts/gen-fonts.sh [<W>x<H>...]` | Bitmap fonts, resource declarations, font catalog and Saira license | regenerate the fonts for the given sizes or for every size, see "Fonts" |
 | `scripts/get-design-fonts.sh` | `design/wellface-2/fonts/` (gitignored) | download the Saira fonts the Wellface 2 design generator (`design/wellface-2/generate.py`, `check.py`) reads, at the google/fonts commit in `design/wellface-2/FONTS_COMMIT`, checked against `design/wellface-2/fonts.sha256`; needs the network |
+| `scripts/export-store-art.sh` | `docs/images/store/*.png`, `docs/images/wellface-themes.png` | render and check the public Store art and README theme strip, see "Store art" |
 | `scripts/gen-golden.sh [--out <file>] [--snapshots-out <file>]` | `tests-round-416x416/GoldenValues.mc`, `catalog/CatalogSnapshots.mc` | regenerate the Wellface 2 golden values and the catalog snapshots from the design (`tools/goldengen/`), see "Golden values (Wellface 2)" |
 | `scripts/check-generated.sh` | — | check generated layouts, bitmap fonts, golden values and catalog snapshots, and compare layout constants with the design spec (the Lint job runs it), see "Screen sizes" and "Golden values (Wellface 2)" |
 
@@ -70,6 +71,12 @@ After generating, run `.venv/bin/python -I -m unittest discover -s tools/fontgen
 The design check, the Lint job's step for Wellface 2 (see "CI"), runs locally as: `scripts/get-design-fonts.sh`, `.venv/bin/python design/wellface-2/check.py` (without `-I`: it imports `generate.py` from its own folder), the exporter's unit tests, `scripts/gen-golden.sh` and `git diff --exit-code`.
 
 Keep each device's test PRG below 1 MB and the simulator run under five minutes, within CI's 30-minute job timeout. Both suites check their catalog draw budgets against the design counts. If a model slice crosses either budget, split its golden functions or its tests into smaller files.
+
+## Store art
+
+Run `.venv/bin/python design/wellface-2/generate.py` to regenerate the Store SVGs and leader anchors in `design/wellface-2/out/store/` and the theme SVG in `design/wellface-2/out/readme/`. Run `.venv/bin/python design/wellface-2/check.py` to verify the artwork geometry, then `scripts/export-store-art.sh` to render the seven Store PNGs to `docs/images/store/` and replace the README theme strip at `docs/images/wellface-themes.png`. The exporter needs Google Chrome in `/Applications` on macOS or `google-chrome` or `chromium` on PATH, plus Pillow in the repository's `.venv`. It runs without the Connect IQ SDK or developer key.
+
+The exporter checks each image's size, that its corners show the Store background (so a blank or error-page capture fails), and its leaders: each leader dot center must be clear, and the anchor on the named element must match that element's color (the center pixel and at least 3 of its 3×3 neighborhood). The 500×500 cover must stay under 300 KB, the 1440×720 hero under 2048 KB and each of the five 1000×1000 screens under 150 KB (decimal KB). The 1440×360 theme strip is for the README and has no size limit.
 
 ## Screen sizes
 
