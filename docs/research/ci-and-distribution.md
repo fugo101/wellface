@@ -128,6 +128,8 @@ Checked on 2026-12-18 for the Store beta (issue #64, Q76). Many forum dates are 
 | Settings of a Store-installed app are edited in the Connect IQ Store app, Garmin Connect or Garmin Express. A sideloaded app is not linked to the Store, so its settings cannot be edited from the phone. | CONFIRMED (Garmin page) / INFERRED (sideloads: community) | https://developer.garmin.com/connect-iq/core-topics/properties-and-app-settings/ ; https://forums.garmin.com/developer/connect-iq/w/wiki/4/new-developer-faq |
 | An app awaiting review does not appear in the Store; its developer can preview and download it, and once approved it is public. App trials are "not supported for watch faces". | CONFIRMED | https://developer.garmin.com/connect-iq/submit-an-app/ ; https://developer.garmin.com/connect-iq/articles/core-topics/Trial_Apps.html |
 | No unlisted or private listing option was found in Garmin's docs, so a beta is the only private channel. | INFERRED (absence) | n/a |
+| First upload, 2026-12-19 (`1.1.0-beta.1`, FR265 only): the dashboard lists it as BETA, status Pending, with "Only you will be able to download and test the app". The upload form has the Beta checkbox on Step 1 and limits the version to 20 characters. Once the scan was done, the beta's Download button opened Garmin Express, which installed the face on the FR265 over USB. The beta's Store page returned 404 to a visitor not signed in. | CONFIRMED (run) | the developer dashboard |
+| The listing shows ComplicationSubscriber as "Communication & Data Transmission: Read and display data from other apps" and UserProfile as "User Profile: Your Garmin Connect™ fitness profile". Watch-face categories are Analog, Animal, Around the world, Cartoon, Digital, Family, Fantasy, Fun, Geek, Marine, Nature, Retro, Simple, Stylish and Utility, with no subcategory. | CONFIRMED (run) | the developer dashboard |
 
 ### Packaging, key and listing
 
@@ -147,12 +149,12 @@ Checked on 2026-12-18 for the Store beta (issue #64, Q76). Many forum dates are 
 ### What this means for Wellface
 
 - The Store beta is a smoke test: the `.iq` package, the key, the Store-delivered build on the FR265 and the phone install path. It is not a way to share builds; GitHub Releases remain the way to share them (Q50, Q76).
-- `scripts/package-store.sh --beta` builds the beta with its own UUID, the FR265 only and the name "Wellface Beta", without touching `manifest.xml`, so the sideloaded "Wellface" and the beta should sit side by side on the watch (community-reported, to confirm on the first install).
+- `scripts/package-store.sh --beta` builds the beta with its own UUID, the FR265 only and the name "Wellface Beta", without touching `manifest.xml`, so the sideloaded "Wellface" and the beta should sit side by side on the watch (community-reported; not tried on the first install, where the sideloaded face was removed first).
 - For a public listing later: a production UUID (not the beta's), a non-black 500×500 icon (`design/wellface-2/out/hero.svg` has a black background) and a 1440×720 hero in PNG, listing text that matches the face (Mint only while there is no theme choice), and the FR265S left out until it is confirmed on a watch.
 
 ### Store open questions
 
-1. Does the beta install through the Connect IQ app on iOS today, by the dashboard button or by the rewritten link? To answer on the first upload.
+1. Does the beta also install through the Connect IQ app on iOS, by the rewritten link? **Answered in part (2026-12-19):** the dashboard's Download button installs it through Garmin Express over USB; the phone route was not tried.
 2. Does a Store-delivered build behave any differently on the FR265 from the sideloaded one (Trusted level)?
 3. Can the experimental FR265S be left out at upload time, or only by leaving it out of the packaged manifest (what the beta script does)?
 4. Is the reported rule that Store-installed apps stop after about 39 days without a Garmin Connect sync real, and does it apply to watch faces? https://forums.garmin.com/developer/connect-iq/f/discussion/438556/fyi-ciq-apps-installed-in-2026-will-stop-working-if-unit-is-not-connected-to-gc-39days (community, unconfirmed)
