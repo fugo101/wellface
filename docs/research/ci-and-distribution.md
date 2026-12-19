@@ -160,7 +160,7 @@ Checked on 2026-12-18 for the Store beta (issue #64, Q76). Many forum dates are 
 
 - The Store beta is a smoke test: the `.iq` package, the key, the Store-delivered build on the FR265 and the phone install path. It is not a way to share builds; GitHub Releases remain the way to share them (Q50, Q76).
 - `scripts/package-store.sh --beta` builds the beta with its own UUID, the FR265 only and the name "Wellface Beta", without touching `manifest.xml`, so the sideloaded "Wellface" and the beta should sit side by side on the watch (community-reported; not tried on the first install, where the sideloaded face was removed first).
-- For a public listing later: a production UUID (not the beta's), a non-black 500×500 icon (`design/wellface-2/out/hero.svg` has a black background) and a 1440×720 hero in PNG, listing text that matches the face (Mint only while there is no theme choice), and the FR265S left out until it is confirmed on a watch.
+- For a public listing later: a production UUID (not the beta's), a non-black 500×500 icon and a 1440×720 hero in PNG (done in #66: `docs/images/store/`, made by `scripts/export-store-art.sh`), listing text that matches the face (Mint only while there is no theme choice), and the FR265S left out until it is confirmed on a watch.
 
 ### Store open questions
 

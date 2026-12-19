@@ -19,6 +19,7 @@ from xml.etree import ElementTree as ET
 
 from fontTools import subset
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.pointInsidePen import PointInsidePen
 from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).resolve().parent
@@ -170,11 +171,6 @@ CONSTANTS = {
     "target_legend_height": (84, True, "Leave room for the legend below the face."),
     "target_legend_baselines": ((29, 56), True, "Separate the legend's two rows."),
     "target_legend_size": (17, True, "Keep target names readable."),
-    "hero_size": (500, False, "Fit the store hero canvas."),
-    "hero_face_size": (440, False, "Make the Mint face legible at thumbnail size."),
-    "hero_grid_columns": (3, False, "Show the six themes in two rows."),
-    "hero_grid_rows": (2, False, "Keep all six theme faces large enough to compare."),
-    "hero_grid_gap": (10, False, "Separate the theme faces."),
 }
 
 TIME = "Saira Extra Condensed", 600
@@ -511,7 +507,7 @@ class Text:
 class Drawing:
     """Build SVG nodes and keep the actual draw calls available to the checker."""
 
-    def __init__(self, size, *, height=None, disc=True):
+    def __init__(self, size, *, height=None, disc=True, background=FIXED_COLORS["black"]):
         self.size = size
         self.height = size if height is None else height
         self.disc = disc
@@ -519,7 +515,7 @@ class Drawing:
             "xmlns": SVG_NS, "width": str(size),
             "height": str(self.height), "viewBox": f"0 0 {size} {self.height}",
         })
-        self.node("rect", width=size, height=self.height, fill=FIXED_COLORS["black"])
+        self.node("rect", width=size, height=self.height, fill=background)
         self.style = self.node("style")
         self.defs = self.node("defs")
         self.shapes = []
@@ -528,6 +524,7 @@ class Drawing:
         self.icon_anchors = {}
         self.clips = {}
         self.embedded = []
+        self.leaders = []
         self.operations = {tier: Counter() for tier in ("static", "minute", "second")}
 
     def count(self, role, operation, count=1):
@@ -977,9 +974,7 @@ def targets_drawing(size=MASTER_SIZE):
     color = FIXED_COLORS["targets"]
     black = FIXED_COLORS["black"]
     targets_by_name = targets(size)
-    for x, y, radius in targets_by_name.values():
-        art.circle("target-backing", x, y, radius, "none", g.target_backing_pen, black)
-        art.circle("target", x, y, radius, "none", g.target_pen, color)
+    draw_target_rings(art, size, color)
     for i, ((x, y, radius), angle) in enumerate(
         zip(targets_by_name.values(), g.target_badge_angles, strict=True), start=1
     ):
@@ -998,27 +993,11 @@ def targets_drawing(size=MASTER_SIZE):
     return art
 
 
-def hero_drawing():
-    g = layout(MASTER_SIZE)
-    art = Drawing(g.hero_size, disc=False)
-    inset = (g.hero_size - g.hero_face_size) / 2
-    art.embed(face_drawing(Snapshot(bb=75)), g.hero_face_size / MASTER_SIZE, inset, inset)
-    return art
-
-
-def hero_themes_drawing():
-    g = layout(MASTER_SIZE)
-    art = Drawing(g.hero_size, disc=False)
-    columns, rows, gap = g.hero_grid_columns, g.hero_grid_rows, g.hero_grid_gap
-    diameter = min((g.hero_size - (n + 1) * gap) // n for n in (columns, rows))
-    pitch = diameter + gap
-    x = (g.hero_size - (columns * pitch - gap)) / 2
-    y = (g.hero_size - (rows * pitch - gap)) / 2
-    for index, theme in enumerate(THEMES):
-        row, column = divmod(index, columns)
-        art.embed(face_drawing(Snapshot(theme=theme, bb=75)), diameter / MASTER_SIZE,
-                  x + column * pitch, y + row * pitch)
-    return art
+def draw_target_rings(art, size, color):
+    g = layout(size)
+    for name, (x, y, radius) in targets(size).items():
+        art.circle("target-backing", x, y, radius, "none", g.target_backing_pen, FIXED_COLORS["black"])
+        art.circle(f"target-{name}", x, y, radius, "none", g.target_pen, color)
 
 
 def frame_catalog():
@@ -1056,11 +1035,316 @@ def frame_catalog():
     return frames
 
 
+# Use an intermediate tint so the dark well and lighter bezel both stay visible.
+STORE_SNAPSHOT = Snapshot(bb=75)
+STORE_PALETTE = {role: entry["color"] for role, entry in theme_palette("mint").items()}
+STORE_MULTIPLIERS = {
+    "background": 0.13,  # Separate the Store canvas from the face's well and bezel.
+    "target-fill": 0.12,  # Identify the long-press areas without hiding their readings.
+}
+STORE_INKS = {
+    role: tinted_color(bytes.fromhex(THEMES["mint"][1:]), multiplier)
+    for role, multiplier in STORE_MULTIPLIERS.items()
+}
+STORE_BACKGROUND = STORE_INKS["background"]
+STORE_TARGET_PEN = 2.5
+STORE_LEADER_PEN = 2.5
+STORE_DOT_RADIUS = 7
+STORE_DOT_PEN = 3
+STORE_HALO = 2
+STORE_DOT_OUTER_RADIUS = STORE_DOT_RADIUS + STORE_DOT_PEN / 2 + STORE_HALO
+STORE_ANATOMY_GAP = 6
+
+
+@dataclass(frozen=True)
+class StoreLeader:
+    name: str
+    element: str
+    points: tuple
+    endpoint: tuple
+    sample: tuple
+    color: str
+    dot_color: str
+
+
+def store_canvas(width=1000, height=1000):
+    return Drawing(width, height=height, disc=False, background=STORE_BACKGROUND)
+
+
+def store_face(art, diameter, x, y, snapshot=STORE_SNAPSHOT):
+    face = face_drawing(snapshot)
+    if snapshot.mode == "aod":
+        g = layout(snapshot.size)
+        art.circle("aod-disc", x + diameter / 2, y + diameter / 2,
+                   diameter * g.disc_radius / g.size, FIXED_COLORS["black"])
+    art.embed(face, diameter / snapshot.size, x, y)
+    return face
+
+
+def store_headline(art, value, px=76, *, x=None, y=132):
+    art.text("store-headline", value, art.size / 2 if x is None else x, y, TIME, px,
+             STORE_PALETTE["accent"], anchor="middle" if x is None else "start")
+
+
+def store_caption(art, role, value, x, y, px, *, anchor="middle", tracking=0, ink="white"):
+    art.text(role, value, x, y, SMALL, px, FIXED_COLORS[ink], anchor=anchor, tracking=tracking)
+
+
+def store_cover_drawing():
+    art = store_canvas(500, 500)
+    store_face(art, 480, 10, 10)
+    return art
+
+
+def store_hero_drawing():
+    art = store_canvas(1440, 720)
+    store_face(art, 580, 88, 70)
+    x = 748
+    store_headline(art, "Wellface", 148, x=x, y=282)
+    store_caption(art, "store-tagline", "Wellness at a glance", x, 354, 54, anchor="start")
+    for i, line in enumerate((
+        "Body Battery fills the well",
+        "Always On that limits burn-in",
+        "Press and hold a reading for details",
+    )):
+        y = 447 + i * 64
+        art.circle("store-bullet", x + 5, y - 11, 5, STORE_PALETTE["accent"])
+        store_caption(art, "store-callout", line, x + 28, y, 40, anchor="start")
+    return art
+
+
+def store_face_drawing():
+    art = store_canvas()
+    store_headline(art, "Wellness at a glance")
+    store_face(art, 780, 110, 174)
+    return art
+
+
+def store_leader(art, label, side, element, local_point, color, *,
+                 inset=247, tracking=0, detail=None, elbow=None, sample=None, dot_color=None):
+    _, ratio, x, y = art.embedded[0]
+    endpoint = x + ratio * local_point[0], y + ratio * local_point[1]
+    left = side == "left"
+    label_x = inset if left else art.size - inset
+    anchor = "end" if left else "start"
+    bend = None if elbow is None else (elbow[0], endpoint[1] - elbow[1])
+    label_y = endpoint[1] if bend is None else bend[1]
+    _, ink = measure(SMALL, label, 32, tracking)
+    baseline = label_y - (ink.top + ink.bottom) / 2
+    store_caption(art, "store-label", label, label_x, baseline, 32, anchor=anchor, tracking=tracking)
+    if detail:
+        _, detail_ink = measure(SMALL, detail, 24)
+        store_caption(art, "store-detail", detail, label_x, baseline + ink.bottom + 8 - detail_ink.top,
+                      24, anchor=anchor, ink="gray")
+
+    start = label_x + (10 if left else -10), label_y
+    points = (start,) if bend is None else (start, bend)
+    dx, dy = (end - prior for end, prior in zip(endpoint, points[-1], strict=True))
+    stop = STORE_DOT_RADIUS / math.hypot(dx, dy)
+    points += ((endpoint[0] - dx * stop, endpoint[1] - dy * stop),)
+    art.leaders.append(StoreLeader(label, element, points, endpoint,
+                                   endpoint if sample is None else sample, color, dot_color or color))
+    # The halo separates the line from face markings and leaves the dot center clear.
+    art.polyline("store-leader-halo", points, STORE_LEADER_PEN + 2 * STORE_HALO, STORE_BACKGROUND)
+    art.polyline("store-leader", points, STORE_LEADER_PEN, STORE_PALETTE["seconds"])
+    art.circle("store-dot-halo", *endpoint, STORE_DOT_RADIUS, "none",
+               STORE_DOT_PEN + 2 * STORE_HALO, STORE_BACKGROUND)
+    art.circle("store-dot", *endpoint, STORE_DOT_RADIUS, "none", STORE_DOT_PEN, FIXED_COLORS["white"])
+
+
+def store_diagram_top(art, diameter):
+    headline = next(text for text in art.texts if text.role == "store-headline")
+    return half_up((headline.bounds().bottom + art.height - diameter) / 2)
+
+
+def shape_box(shape):
+    xs, ys = zip(*shape.points)
+    return Box(min(xs), min(ys), max(xs), max(ys)).expand(shape.radius)
+
+
+def store_reading_parts(face, role):
+    text_roles = ("weekday", "date") if role == "date" else (role,)
+    icon_role = {"battery": "battery", "bb": "bb-bolt"}.get(role)
+    return ([text for text in face.texts if text.role in text_roles],
+            [shape for shape in face.shapes if shape.role == icon_role])
+
+
+def store_reading_box(texts, icons):
+    return union([text.bounds() for text in texts] + [shape_box(shape) for shape in icons])
+
+
+def store_glyph_origins(text):
+    advance, _ = measure(text.face, text.value, text.size, text.tracking)
+    offset = {"start": 0, "middle": advance / 2, "end": advance}[text.anchor]
+    x = text.x - offset
+    cmap, glyphs, units = font_data(text.face)
+    scale = text.size / units
+    for index, character in enumerate(text.value):
+        glyph = glyphs[cmap[ord(character)]]
+        origin = x if text.xs is None else text.xs[index] - glyph.width * scale / 2
+        yield glyph, glyphs, origin, scale
+        x += glyph.width * scale + text.tracking
+
+
+def store_text_sample(text, pixel_y, left, ratio, x, y):
+    box = text.bounds().transform(ratio, x, y)
+    first, last = math.floor(box.left), math.floor(box.right)
+    pixels = range(first, last + 1) if left else range(last, first - 1, -1)
+    glyphs = list(store_glyph_origins(text))
+    for pixel_x in pixels:
+        for glyph, glyph_set, start, scale in glyphs:
+            # Start at the label side and leave the sample clear of the antialiased edge.
+            svg_x = ((pixel_x + 0.5 - x) / ratio - start) / scale
+            svg_y = (text.y - (pixel_y + 0.5 - y) / ratio) / scale
+            if not -1 / scale <= svg_x <= glyph.width + 1 / scale:
+                continue
+            margin = 0.7 / (ratio * scale)
+            for dx, dy in ((0, 0), (-margin, 0), (margin, 0), (0, -margin), (0, margin)):
+                pen = PointInsidePen(glyph_set, (svg_x + dx, svg_y + dy))
+                glyph.draw(pen)
+                if not pen.getResult():
+                    break
+            else:
+                return pixel_x + 0.5, pixel_y + 0.5
+    raise ValueError(f"No interior sample on the {text.role} center line")
+
+
+def store_reading_sample(embedded, role, dot_y, left):
+    face, ratio, x, y = embedded
+    pixel_y = math.floor(y + dot_y * ratio)
+    if role == "battery" and left:
+        # The left wall of the outline is the first stroke reached from this side.
+        wall = face.rectangles["battery"][0]
+        return (math.floor(x + float(wall.get("x")) * ratio) + 0.5, pixel_y + 0.5), wall.get("stroke")
+    texts, _ = store_reading_parts(face, role)
+    text = texts[0 if left else -1]
+    return store_text_sample(text, pixel_y, left, ratio, x, y), text.paint
+
+
+def store_reading_leader(art, label, side, role, **placement):
+    face, ratio, _, _ = art.embedded[0]
+    box = store_reading_box(*store_reading_parts(face, role))
+    left = side == "left"
+    clear = (STORE_DOT_OUTER_RADIUS + STORE_ANATOMY_GAP) / ratio
+    dot = (box.left - clear if left else box.right + clear), (box.top + box.bottom) / 2
+    sample, color = store_reading_sample(art.embedded[0], role, dot[1], left)
+    dot_color = STORE_PALETTE["pool" if dot[1] >= face.clips["pool"][0] else "well"]
+    store_leader(art, label, side, role, dot, color, sample=sample, dot_color=dot_color, **placement)
+
+
+def store_anatomy_drawing():
+    art = store_canvas()
+    store_headline(art, "Every reading at a glance")
+    diameter = 500
+    face = store_face(art, diameter, 250, store_diagram_top(art, diameter))
+    store_reading_leader(art, "Watch battery", "left", "battery")
+    store_reading_leader(art, "Date", "right", "date", elbow=(714, 8))
+    store_reading_leader(art, "Steps", "left", "steps", detail="toward today's goal")
+    # Tighten the longest label to preserve the 40 px outer margin at 32 px.
+    store_reading_leader(art, "Intensity minutes", "right", "im", tracking=-1.6, detail="this week")
+    store_reading_leader(art, "Time", "left", "time")
+    store_reading_leader(art, "Body Battery", "right", "bb")
+
+    g = layout(face.size)
+    for label, side, role, (cx, cy), ink, elbow in (
+        ("Heart rate", "left", "hr-ring", g.hr_center, "track", 288),
+        ("Stress", "right", "stress-ring", g.stress_center, "accent", 712),
+    ):
+        dot = cx + (-1 if side == "left" else 1) * g.bubble_ring_radius, cy
+        # Approach the ring at an angle to keep the leader off the waterline.
+        store_leader(art, label, side, role, dot, STORE_PALETTE[ink], elbow=(elbow, 26))
+    return art
+
+
+def store_comparison(headline, left, right, note):
+    art = store_canvas()
+    store_headline(art, headline)
+    diameter = 450
+    for x, (snapshot, caption) in zip((33, 517), (left, right), strict=True):
+        store_face(art, diameter, x, 260, snapshot)
+        store_caption(art, "store-caption", caption, x + diameter / 2, 790, 44)
+    store_caption(art, "store-note", note, 500, 880, 36)
+    return art
+
+
+def store_always_on_drawing():
+    aod = replace(STORE_SNAPSHOT, mode="aod", seconds=None)
+    return store_comparison("Always On: time and date only", (STORE_SNAPSHOT, "Awake"),
+                            (aod, "Always On"), "Dim ink, shifts one pixel a minute")
+
+
+def store_press_and_hold_drawing():
+    art = store_canvas()
+    store_headline(art, "Hold a reading to open its details")
+    diameter = 580
+    face = store_face(art, diameter, 210, store_diagram_top(art, diameter))
+    _, ratio, offset_x, offset_y = art.embedded[0]
+    g = layout(face.size)
+    art.circle("store-target-shade", offset_x + g.center * ratio, offset_y + g.center * ratio,
+               g.disc_radius * ratio, FIXED_COLORS["black"], fill_opacity=0.5, id="store-target-shade")
+    angles = {"Steps": 300, "Intensity minutes": 60, "Heart rate": 300, "Stress": 60, "Body Battery": 120}
+    rings = targets(face.size)
+    white = FIXED_COLORS["white"]
+    for index, (name, (x, y, radius)) in enumerate(rings.items(), start=1):
+        cx, cy, r = offset_x + x * ratio, offset_y + y * ratio, radius * ratio
+        art.circle("store-target-fill", cx, cy, r, STORE_INKS["target-fill"],
+                   fill_opacity=0.35, id=f"store-target-fill-{index}")
+        art.circle(f"target-{name}", cx, cy, r, "none", STORE_TARGET_PEN, white)
+    for name, (x, y, radius) in rings.items():
+        left = name in ("Steps", "Heart rate")
+        store_leader(art, name, "left" if left else "right", f"target-{name}",
+                     polar(x, y, radius, angles[name]), white,
+                     inset=226 if name in ("Steps", "Intensity minutes") else 200,
+                     tracking=-1.6 if name == "Intensity minutes" else 0)
+    return art
+
+
+def store_states_drawing():
+    frames = frame_catalog()
+    warning = frames["416/mint/warn-red.svg"]
+    goals = replace(frames["416/mint/goal-reached.svg"], bb=STORE_SNAPSHOT.bb, seconds=warning.seconds)
+    return store_comparison("Colors warn you, goals light up", (warning, "Warnings"),
+                            (goals, "Goals reached"), "Red: low battery, high stress, high heart rate")
+
+
+def store_themes_drawing():
+    art = store_canvas(1440, 360)
+    for index, theme in enumerate(THEMES):
+        center = (index + 0.5) * 240
+        store_face(art, 204, center - 102, 46, replace(STORE_SNAPSHOT, theme=theme))
+        store_caption(art, "store-caption", theme.title(), center, 310, 34)
+    return art
+
+
+STORE_ART = {
+    "cover": (store_cover_drawing, "Store cover"),
+    "hero": (store_hero_drawing, "Store hero"),
+    "screen-1-face": (store_face_drawing, "Wellness at a glance"),
+    "screen-2-anatomy": (store_anatomy_drawing, "Every reading at a glance"),
+    "screen-3-always-on": (store_always_on_drawing, "Always On"),
+    "screen-4-press-and-hold": (store_press_and_hold_drawing, "Press and hold"),
+    "screen-5-states": (store_states_drawing, "Warning and goal states"),
+}
+
+
+def store_anchors(art):
+    return {
+        leader.name: {
+            "dot": [math.floor(v) for v in leader.endpoint],
+            "dot_color": leader.dot_color,
+            "point": [math.floor(v) for v in leader.sample],
+            "color": leader.color,
+        }
+        for leader in art.leaders
+    }
+
+
 def gallery():
     for path, snapshot in frame_catalog().items():
         yield path, face_drawing(snapshot)
-    yield "hero.svg", hero_drawing()
-    yield "hero-themes.svg", hero_themes_drawing()
+    for name, (drawing, _) in STORE_ART.items():
+        yield f"store/{name}.svg", drawing()
+    yield "readme/themes.svg", store_themes_drawing()
     yield "targets.svg", targets_drawing()
     size = SIZES[-1]
     yield f"{size}/targets.svg", targets_drawing(size)
@@ -1367,10 +1651,8 @@ def viewer(data):
         "Themes": [],
         "AOD": [],
         "360 px": [],
-        "Store hero": [
-            ("hero.svg", "Mint store hero"),
-            ("hero-themes.svg", "Six theme faces"),
-        ],
+        "Store art": [(f"store/{name}.svg", caption) for name, (_, caption) in STORE_ART.items()],
+        "README": [("readme/themes.svg", "Sideload builds: six themes (hard-coded per build)")],
         "Long-press targets": [
             ("targets.svg", "416 px Mint with all five long-press targets"),
             (f"{SIZES[-1]}/targets.svg", "360 px Mint with all five long-press targets"),
@@ -1420,11 +1702,15 @@ def main():
     if args.out.absolute() == OUT and OUT.exists():
         shutil.rmtree(OUT)
     count = 0
+    anchors = {}
     for path, art in gallery():
         file = args.out / path
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(art.svg(), encoding="utf-8")
         count += 1
+        if art.leaders:
+            anchors[Path(path).stem] = store_anchors(art)
+    (args.out / "store/anchors.json").write_text(json.dumps(anchors, indent=2) + "\n", encoding="utf-8")
     data = spec()
     (args.out / "spec.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     (args.out / "index.html").write_text(viewer(data), encoding="utf-8")
@@ -1432,7 +1718,7 @@ def main():
         destination = args.out.resolve().relative_to(HERE.parents[1])
     except ValueError:
         destination = args.out
-    print(f"Wrote {count} SVGs, spec.json, and index.html to {destination}")
+    print(f"Wrote {count} SVGs, store/anchors.json, spec.json, and index.html to {destination}")
 
 
 if __name__ == "__main__":

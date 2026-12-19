@@ -1,6 +1,6 @@
 # Wellface
 
-<img src="design/wellface-2/out/hero.svg" alt="Wellface 2 in the Mint theme, with the time above the Body Battery pool on a round display" width="280" align="right">
+<img src="docs/images/store/hero.png" alt="Wellface in the Mint theme beside the tagline Wellness at a glance: Body Battery fills the well, Always On that limits burn-in, press and hold a reading for details">
 
 A custom Connect IQ watch face for round AMOLED Garmin watches. A dark round well holds the time, readouts and Body Battery pool. Colors come from the active theme.
 
@@ -20,16 +20,20 @@ The [Wellface 2 design](design/wellface-2/) defines the face. [Design decisions]
 
 ## Screenshots
 
-Simulator captures of the Forerunner 265 with made-up readings.
+Design renders of the Forerunner 265 face with made-up readings, the same images as on the Connect IQ Store.
 
 <p>
-<img src="docs/images/wellface-fr265.png" alt="Wellface in the Mint theme: the time 08:42 with small seconds, the date, steps and intensity minutes above it, heart-rate and stress bubbles, and the Body Battery pool at the bottom" width="300">
-<img src="docs/images/wellface-fr265-aod.png" alt="Wellface in Always On: a dim time 08:08 and the date on black" width="300">
+<img src="docs/images/store/screen-2-anatomy.png" alt="Every reading at a glance: the face with labels for watch battery, date, steps, intensity minutes, time, heart rate, stress and Body Battery" width="400">
+<img src="docs/images/store/screen-3-always-on.png" alt="Always On shows the time and date only: the awake face beside the dim Always On face" width="400">
+</p>
+<p>
+<img src="docs/images/store/screen-4-press-and-hold.png" alt="Hold a reading to open its details: rings mark the five press-and-hold areas for steps, intensity minutes, heart rate, stress and Body Battery" width="400">
+<img src="docs/images/store/screen-5-states.png" alt="Colors warn you, goals light up: a face with red warnings beside a face with both goals reached" width="400">
 </p>
 
-The six themes: Mint, Volt, Aqua, Glacier, Lavender and Platinum.
+The six themes: Mint, Volt, Aqua, Glacier, Lavender and Platinum. Release builds use Mint; the others are a build setting (see below).
 
-<img src="docs/images/wellface-themes.png" alt="The face in each of the six themes, side by side">
+<img src="docs/images/wellface-themes.png" alt="The face in each of the six themes, side by side, each labelled with its name">
 
 ## Status and supported devices
 

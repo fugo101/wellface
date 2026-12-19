@@ -1,0 +1,162 @@
+{
+  "screen-2-anatomy": {
+    "Watch battery": {
+      "dot": [
+        447,
+        376
+      ],
+      "dot_color": "#0A100D",
+      "point": [
+        465,
+        376
+      ],
+      "color": "#8C8C8C"
+    },
+    "Date": {
+      "dot": [
+        579,
+        417
+      ],
+      "dot_color": "#0A100D",
+      "point": [
+        561,
+        417
+      ],
+      "color": "#FFFFFF"
+    },
+    "Steps": {
+      "dot": [
+        318,
+        465
+      ],
+      "dot_color": "#0A100D",
+      "point": [
+        339,
+        465
+      ],
+      "color": "#FFFFFF"
+    },
+    "Intensity minutes": {
+      "dot": [
+        680,
+        465
+      ],
+      "dot_color": "#0A100D",
+      "point": [
+        662,
+        465
+      ],
+      "color": "#FFFFFF"
+    },
+    "Time": {
+      "dot": [
+        307,
+        571
+      ],
+      "dot_color": "#0A100D",
+      "point": [
+        325,
+        571
+      ],
+      "color": "#8EE3B8"
+    },
+    "Body Battery": {
+      "dot": [
+        548,
+        754
+      ],
+      "dot_color": "#335242",
+      "point": [
+        530,
+        754
+      ],
+      "color": "#8EE3B8"
+    },
+    "Heart rate": {
+      "dot": [
+        358,
+        689
+      ],
+      "dot_color": "#4E7D65",
+      "point": [
+        358,
+        689
+      ],
+      "color": "#4E7D65"
+    },
+    "Stress": {
+      "dot": [
+        641,
+        689
+      ],
+      "dot_color": "#8EE3B8",
+      "point": [
+        641,
+        689
+      ],
+      "color": "#8EE3B8"
+    }
+  },
+  "screen-4-press-and-hold": {
+    "Steps": {
+      "dot": [
+        313,
+        417
+      ],
+      "dot_color": "#FFFFFF",
+      "point": [
+        313,
+        417
+      ],
+      "color": "#FFFFFF"
+    },
+    "Intensity minutes": {
+      "dot": [
+        686,
+        417
+      ],
+      "dot_color": "#FFFFFF",
+      "point": [
+        686,
+        417
+      ],
+      "color": "#FFFFFF"
+    },
+    "Heart rate": {
+      "dot": [
+        321,
+        677
+      ],
+      "dot_color": "#FFFFFF",
+      "point": [
+        321,
+        677
+      ],
+      "color": "#FFFFFF"
+    },
+    "Stress": {
+      "dot": [
+        678,
+        677
+      ],
+      "dot_color": "#FFFFFF",
+      "point": [
+        678,
+        677
+      ],
+      "color": "#FFFFFF"
+    },
+    "Body Battery": {
+      "dot": [
+        553,
+        794
+      ],
+      "dot_color": "#FFFFFF",
+      "point": [
+        553,
+        794
+      ],
+      "color": "#FFFFFF"
+    }
+  }
+}
