@@ -1119,7 +1119,7 @@ def main():
 
     spec = design.spec()
     checked = 0
-    anchors = {}
+    anchors = {"background": design.STORE_BACKGROUND}
     for path, art in design.gallery():
         if path not in paths:
             continue

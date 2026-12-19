@@ -76,7 +76,7 @@ Keep each device's test PRG below 1 MB and the simulator run under five minutes,
 
 Run `.venv/bin/python design/wellface-2/generate.py` to regenerate the Store SVGs and leader anchors in `design/wellface-2/out/store/` and the theme SVG in `design/wellface-2/out/readme/`. Run `.venv/bin/python design/wellface-2/check.py` to verify the artwork geometry, then `scripts/export-store-art.sh` to render the seven Store PNGs to `docs/images/store/` and replace the README theme strip at `docs/images/wellface-themes.png`. The exporter needs Google Chrome in `/Applications` on macOS or `google-chrome` or `chromium` on PATH, plus Pillow in the repository's `.venv`. It runs without the Connect IQ SDK or developer key.
 
-The exporter checks that each leader dot center is clear and samples a 3×3 neighborhood on the named element and requires a 500×500 cover under 300 KB, a 1440×720 hero under 2048 KB, and five 1000×1000 screens under 150 KB each. The 1440×360 theme strip is for the README.
+The exporter checks each image's size, that its corners show the Store background (so a blank or error-page capture fails), and its leaders: each leader dot center must be clear, and the anchor on the named element must match that element's color (the center pixel and at least 3 of its 3×3 neighborhood). The 500×500 cover must stay under 300 KB, the 1440×720 hero under 2048 KB and each of the five 1000×1000 screens under 150 KB (decimal KB). The 1440×360 theme strip is for the README and has no size limit.
 
 ## Screen sizes
 

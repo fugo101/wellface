@@ -59,6 +59,15 @@ def check_anchors(image, anchors):
             raise ValueError(f"{name} anchor at {(x, y)} has only {matching}/9 pixels near RGB {expected}")
 
 
+def check_background(image, background):
+    # A blank, white or error-page capture has the right size; its corners do not match.
+    expected = tuple(bytes.fromhex(background.removeprefix("#")))
+    for xy in ((0, 0), (image.width - 1, 0), (0, image.height - 1), (image.width - 1, image.height - 1)):
+        pixel = image.getpixel(xy)
+        if math.dist(pixel, expected) > COLOR_TOLERANCE:
+            raise ValueError(f"corner {xy} is RGB {pixel}, expected background {expected}")
+
+
 def optimized_png(image):
     buffer = BytesIO()
     image.save(buffer, format="PNG", optimize=True)
@@ -68,7 +77,8 @@ def optimized_png(image):
 def finish(source, destination, anchors_file):
     name = source.stem
     size, limit = SPECS[name]
-    anchors = json.loads(anchors_file.read_text(encoding="utf-8")).get(name, {})
+    expected = json.loads(anchors_file.read_text(encoding="utf-8"))
+    anchors = expected.get(name, {})
     if len(anchors) != ANCHOR_COUNTS.get(name, 0):
         raise ValueError(f"expected {ANCHOR_COUNTS.get(name, 0)} anchors, found {len(anchors)}")
     with Image.open(source) as capture:
@@ -77,6 +87,7 @@ def finish(source, destination, anchors_file):
         rgba = capture.convert("RGBA")
         background = Image.new("RGBA", size, "white")
         image = Image.alpha_composite(background, rgba).convert("RGB")
+    check_background(image, expected["background"])
     check_anchors(image, anchors)
     data = optimized_png(image)
     if limit is not None and len(data) >= limit:

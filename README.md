@@ -20,7 +20,7 @@ The [Wellface 2 design](design/wellface-2/) defines the face. [Design decisions]
 
 ## Screenshots
 
-Design renders of the Forerunner 265 face with made-up readings, the same images as on the Connect IQ Store.
+Design renders of the Forerunner 265 face with made-up readings, the same images prepared for the Connect IQ Store listing.
 
 <p>
 <img src="docs/images/store/screen-2-anatomy.png" alt="Every reading at a glance: the face with labels for watch battery, date, steps, intensity minutes, time, heart rate, stress and Body Battery" width="400">

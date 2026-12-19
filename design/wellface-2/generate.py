@@ -1702,7 +1702,8 @@ def main():
     if args.out.absolute() == OUT and OUT.exists():
         shutil.rmtree(OUT)
     count = 0
-    anchors = {}
+    # The exporter checks the corners of every capture against this colour.
+    anchors = {"background": STORE_BACKGROUND}
     for path, art in gallery():
         file = args.out / path
         file.parent.mkdir(parents=True, exist_ok=True)
