@@ -16,6 +16,8 @@ description: Use only when the maintainer asks to release or cut a release. Neve
    END_COMMIT_OVERRIDE
    ```
 
+   release-please takes everything after the first `BEGIN_COMMIT_OVERRIDE` in a merged PR's body as that commit's message, with or without an end marker, and silently skips a commit whose message does not parse. So never write the marker in any PR body except as a complete block like the one above; in prose, say "a commit override".
+
    Then re-run the latest `Release Please` run on `main` (`gh run rerun <id>`) and read the release PR again. If no entry is left, release-please skips the release but leaves the PR open: close it and tell the maintainer there is nothing to release.
 
    **Done when** exactly one release PR is open, every changelog entry ships in the PRG, you know its version, and `Conventional PR title` and `Lint` pass.
